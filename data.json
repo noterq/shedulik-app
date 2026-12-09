@@ -285,19 +285,5 @@
   ],
   "teachers": [],
   "topic_lists": [],
-  "teams": [
-    {
-      "id": "tm_1",
-      "subject": "Безопасность жизнедеятельности",
-      "title": "Лады",
-      "max_size": 3,
-      "author_id": 829970441,
-      "members": [
-        {
-          "id": 829970441,
-          "name": "Ярослав (@kokassshke)"
-        }
-      ]
-    }
-  ]
+  "teams": []
 }
