@@ -120,16 +120,6 @@
     }
     h1 { font-size: 20px; font-weight: 700; }
     .top-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .tool-chip {
-      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
-      color: var(--text); cursor: pointer; white-space: nowrap;
-    }
-    .tool-chip.active-bell {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
     .ny-chip {
       font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
       background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35);
@@ -200,7 +190,7 @@
     .check-item:last-child { border-bottom: none; }
     .check-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--pine); flex-shrink: 0; }
 
-    .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
     .edit-mini {
       background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.32);
       color: #fde68a; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
@@ -314,14 +304,20 @@
       100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
     }
 
-    /* Темы и бригады */
+    /* Доклады, презентации и бригады */
     .topic-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .topic-row:last-child { border-bottom: none; }
     .claim-owner {
-      font-size: 12px; color: #6ee7b7; font-weight: 600; margin-top: 2px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: #6ee7b7; font-weight: 600; margin-top: 3px;
+    }
+    .slots-pill {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 6px; margin-left: 4px;
+      background: rgba(255, 255, 255, 0.08); color: var(--gold);
     }
     .member-chip {
       display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 8px;
@@ -365,18 +361,20 @@
       background: rgba(0, 0, 0, 0.25); font-size: 12px; line-height: 1.35;
     }
 
-    /* Нижняя навигация (5 вкладок) */
+    /* Нижняя навигация — компактно сдвинутые модули на телефоне */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(12, 18, 28, 0.95); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 0 max(8px, env(safe-area-inset-bottom)); z-index: 12;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: center; align-items: center; gap: 4px;
+      padding: 7px 10px max(7px, env(safe-area-inset-bottom)); z-index: 12;
     }
     .tab-btn {
       background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; width: 20%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; cursor: pointer; flex: 0 1 auto; min-width: 56px; max-width: 68px; padding: 2px 3px;
     }
-    .tab-btn span { font-size: 17px; }
+    .tab-btn span { font-size: 17px; line-height: 1.1; }
     .tab-btn.active { color: var(--gold); }
 
     /* Модальные окна */
@@ -451,7 +449,6 @@
       <div class="header-row">
         <h1 id="sched-heading">❄️ Расписание</h1>
         <div class="top-tools">
-          <button id="bell-btn" class="tool-chip" onclick="openReminderModal()">🔔</button>
           <div id="ny-countdown" class="ny-chip">🎄 ...</div>
         </div>
       </div>
@@ -465,7 +462,7 @@
       <div id="schedule-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 2: ЗАЧЁТЫ (ЁЛКА В НОВОГОДНЕЙ ТЕМЕ / КАРТОЧКИ В ОСТАЛЬНЫХ) -->
+    <!-- ВКЛАДКА 2: ЗАЧЁТЫ -->
     <section id="view-exams" class="view">
       <div class="tree-topbar">
         <div class="header-row" style="margin-bottom: 2px;">
@@ -528,14 +525,14 @@
       <div id="hw-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 4: ГРУППА (ПРЕПОДАВАТЕЛИ, РАЗБОР ТЕМ, БРИГАДЫ) -->
+    <!-- ВКЛАДКА 4: ГРУППА (ПРЕПОДАВАТЕЛИ, ДОКЛАДЫ И ПРЕЗЕНТАЦИИ, БРИГАДЫ) -->
     <section id="view-group" class="view">
       <div class="header-row">
         <h1>👥 Группа</h1>
       </div>
       <div class="pills">
         <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">📚 Преподаватели</button>
-        <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">📝 Темы и варианты</button>
+        <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">📝 Доклады и презентации</button>
         <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">🤝 Бригады на лабы</button>
       </div>
 
@@ -545,7 +542,7 @@
         <div id="teachers-list"></div>
       </div>
 
-      <!-- Подвкладка: Темы и варианты -->
+      <!-- Подвкладка: Доклады и презентации -->
       <div id="group-topics" class="hidden">
         <button id="btn-add-topiclist" class="add-btn hidden" onclick="openTopicListModal()">+ Создать список тем</button>
         <div id="topics-lists"></div>
@@ -597,17 +594,6 @@
           </div>
           <span class="theme-check"></span>
         </button>
-      </div>
-
-      <!-- Умное напоминание перед первой парой (для всех пользователей) -->
-      <div class="card">
-        <div class="row">
-          <div>
-            <div class="time">⏰ Умное напоминание</div>
-            <div id="settings-rem-status" class="meta">Перед первой неотменённой парой дня</div>
-          </div>
-          <button class="secondary-btn" onclick="openReminderModal()">Настроить</button>
-        </div>
       </div>
 
       <!-- Логи изменения ДЗ (ТОЛЬКО ДЛЯ АДМИНОВ) -->
@@ -691,11 +677,11 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА: СОЗДАНИЕ СПИСКА ТЕМ / ВАРИАНТОВ (АДМИН) -->
+  <!-- МОДАЛКА: СОЗДАНИЕ СПИСКА ДОКЛАДОВ И ПРЕЗЕНТАЦИЙ (АДМИН) -->
   <div id="topiclist-modal" class="modal-bg" onclick="closeModal('topiclist-modal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="row" style="margin-bottom: 14px;">
-        <div class="title" style="font-size: 18px;">Новый список тем</div>
+        <div class="title" style="font-size: 18px;">Доклады и презентации</div>
         <button class="modal-close" onclick="closeModal('topiclist-modal')">Отмена</button>
       </div>
       <div class="field">
@@ -706,15 +692,37 @@
         <label>Название предмета</label>
         <input id="tpl-inp-subject-custom" type="text" />
       </div>
-      <div class="field">
-        <label>Название (например: Темы докладов или Варианты лаб)</label>
-        <input id="tpl-inp-title" type="text" />
+      <div class="row">
+        <div class="field" style="flex:2;">
+          <label>Название списка</label>
+          <input id="tpl-inp-title" type="text" />
+        </div>
+        <div class="field" style="flex:1;">
+          <label>Чел. на тему</label>
+          <input id="tpl-inp-slots" type="number" min="1" max="15" value="1" />
+        </div>
       </div>
       <div class="field">
-        <label>Список тем или вариантов (каждый с новой строки)</label>
+        <label>Список тем (каждая с новой строки; каждый студент может выбрать только одну)</label>
         <textarea id="tpl-inp-items" rows="7"></textarea>
       </div>
       <button class="primary-btn" onclick="saveTopicList()">Опубликовать список</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ИЗМЕНЕНИЕ ЛИМИТА ЧЕЛОВЕК НА ТЕМУ (АДМИН) -->
+  <div id="topiclimit-modal" class="modal-bg" onclick="closeModal('topiclimit-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 12px;">
+        <div class="title" style="font-size: 18px;">Лимит человек на тему</div>
+        <button class="modal-close" onclick="closeModal('topiclimit-modal')">Отмена</button>
+      </div>
+      <div id="topiclimit-title" class="meta" style="margin-bottom: 12px; color: var(--gold);"></div>
+      <div class="field">
+        <label>Максимум человек на одну тему (от 1 до 15)</label>
+        <input id="topiclimit-inp" type="number" min="1" max="15" value="1" />
+      </div>
+      <button class="primary-btn" onclick="saveTopicLimit()">Сохранить лимит</button>
     </div>
   </div>
 
@@ -747,41 +755,6 @@
         </select>
       </div>
       <button class="primary-btn" onclick="saveTeamForm()">Создать бригаду</button>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА: УМНОЕ НАПОМИНАНИЕ ПЕРЕД ПЕРВОЙ ПАРОЙ -->
-  <div id="reminder-modal" class="modal-bg" onclick="closeModal('reminder-modal')">
-    <div class="modal" onclick="event.stopPropagation()">
-      <div class="row" style="margin-bottom: 10px;">
-        <div class="title" style="font-size: 18px;">⏰ Умное напоминание</div>
-        <button class="modal-close" onclick="closeModal('reminder-modal')">Закрыть</button>
-      </div>
-      <div class="sub">
-        Бот напишет тебе в личку перед первой <b>неотменённой</b> парой дня. Если первую пару отменят — предупредит только ко второй.
-      </div>
-      <div class="field">
-        <label>Статус</label>
-        <select id="rem-inp-enabled">
-          <option value="1">Включено</option>
-          <option value="0">Выключено</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>За сколько минут до начала пары напомнить</label>
-        <select id="rem-inp-minutes">
-          <option value="15">За 15 минут</option>
-          <option value="20">За 20 минут</option>
-          <option value="30">За 30 минут</option>
-          <option value="45">За 45 минут</option>
-          <option value="60">За 1 час</option>
-        </select>
-      </div>
-      <button class="primary-btn" onclick="saveReminderSettings()">Сохранить</button>
-      <a href="https://t.me/pipiskiiiq_bot?start=remind" target="_blank"
-         style="display:block; text-align:center; margin-top:12px; font-size:13px; color:var(--gold); text-decoration:none;">
-        Если бот ещё не писал тебе в личку — нажми сюда, чтобы разрешить сообщения ↗
-      </a>
     </div>
   </div>
 
@@ -898,7 +871,7 @@
     </div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ (5 ВКЛАДОК) -->
+  <!-- НИЖНЕЕ МЕНЮ (5 КОМПАКТНЫХ ВКЛАДОК) -->
   <nav class="tabbar">
     <button class="tab-btn active" onclick="switchTab('schedule', this)"><span>📅</span>Расписание</button>
     <button class="tab-btn" onclick="switchTab('exams', this)"><span>🎓</span>Зачёты</button>
@@ -944,7 +917,6 @@
   let ADMINS = [];
   let SERVER_IS_ADMIN = false;
   let CURRENT_USER_ID = tg?.initDataUnsafe?.user?.id || null;
-  let REMINDER = { enabled: false, minutes: 30 };
 
   let currentTheme = localStorage.getItem("study_app_theme") || "newyear";
   let currentTab = "schedule";
@@ -955,6 +927,7 @@
   let editingExamFiles = [];
   let editingHwId = null;
   let editingTeacherId = null;
+  let editingTopicLimitListId = null;
   let pendingCancel = null;
   let isShattering = false;
 
@@ -1026,10 +999,6 @@
     document.getElementById("user-id-label").textContent = CURRENT_USER_ID
       ? `Telegram ID: ${CURRENT_USER_ID}`
       : "Персональные параметры приложения";
-
-    document.getElementById("settings-rem-status").textContent = REMINDER.enabled
-      ? `Включено · за ${REMINDER.minutes} мин до первой неотменённой пары`
-      : "Выключено · нажми «Настроить» для включения";
 
     const logsSection = document.getElementById("admin-hw-logs-section");
     logsSection.classList.toggle("hidden", !admin);
@@ -1210,53 +1179,6 @@
     return selVal === "__custom__"
       ? document.getElementById(`${prefix}-inp-subject-custom`).value.trim()
       : selVal;
-  }
-
-  // ───────── Умное напоминание перед первой парой ─────────
-  function updateBellUI() {
-    const btn = document.getElementById("bell-btn");
-    if (REMINDER.enabled) {
-      btn.textContent = `🔔 ${REMINDER.minutes}м`;
-      btn.classList.add("active-bell");
-    } else {
-      btn.textContent = "🔔";
-      btn.classList.remove("active-bell");
-    }
-    renderSettings();
-  }
-
-  function openReminderModal() {
-    document.getElementById("rem-inp-enabled").value = REMINDER.enabled ? "1" : "0";
-    document.getElementById("rem-inp-minutes").value = String(REMINDER.minutes || 30);
-    document.getElementById("reminder-modal").classList.add("open");
-  }
-
-  async function saveReminderSettings() {
-    const enabled = document.getElementById("rem-inp-enabled").value === "1";
-    const minutes = parseInt(document.getElementById("rem-inp-minutes").value, 10) || 30;
-    closeModal("reminder-modal");
-    showToast("Сохраняю...");
-
-    try {
-      const res = await fetch(`${API_URL}/api/reminder`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Telegram-Init-Data": tg?.initData || ""
-        },
-        body: JSON.stringify({ enabled, minutes })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || "Ошибка сохранения");
-        return;
-      }
-      REMINDER = data.reminder;
-      updateBellUI();
-      showToast(enabled ? `Напоминание за ${minutes} мин включено ✓` : "Напоминание выключено");
-    } catch (e) {
-      showToast("Ошибка соединения с сервером");
-    }
   }
 
   // ───────── Расписание, карточки пар/преподавателей и отмена ─────────
@@ -2089,7 +2011,7 @@
     }
   }
 
-  // ───────── Вкладка ГРУППА: Преподаватели, Темы/Варианты, Бригады ─────────
+  // ───────── Вкладка ГРУППА: Преподаватели, Доклады и презентации, Бригады ─────────
   function switchGroupSub(sub, btn) {
     ["teachers", "topics", "teams"].forEach(s => {
       document.getElementById(`group-${s}`).classList.toggle("hidden", s !== sub);
@@ -2222,44 +2144,78 @@
     }
   }
 
+  // 2. Доклады и презентации (одна тема на студента + настройка лимита человек на тему)
+  function getTopicItemUsers(it) {
+    if (Array.isArray(it.users)) return it.users;
+    if (it.user_id) return [{ id: Number(it.user_id), name: String(it.user_name || "") }];
+    return [];
+  }
+
   function renderTopicLists() {
     const admin = isAdmin();
     document.getElementById("btn-add-topiclist").classList.toggle("hidden", !admin);
     const box = document.getElementById("topics-lists");
     if (!TOPIC_LISTS.length) {
-      box.innerHTML = `<div class="card">Списков тем и вариантов пока нет.</div>`;
+      box.innerHTML = `<div class="card">Списков докладов и презентаций пока нет.</div>`;
       return;
     }
 
     box.innerHTML = TOPIC_LISTS.map(lst => {
       const items = lst.items || [];
-      const claimedCount = items.filter(x => x.user_id).length;
+      const maxSlots = Math.max(1, Number(lst.max_per_topic || 1));
+      const totalSlots = items.length * maxSlots;
+      const usedSlots = items.reduce((acc, it) => acc + getTopicItemUsers(it).length, 0);
+      const userHasClaimedInList = Boolean(
+        CURRENT_USER_ID && items.some(it => getTopicItemUsers(it).some(u => Number(u.id) === Number(CURRENT_USER_ID)))
+      );
+
       return `
         <div class="card">
           <div class="row" style="align-items:flex-start; margin-bottom:8px;">
             <div>
-              <div class="time">${escapeHtml(lst.subject)} · Занято ${claimedCount}/${items.length}</div>
+              <div class="time">${escapeHtml(lst.subject)} · По ${maxSlots} чел./тему · Занято ${usedSlots}/${totalSlots}</div>
               <div class="title">${escapeHtml(lst.title)}</div>
             </div>
-            ${admin ? `<button class="del-mini" onclick="deleteTopicList('${lst.id}')">🗑</button>` : ""}
+            ${admin ? `
+              <div class="mini-actions">
+                <button class="edit-mini" onclick="openTopicLimitModal('${lst.id}')" title="Изменить кол-во человек на тему">👥 ${maxSlots}</button>
+                <button class="del-mini" onclick="deleteTopicList('${lst.id}')" title="Удалить список">🗑</button>
+              </div>
+            ` : ""}
           </div>
           <div>
             ${items.map(it => {
-              const taken = Boolean(it.user_id);
-              const isMine = taken && CURRENT_USER_ID && it.user_id === CURRENT_USER_ID;
+              const users = getTopicItemUsers(it);
+              const isMine = Boolean(CURRENT_USER_ID && users.some(u => Number(u.id) === Number(CURRENT_USER_ID)));
+              const isFull = users.length >= maxSlots;
+
               let btnHtml = "";
-              if (!taken) {
+              if (isMine) {
+                btnHtml = `<button class="del-mini" onclick="unclaimTopic('${lst.id}', ${it.idx}, ${CURRENT_USER_ID})">Снять</button>`;
+              } else if (!isFull && !userHasClaimedInList) {
                 btnHtml = `<button class="restore-mini" onclick="claimTopic('${lst.id}', ${it.idx})">Занять</button>`;
-              } else if (isMine || admin) {
-                btnHtml = `<button class="del-mini" onclick="unclaimTopic('${lst.id}', ${it.idx})">Снять</button>`;
+              } else if (isFull) {
+                btnHtml = `<span class="badge" style="opacity:0.65;">Занято</span>`;
               }
+
+              const ownersHtml = users.map(u => {
+                const canKick = admin && (!CURRENT_USER_ID || Number(u.id) !== Number(CURRENT_USER_ID));
+                return `
+                  <div class="claim-owner">
+                    <span>👤 ${escapeHtml(u.name)}</span>
+                    ${canKick ? `<button type="button" class="del-mini" style="padding:1px 5px; font-size:10px;" onclick="unclaimTopic('${lst.id}', ${it.idx}, ${u.id})">✕</button>` : ""}
+                  </div>
+                `;
+              }).join("");
+
               return `
                 <div class="topic-row">
                   <div style="flex:1;">
-                    <div style="font-size:13px;" class="${taken && !isMine ? "done-text" : ""}">
+                    <div style="font-size:13px;" class="${isFull && !isMine ? "done-text" : ""}">
                       <b>${it.idx}.</b> ${escapeHtml(it.text)}
+                      ${maxSlots > 1 ? `<span class="slots-pill">${users.length}/${maxSlots}</span>` : ""}
                     </div>
-                    ${taken ? `<div class="claim-owner">👤 ${escapeHtml(it.user_name)}</div>` : ""}
+                    ${ownersHtml}
                   </div>
                   ${btnHtml}
                 </div>
@@ -2275,6 +2231,7 @@
     if (!isAdmin()) return;
     populateSubjectSelect("tpl", null, false);
     document.getElementById("tpl-inp-title").value = "";
+    document.getElementById("tpl-inp-slots").value = "1";
     document.getElementById("tpl-inp-items").value = "";
     document.getElementById("topiclist-modal").classList.add("open");
   }
@@ -2282,6 +2239,7 @@
   async function saveTopicList() {
     const subject = getSelectedSubject("tpl");
     const title = document.getElementById("tpl-inp-title").value.trim();
+    const maxPerTopic = Math.max(1, Math.min(15, parseInt(document.getElementById("tpl-inp-slots").value, 10) || 1));
     const topics = document.getElementById("tpl-inp-items").value
       .split("\n").map(x => x.trim()).filter(Boolean);
 
@@ -2299,7 +2257,13 @@
           "Content-Type": "application/json",
           "X-Telegram-Init-Data": tg?.initData || ""
         },
-        body: JSON.stringify({ action: "create_list", subject, title, topics })
+        body: JSON.stringify({
+          action: "create_list",
+          subject,
+          title,
+          max_per_topic: maxPerTopic,
+          topics
+        })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -2309,6 +2273,49 @@
       TOPIC_LISTS = data.topic_lists || [];
       renderTopicLists();
       showToast("Список опубликован ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  function openTopicLimitModal(listId) {
+    if (!isAdmin()) return;
+    const lst = TOPIC_LISTS.find(x => x.id === listId);
+    if (!lst) return;
+    editingTopicLimitListId = listId;
+    document.getElementById("topiclimit-title").textContent = `${lst.subject} — ${lst.title}`;
+    document.getElementById("topiclimit-inp").value = String(lst.max_per_topic || 1);
+    document.getElementById("topiclimit-modal").classList.add("open");
+  }
+
+  async function saveTopicLimit() {
+    if (!editingTopicLimitListId || !isAdmin()) return;
+    const maxPerTopic = Math.max(1, Math.min(15, parseInt(document.getElementById("topiclimit-inp").value, 10) || 1));
+    const listId = editingTopicLimitListId;
+    closeModal("topiclimit-modal");
+    showToast("Сохраняю лимит...");
+
+    try {
+      const res = await fetch(`${API_URL}/api/topics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: "update_limit",
+          list_id: listId,
+          max_per_topic: maxPerTopic
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      TOPIC_LISTS = data.topic_lists || [];
+      renderTopicLists();
+      showToast(`Лимит обновлён: ${maxPerTopic} чел. ✓`);
     } catch (e) {
       showToast("Ошибка соединения с сервером");
     }
@@ -2362,7 +2369,7 @@
     }
   }
 
-  async function unclaimTopic(listId, idx) {
+  async function unclaimTopic(listId, idx, targetUid = null) {
     showToast("Освобождаю...");
     try {
       const res = await fetch(`${API_URL}/api/topics`, {
@@ -2371,7 +2378,12 @@
           "Content-Type": "application/json",
           "X-Telegram-Init-Data": tg?.initData || ""
         },
-        body: JSON.stringify({ action: "unclaim", list_id: listId, idx })
+        body: JSON.stringify({
+          action: "unclaim",
+          list_id: listId,
+          idx,
+          target_uid: targetUid
+        })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -2386,6 +2398,7 @@
     }
   }
 
+  // 3. Поиск напарников в бригады на лабы
   function renderTeams() {
     const admin = isAdmin();
     const box = document.getElementById("teams-list");
@@ -2578,7 +2591,6 @@
     if (data.admins) ADMINS = data.admins;
     if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
     if (data.user_id) CURRENT_USER_ID = data.user_id;
-    if (data.reminder) REMINDER = data.reminder;
   }
 
   async function init() {
@@ -2610,7 +2622,6 @@
     }
 
     activeWeek = getCurrentWeekType();
-    updateBellUI();
     renderSchedule();
     renderExams();
     renderHW();
