@@ -83,7 +83,6 @@
       box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
     }
 
-    /* Кнопки дней недели с датой сверху */
     .day-pill {
       flex: 1; min-width: 48px; padding: 6px 4px;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -136,8 +135,11 @@
       background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3);
       color: #fca5a5; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
     }
+    .restore-mini {
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
+    }
 
-    /* Нижняя навигация */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(15, 23, 34, 0.94); backdrop-filter: blur(12px);
@@ -151,7 +153,6 @@
     .tab-btn span { font-size: 18px; }
     .tab-btn.active { color: var(--gold); }
 
-    /* Модальные окна */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(5, 10, 18, 0.75); backdrop-filter: blur(4px);
       display: none; align-items: flex-end; z-index: 20;
@@ -247,6 +248,22 @@
     </section>
   </main>
 
+  <!-- МОДАЛКА ОТМЕНЫ ПАРЫ (ТОЛЬКО АДМИНЫ) -->
+  <div id="cancel-modal" class="modal-bg" onclick="closeModal('cancel-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 10px;">
+        <div class="title" style="font-size: 18px;">Отмена пары</div>
+        <button class="modal-close" onclick="closeModal('cancel-modal')">Закрыть</button>
+      </div>
+      <div id="cancel-modal-info" class="meta" style="margin-bottom: 14px; color: var(--gold);"></div>
+      <div class="field">
+        <label>Причина (необязательно)</label>
+        <input id="cancel-inp-reason" type="text" />
+      </div>
+      <button class="primary-btn" style="background: linear-gradient(135deg, #e11d48, #be123c);" onclick="confirmCancelLesson()">Отменить пару</button>
+    </div>
+  </div>
+
   <!-- МОДАЛКА ПРОСМОТРА ЗАЧЁТА -->
   <div id="exam-modal" class="modal-bg" onclick="closeModal('exam-modal')">
     <div class="modal" onclick="event.stopPropagation()">
@@ -260,6 +277,10 @@
       <div id="exam-admin-bar" class="hidden" style="display:flex; gap:8px; margin-bottom:14px;">
         <button class="secondary-btn" onclick="editCurrentExam()">✏️ Редактировать</button>
         <button class="del-mini" style="padding:8px 12px; font-size:13px;" onclick="deleteCurrentExam()">🗑 Удалить</button>
+      </div>
+      <div id="modal-files-wrap" class="hidden" style="margin-bottom: 14px;">
+        <div class="sub" style="margin-bottom: 6px;">Прикреплённые файлы:</div>
+        <div id="modal-files" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
       <div class="sub" style="margin-bottom: 8px;">Что нужно выучить / сдать:</div>
       <div id="modal-topics"></div>
@@ -275,7 +296,11 @@
       </div>
       <div class="field">
         <label>Предмет</label>
-        <input id="ex-inp-subject" type="text" placeholder="Например: Математический анализ" />
+        <select id="ex-inp-subject-sel" onchange="toggleCustomSubject('ex')"></select>
+      </div>
+      <div id="ex-custom-subj-wrap" class="field hidden">
+        <label>Название предмета</label>
+        <input id="ex-inp-subject-custom" type="text" />
       </div>
       <div class="row">
         <div class="field" style="flex:1;">
@@ -294,11 +319,16 @@
       </div>
       <div class="field">
         <label>Аудитория</label>
-        <input id="ex-inp-room" type="text" placeholder="Например: 418" />
+        <input id="ex-inp-room" type="text" />
       </div>
       <div class="field">
         <label>Что нужно выучить (каждая тема с новой строки)</label>
-        <textarea id="ex-inp-topics" rows="6" placeholder="1. Пределы последовательностей&#10;2. Производные и правило Лопиталя"></textarea>
+        <textarea id="ex-inp-topics" rows="6"></textarea>
+      </div>
+      <div class="field">
+        <label>Прикрепить файлы (PDF, Word, фото — до 25 МБ)</label>
+        <input id="ex-inp-files" type="file" multiple onchange="handleExamFileUpload(this)" />
+        <div id="ex-edit-files-list" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
       </div>
       <button class="primary-btn" onclick="saveExamForm()">Сохранить зачёт</button>
     </div>
@@ -313,19 +343,19 @@
       </div>
       <div class="field">
         <label>Предмет</label>
-        <select id="hw-inp-subject-sel" onchange="toggleCustomSubject()"></select>
+        <select id="hw-inp-subject-sel" onchange="toggleCustomSubject('hw')"></select>
       </div>
       <div id="hw-custom-subj-wrap" class="field hidden">
         <label>Название предмета</label>
-        <input id="hw-inp-subject-custom" type="text" placeholder="Введи название предмета" />
+        <input id="hw-inp-subject-custom" type="text" />
       </div>
       <div class="field">
-        <label>Сдать до (например: 18.12)</label>
+        <label>Сдать до</label>
         <input id="hw-inp-deadline" type="text" placeholder="ДД.ММ" />
       </div>
       <div class="field">
         <label>Текст задания</label>
-        <textarea id="hw-inp-text" rows="4" placeholder="Например: Решить задачи №12–18 из методички"></textarea>
+        <textarea id="hw-inp-text" rows="4"></textarea>
       </div>
       <button class="primary-btn" onclick="saveHwForm()">Сохранить ДЗ</button>
     </div>
@@ -339,7 +369,6 @@
   </nav>
 
 <script>
-  // Вставь сюда HTTPS-домен твоего бота из вкладки «Домен» на BotHost (без слэша в конце)
   const API_URL = "https://bot-1796799882-6127-ntr.bothost.tech";
 
   const tg = window.Telegram?.WebApp;
@@ -369,11 +398,22 @@
   let activeDay = Math.min(5, (new Date().getDay() + 6) % 7);
   let openedExamId = null;
   let editingExamId = null;
+  let editingExamFiles = [];
   let editingHwId = null;
+  let pendingCancel = null;
 
-  function canEditExams() {
+  function isAdmin() {
     const uid = tg?.initDataUnsafe?.user?.id;
     return SERVER_IS_ADMIN || Boolean(uid && ADMINS.includes(uid));
+  }
+
+  function escapeAttr(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/'/g, "&#39;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 
   function showToast(msg) {
@@ -430,7 +470,49 @@
   }
   updateHeaders();
 
-  // ───────── Расписание ─────────
+  // ───────── Общий выпадающий список предметов ─────────
+  function populateSubjectSelect(prefix, selectedValue = null, includePE = false) {
+    const subjects = new Set();
+    for (const w of ["even", "odd"]) {
+      for (const dayLessons of Object.values(SCHEDULE[w] || {})) {
+        for (const l of dayLessons) {
+          if (l[1] && (includePE || l[1] !== "Физкультура")) {
+            subjects.add(l[1]);
+          }
+        }
+      }
+    }
+    const sel = document.getElementById(`${prefix}-inp-subject-sel`);
+    const customInp = document.getElementById(`${prefix}-inp-subject-custom`);
+    const list = [...subjects];
+    sel.innerHTML = list.map(s => `<option value="${escapeAttr(s)}">${s}</option>`).join("")
+      + `<option value="__custom__">Другой предмет...</option>`;
+
+    customInp.value = "";
+    if (selectedValue) {
+      if (list.includes(selectedValue)) {
+        sel.value = selectedValue;
+      } else {
+        sel.value = "__custom__";
+        customInp.value = selectedValue;
+      }
+    }
+    toggleCustomSubject(prefix);
+  }
+
+  function toggleCustomSubject(prefix) {
+    const isCustom = document.getElementById(`${prefix}-inp-subject-sel`).value === "__custom__";
+    document.getElementById(`${prefix}-custom-subj-wrap`).classList.toggle("hidden", !isCustom);
+  }
+
+  function getSelectedSubject(prefix) {
+    const selVal = document.getElementById(`${prefix}-inp-subject-sel`).value;
+    return selVal === "__custom__"
+      ? document.getElementById(`${prefix}-inp-subject-custom`).value.trim()
+      : selVal;
+  }
+
+  // ───────── Расписание и отмена пар (для админов) ─────────
   function getCurrentWeekType() {
     const ref = new Date(ANCHOR.monday + "T00:00:00");
     const now = new Date();
@@ -469,7 +551,6 @@
       now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + weekShiftDays
     );
 
-    // Даты над днями недели
     document.getElementById("day-pills").innerHTML = DAYS_SHORT.map((d, i) => {
       const pillDateObj = new Date(
         displayedMonday.getFullYear(), displayedMonday.getMonth(), displayedMonday.getDate() + i
@@ -495,20 +576,103 @@
       displayedMonday.getFullYear(), displayedMonday.getMonth(), displayedMonday.getDate() + activeDay
     );
     const isoDate = toLocalISO(targetDate);
+    const admin = isAdmin();
 
     list.innerHTML = lessons.map(([t, name, room]) => {
       const cancelKey = `${isoDate}|${t}`;
       const isCancelled = cancelKey in CANCELS;
       const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
+
+      let adminBtn = "";
+      if (admin) {
+        if (isCancelled) {
+          adminBtn = `<button class="restore-mini" onclick="restoreLesson('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">✅ Вернуть</button>`;
+        } else {
+          adminBtn = `<button class="del-mini" onclick="openCancelModal('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">❌ Отменить</button>`;
+        }
+      }
+
       return `
-        <div class="card">
-          <div class="time">${isCancelled ? "❌ " : "✨ "}${t}</div>
-          <div class="title ${isCancelled ? "done-text" : ""}">${name}</div>
-          ${room ? `<div class="meta">Ауд. ${room}</div>` : ""}
-          ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${reason}</div>` : ""}
+        <div class="card row" style="align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="time">${isCancelled ? "❌ " : "✨ "}${t}</div>
+            <div class="title ${isCancelled ? "done-text" : ""}">${name}</div>
+            ${room ? `<div class="meta">Ауд. ${room}</div>` : ""}
+            ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${reason}</div>` : ""}
+          </div>
+          ${adminBtn}
         </div>
       `;
     }).join("");
+  }
+
+  function openCancelModal(isoDate, timeStr, subject, room) {
+    if (!isAdmin()) return;
+    pendingCancel = { date: isoDate, time: timeStr, subject, room };
+    const dShort = isoDate.split("-").reverse().slice(0, 2).join(".");
+    document.getElementById("cancel-modal-info").textContent = `${dShort} в ${timeStr} · ${subject}`;
+    document.getElementById("cancel-inp-reason").value = "";
+    document.getElementById("cancel-modal").classList.add("open");
+  }
+
+  async function confirmCancelLesson() {
+    if (!pendingCancel) return;
+    const reason = document.getElementById("cancel-inp-reason").value.trim();
+    const payload = { action: "cancel", ...pendingCancel, reason };
+    closeModal("cancel-modal");
+    showToast("Отменяю пару...");
+
+    try {
+      const res = await fetch(`${API_URL}/api/cancel`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка отмены");
+        return;
+      }
+      CANCELS = data.cancellations || {};
+      renderSchedule();
+      showToast("Пара отменена ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function restoreLesson(isoDate, timeStr, subject, room) {
+    if (!isAdmin()) return;
+    showToast("Возвращаю пару...");
+    try {
+      const res = await fetch(`${API_URL}/api/cancel`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: "restore",
+          date: isoDate,
+          time: timeStr,
+          subject,
+          room
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка возврата");
+        return;
+      }
+      CANCELS = data.cancellations || {};
+      renderSchedule();
+      showToast("Пара возвращена ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
   }
 
   // ───────── Зачёты (только для админов) ─────────
@@ -522,8 +686,23 @@
     return `Через ${diff} дн.`;
   }
 
+  function formatBytes(bytes) {
+    if (!bytes) return "";
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+  }
+
+  function openAttachedFile(stored, name) {
+    const url = `${API_URL}/files/${encodeURIComponent(stored)}?name=${encodeURIComponent(name)}`;
+    if (tg?.openLink) {
+      tg.openLink(url);
+    } else {
+      window.open(url, "_blank");
+    }
+  }
+
   function renderExams() {
-    document.getElementById("btn-add-exam").classList.toggle("hidden", !canEditExams());
+    document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin());
     const list = document.getElementById("exams-list");
     if (!EXAMS.length) {
       list.innerHTML = `<div class="card">Зачётов пока нет.</div>`;
@@ -532,6 +711,7 @@
     const sorted = [...EXAMS].sort((a, b) => a.date.localeCompare(b.date));
     list.innerHTML = sorted.map(ex => {
       const topics = ex.topics || [];
+      const filesCount = (ex.files || []).length;
       const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
       const d = ex.date.split("-").reverse().slice(0, 2).join(".");
       return `
@@ -541,7 +721,9 @@
             <span class="badge">${daysLeft(ex.date)}</span>
           </div>
           <div class="meta">${ex.type || "Зачёт"} · ${d}${ex.room ? ` · ауд. ${ex.room}` : ""}</div>
-          <div class="meta" style="color: var(--gold);">Выучено тем: ${doneCount} из ${topics.length}</div>
+          <div class="meta" style="color: var(--gold);">
+            Выучено тем: ${doneCount} из ${topics.length}${filesCount ? ` · 📎 Файлов: ${filesCount}` : ""}
+          </div>
         </div>
       `;
     }).join("");
@@ -554,7 +736,18 @@
     document.getElementById("modal-title").textContent = ex.subject;
     const d = ex.date.split("-").reverse().join(".");
     document.getElementById("modal-meta").textContent = `${ex.type || "Зачёт"} · ${d}${ex.room ? ` · ауд. ${ex.room}` : ""}`;
-    document.getElementById("exam-admin-bar").classList.toggle("hidden", !canEditExams());
+    document.getElementById("exam-admin-bar").classList.toggle("hidden", !isAdmin());
+
+    const files = ex.files || [];
+    const filesWrap = document.getElementById("modal-files-wrap");
+    filesWrap.classList.toggle("hidden", files.length === 0);
+    document.getElementById("modal-files").innerHTML = files.map(f => `
+      <button class="secondary-btn" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left;"
+              onclick="openAttachedFile('${escapeAttr(f.stored)}', '${escapeAttr(f.name)}')">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${f.name}</span>
+        <span style="font-size:11px; opacity:0.75; margin-left:8px; flex-shrink:0;">${formatBytes(f.size)} ↗</span>
+      </button>
+    `).join("");
 
     const topics = ex.topics || [];
     document.getElementById("modal-topics").innerHTML = topics.length
@@ -577,27 +770,75 @@
     storage[key] = val; saveState(); openExam(examId); renderExams();
   }
 
+  function renderEditorFiles() {
+    const box = document.getElementById("ex-edit-files-list");
+    box.innerHTML = editingExamFiles.map((f, idx) => `
+      <div class="row" style="background:rgba(15,23,34,0.8); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
+        <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${f.name}</span>
+        <button type="button" class="del-mini" onclick="removeEditorFile(${idx})">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function removeEditorFile(idx) {
+    editingExamFiles.splice(idx, 1);
+    renderEditorFiles();
+  }
+
+  async function handleExamFileUpload(input) {
+    const selected = Array.from(input.files || []);
+    if (!selected.length) return;
+
+    for (const file of selected) {
+      showToast(`Загружаю ${file.name}...`);
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const res = await fetch(`${API_URL}/api/upload`, {
+          method: "POST",
+          headers: { "X-Telegram-Init-Data": tg?.initData || "" },
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || "Ошибка загрузки файла");
+          continue;
+        }
+        editingExamFiles.push(data.file);
+        renderEditorFiles();
+        showToast("Файл прикреплён ✓");
+      } catch (e) {
+        showToast("Ошибка сети при загрузке");
+      }
+    }
+    input.value = "";
+  }
+
   function openExamEditor(examId) {
-    if (!canEditExams()) return;
+    if (!isAdmin()) return;
     editingExamId = examId;
     const isEdit = Boolean(examId);
     document.getElementById("exam-edit-heading").textContent = isEdit ? "Редактировать зачёт" : "Новый зачёт";
+    document.getElementById("ex-inp-files").value = "";
 
     if (isEdit) {
       const ex = EXAMS.find(e => e.id === examId);
       if (!ex) return;
-      document.getElementById("ex-inp-subject").value = ex.subject || "";
+      populateSubjectSelect("ex", ex.subject || "", true);
       document.getElementById("ex-inp-type").value = ex.type || "Зачёт";
       document.getElementById("ex-inp-date").value = ex.date || "";
       document.getElementById("ex-inp-room").value = ex.room || "";
       document.getElementById("ex-inp-topics").value = (ex.topics || []).join("\n");
+      editingExamFiles = [...(ex.files || [])];
     } else {
-      document.getElementById("ex-inp-subject").value = "";
+      populateSubjectSelect("ex", null, true);
       document.getElementById("ex-inp-type").value = "Зачёт";
       document.getElementById("ex-inp-date").value = toLocalISO(new Date());
       document.getElementById("ex-inp-room").value = "";
       document.getElementById("ex-inp-topics").value = "";
+      editingExamFiles = [];
     }
+    renderEditorFiles();
     document.getElementById("exam-edit-modal").classList.add("open");
   }
 
@@ -607,7 +848,7 @@
   }
 
   async function saveExamForm() {
-    const subject = document.getElementById("ex-inp-subject").value.trim();
+    const subject = getSelectedSubject("ex");
     const type = document.getElementById("ex-inp-type").value;
     const dateVal = document.getElementById("ex-inp-date").value;
     const room = document.getElementById("ex-inp-room").value.trim();
@@ -631,7 +872,8 @@
         body: JSON.stringify({
           action: editingExamId ? "edit" : "add",
           id: editingExamId,
-          subject, type, date: dateVal, room, topics
+          subject, type, date: dateVal, room, topics,
+          files: editingExamFiles
         })
       });
       const data = await res.json();
@@ -648,7 +890,7 @@
   }
 
   async function deleteCurrentExam() {
-    if (!openedExamId || !canEditExams()) return;
+    if (!openedExamId || !isAdmin()) return;
     closeModal("exam-modal");
     showToast("Удаляю...");
     try {
@@ -703,31 +945,6 @@
 
   function toggleHW(id, val) { storage[id] = val; saveState(); renderHW(); }
 
-  function populateSubjectSelect(selectedValue = null) {
-    const subjects = new Set();
-    for (const w of ["even", "odd"]) {
-      for (const dayLessons of Object.values(SCHEDULE[w] || {})) {
-        for (const l of dayLessons) {
-          if (l[1] && l[1] !== "Физкультура") subjects.add(l[1]);
-        }
-      }
-    }
-    const sel = document.getElementById("hw-inp-subject-sel");
-    const list = [...subjects];
-    sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join("")
-      + `<option value="__custom__">Другой предмет...</option>`;
-
-    if (selectedValue) {
-      if (list.includes(selectedValue)) {
-        sel.value = selectedValue;
-      } else {
-        sel.value = "__custom__";
-        document.getElementById("hw-inp-subject-custom").value = selectedValue;
-      }
-    }
-    toggleCustomSubject();
-  }
-
   function openHwEditor(hwId) {
     editingHwId = hwId;
     const isEdit = Boolean(hwId);
@@ -736,11 +953,11 @@
     if (isEdit) {
       const item = HOMEWORK.find(h => h.id === hwId);
       if (!item) return;
-      populateSubjectSelect(item.subject);
+      populateSubjectSelect("hw", item.subject, false);
       document.getElementById("hw-inp-deadline").value = item.deadline || "";
       document.getElementById("hw-inp-text").value = item.text || "";
     } else {
-      populateSubjectSelect(null);
+      populateSubjectSelect("hw", null, false);
       const tomorrow = new Date(Date.now() + 86400000);
       document.getElementById("hw-inp-deadline").value = formatShortDate(tomorrow);
       document.getElementById("hw-inp-text").value = "";
@@ -748,16 +965,8 @@
     document.getElementById("hw-modal").classList.add("open");
   }
 
-  function toggleCustomSubject() {
-    const isCustom = document.getElementById("hw-inp-subject-sel").value === "__custom__";
-    document.getElementById("hw-custom-subj-wrap").classList.toggle("hidden", !isCustom);
-  }
-
   async function saveHwForm() {
-    const selVal = document.getElementById("hw-inp-subject-sel").value;
-    const subject = selVal === "__custom__"
-      ? document.getElementById("hw-inp-subject-custom").value.trim()
-      : selVal;
+    const subject = getSelectedSubject("hw");
     const deadline = document.getElementById("hw-inp-deadline").value.trim();
     const text = document.getElementById("hw-inp-text").value.trim();
 
@@ -843,7 +1052,7 @@
 
   async function init() {
     let loaded = false;
-    if (API_URL && !API_URL.includes("ТВОЙ_ДОМЕН")) {
+    if (API_URL) {
       try {
         const res = await fetch(`${API_URL}/api/data`, {
           headers: { "X-Telegram-Init-Data": tg?.initData || "" },
