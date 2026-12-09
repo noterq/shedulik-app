@@ -303,8 +303,7 @@
         {
           "idx": 3,
           "text": "Ды",
-          "user_id": null,
-          "user_name": ""
+          "users": []
         }
       ]
     }
