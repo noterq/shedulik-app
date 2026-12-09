@@ -291,6 +291,14 @@
       "contacts": "",
       "consultations": "",
       "requirements": ""
+    },
+    {
+      "id": "tch_2",
+      "subject": "Безопасность жизнедеятельности",
+      "name": "Олесов Александр Викторович",
+      "contacts": "",
+      "consultations": "Понедельник 16:30",
+      "requirements": ""
     }
   ],
   "topic_lists": [],
