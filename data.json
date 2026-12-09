@@ -303,12 +303,7 @@
         {
           "idx": 3,
           "text": "Ды",
-          "users": [
-            {
-              "id": 829970441,
-              "name": "Ярослав (@kokassshke)"
-            }
-          ]
+          "users": []
         }
       ],
       "max_per_topic": 15
