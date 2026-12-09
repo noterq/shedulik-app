@@ -298,8 +298,7 @@
         {
           "idx": 2,
           "text": "Ты",
-          "user_id": null,
-          "user_name": ""
+          "users": []
         },
         {
           "idx": 3,
