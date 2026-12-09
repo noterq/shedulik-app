@@ -303,9 +303,15 @@
         {
           "idx": 3,
           "text": "Ды",
-          "users": []
+          "users": [
+            {
+              "id": 829970441,
+              "name": "Ярослав (@kokassshke)"
+            }
+          ]
         }
-      ]
+      ],
+      "max_per_topic": 15
     }
   ],
   "teams": []
