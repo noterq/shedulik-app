@@ -299,6 +299,14 @@
       "contacts": "",
       "consultations": "Понедельник 16:30",
       "requirements": ""
+    },
+    {
+      "id": "tch_3",
+      "subject": "Безопасность жизнедеятельности",
+      "name": "Журавлева Светлана Валерьевна",
+      "contacts": "",
+      "consultations": "",
+      "requirements": ""
     }
   ],
   "topic_lists": [],
