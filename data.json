@@ -293,8 +293,12 @@
         {
           "idx": 1,
           "text": "Во",
-          "user_id": null,
-          "user_name": ""
+          "users": [
+            {
+              "id": 829970441,
+              "name": "Ярослав (@kokassshke)"
+            }
+          ]
         },
         {
           "idx": 2,
