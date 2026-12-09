@@ -347,6 +347,14 @@
       "contacts": "",
       "consultations": "Пятница, 15:00, 0211",
       "requirements": ""
+    },
+    {
+      "id": "tch_9",
+      "subject": "Основы российской государственности",
+      "name": "Удовикина Анна Александровна",
+      "contacts": "",
+      "consultations": "",
+      "requirements": ""
     }
   ],
   "topic_lists": [],
