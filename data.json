@@ -284,6 +284,38 @@
     }
   ],
   "teachers": [],
-  "topic_lists": [],
+  "topic_lists": [
+    {
+      "id": "tpl_2",
+      "subject": "Безопасность жизнедеятельности",
+      "title": "Лвлввд",
+      "items": [
+        {
+          "idx": 1,
+          "text": "Ла",
+          "user_id": null,
+          "user_name": ""
+        },
+        {
+          "idx": 2,
+          "text": "Да",
+          "user_id": null,
+          "user_name": ""
+        },
+        {
+          "idx": 3,
+          "text": "Улы",
+          "user_id": null,
+          "user_name": ""
+        },
+        {
+          "idx": 4,
+          "text": "Ды",
+          "user_id": null,
+          "user_name": ""
+        }
+      ]
+    }
+  ],
   "teams": []
 }
