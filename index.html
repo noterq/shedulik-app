@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Учёба ❄️</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f1722;
+      --sec-bg: rgba(26, 38, 54, 0.88);
+      --border: rgba(255, 215, 130, 0.14);
+      --text: #f8fafc;
+      --hint: #94a3b8;
+      --accent: #e11d48;
+      --gold: #f59e0b;
+      --pine: #10b981;
+      --accent-text: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b2a41 0%, var(--bg) 65%);
+      color: var(--text);
+      padding: 26px 16px 88px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Падающий снег */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Гирлянда сверху */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 15;
+      border-top: 2px solid rgba(255, 255, 255, 0.12);
+    }
+    .bulb {
+      width: 8px;
+      height: 12px;
+      border-radius: 50% 50% 60% 60%;
+      margin-top: -2px;
+      animation: glow 2.4s infinite ease-in-out;
+    }
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 2px 10px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #f59e0b; box-shadow: 0 2px 10px #f59e0b; animation-delay: 0.6s; }
+    .bulb:nth-child(4n+3) { background: #10b981; box-shadow: 0 2px 10px #10b981; animation-delay: 1.2s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 1.8s; }
+    @keyframes glow {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    main { position: relative; z-index: 2; }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 21px; font-weight: 700; }
+    .ny-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .sub { font-size: 13px; color: var(--hint); margin-bottom: 14px; }
+
+    /* Переключатели и дни */
+    .pills { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--sec-bg);
+      color: var(--hint);
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .pill.active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+    }
+
+    /* Карточки */
+    .card {
+      background: var(--sec-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(8px);
+    }
+    .card.clickable { cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
+    .card.clickable:active { transform: scale(0.98); border-color: rgba(245, 158, 11, 0.45); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .time { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+    .title { font-size: 15px; font-weight: 600; }
+    .meta { font-size: 13px; color: var(--hint); margin-top: 4px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .done-text { text-decoration: line-through; opacity: 0.45; }
+
+    /* Чекбоксы */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--pine); }
+
+    /* Нижняя навигация */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 34, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      z-index: 10;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--hint);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      width: 33%;
+    }
+    .tab-btn span { font-size: 18px; }
+    .tab-btn.active { color: var(--gold); }
+
+    /* Модалка для зачёта */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      z-index: 20;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #142030;
+      border-top: 1px solid rgba(245, 158, 11, 0.3);
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px 32px;
+    }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Гирлянда -->
+  <div class="garland">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <main>
+    <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
+    <section id="view-schedule" class="view active">
+      <div class="header-row">
+        <h1>❄️ Расписание</h1>
+        <div id="ny-countdown" class="ny-chip">🎄 ...</div>
+      </div>
+      <div id="week-info" class="sub">Загрузка...</div>
+      <div class="pills">
+        <button class="pill" id="btn-even" onclick="setWeek('even')">Знаменатель (чёт.)</button>
+        <button class="pill" id="btn-odd" onclick="setWeek('odd')">Числитель (нечёт.)</button>
+      </div>
+      <div class="pills" id="day-pills"></div>
+      <div id="schedule-list"></div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ЗАЧЁТЫ -->
+    <section id="view-exams" class="view">
+      <div class="header-row">
+        <h1>🎄 Зачёты и экзамены</h1>
+      </div>
+      <div class="sub">Нажми на предмет, чтобы открыть список тем к сдаче</div>
+      <div id="exams-list"></div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ДЗ -->
+    <section id="view-hw" class="view">
+      <div class="header-row">
+        <h1>🎁 Домашние задания</h1>
+      </div>
+      <div class="sub">Отмечай выполненные задания</div>
+      <div id="hw-list"></div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ЗАЧЁТА -->
+  <div id="exam-modal" class="modal-bg" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 12px;">
+        <div>
+          <div id="modal-title" class="title" style="font-size: 18px;"></div>
+          <div id="modal-meta" class="meta"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">Закрыть</button>
+      </div>
+      <div class="sub" style="margin-bottom: 8px;">Что нужно выучить / сдать:</div>
+      <div id="modal-topics"></div>
+    </div>
+  </div>
+
+  <!-- НИЖНЕЕ МЕНЮ -->
+  <nav class="tabbar">
+    <button class="tab-btn active" onclick="switchTab('schedule', this)"><span>❄️</span>Расписание</button>
+    <button class="tab-btn" onclick="switchTab('exams', this)"><span>🎄</span>Зачёты</button>
+    <button class="tab-btn" onclick="switchTab('hw', this)"><span>🎁</span>ДЗ</button>
+  </nav>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor("#0f1722");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#0f1722");
+  }
+
+  // ───────── Анимация снега ─────────
+  (function initSnow() {
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.2 + 0.8,
+        d: Math.random() * 0.7 + 0.3,
+        drift: Math.random() * 0.6 - 0.3
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += f.drift;
+        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+        if (f.x > w) f.x = 0;
+        if (f.x < 0) f.x = w;
+      }
+      ctx.fill();
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    draw();
+  })();
+
+  // ───────── Отсчёт до Нового года ─────────
+  function updateNYCountdown() {
+    const now = new Date();
+    const nextYear = now.getFullYear() + 1;
+    const ny = new Date(nextYear, 0, 1);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((ny - today) / 86400000);
+    const el = document.getElementById("ny-countdown");
+    if (diff <= 0) {
+      el.textContent = "🎉 С Новым годом!";
+    } else {
+      el.textContent = `🎄 До НГ: ${diff} дн.`;
+    }
+  }
+  updateNYCountdown();
+
+  // ───────── Логика приложения ─────────
+  const DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+  const storage = JSON.parse(localStorage.getItem("study_app_state") || "{}");
+  const saveState = () => localStorage.setItem("study_app_state", JSON.stringify(storage));
+
+  let ANCHOR = { monday: "2026-11-16", even: true };
+  let SCHEDULE = { even: {}, odd: {} };
+  let CANCELS = {};
+  let EXAMS = [];
+  let HOMEWORK = [];
+
+  let activeWeek = "even";
+  let activeDay = Math.min(5, (new Date().getDay() + 6) % 7);
+
+  function getCurrentWeekType() {
+    const ref = new Date(ANCHOR.monday + "T00:00:00");
+    const now = new Date();
+    const diffDays = Math.floor((now - ref) / 86400000);
+    const weeks = Math.floor(diffDays / 7);
+    const isEven = (weeks % 2 === 0) === ANCHOR.even;
+    return isEven ? "even" : "odd";
+  }
+
+  function setWeek(w) { activeWeek = w; renderSchedule(); }
+
+  function renderSchedule() {
+    const realWeek = getCurrentWeekType();
+    document.getElementById("week-info").textContent =
+      `Сейчас идёт: ${realWeek === "even" ? "Знаменатель (чётная)" : "Числитель (нечётная)"}`;
+    document.getElementById("btn-even").classList.toggle("active", activeWeek === "even");
+    document.getElementById("btn-odd").classList.toggle("active", activeWeek === "odd");
+
+    document.getElementById("day-pills").innerHTML = DAYS_SHORT.map((d, i) =>
+      `<button class="pill ${i === activeDay ? "active" : ""}" onclick="activeDay=${i};renderSchedule()">${d}</button>`
+    ).join("");
+
+    const lessons = (SCHEDULE[activeWeek] && SCHEDULE[activeWeek][String(activeDay)]) || [];
+    const list = document.getElementById("schedule-list");
+    if (!lessons.length) {
+      list.innerHTML = `<div class="card">Пар нет 🎉</div>`;
+      return;
+    }
+
+    const now = new Date();
+    const mondayOffset = (now.getDay() + 6) % 7;
+    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + activeDay);
+    const isoDate = targetDate.toISOString().slice(0, 10);
+
+    list.innerHTML = lessons.map(([t, name, room]) => {
+      const cancelKey = `${isoDate}|${t}`;
+      const isCancelled = (activeWeek === realWeek) && (cancelKey in CANCELS);
+      const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
+      return `
+        <div class="card">
+          <div class="time">${isCancelled ? "❌ " : "✨ "}${t}</div>
+          <div class="title ${isCancelled ? "done-text" : ""}">${name}</div>
+          ${room ? `<div class="meta">Ауд. ${room}</div>` : ""}
+          ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${reason}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function daysLeft(dateStr) {
+    const target = new Date(dateStr + "T00:00:00");
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const diff = Math.round((target - today) / 86400000);
+    if (diff < 0) return "Прошёл";
+    if (diff === 0) return "Сегодня!";
+    if (diff === 1) return "Завтра";
+    return `Через ${diff} дн.`;
+  }
+
+  function renderExams() {
+    const list = document.getElementById("exams-list");
+    if (!EXAMS.length) {
+      list.innerHTML = `<div class="card">Зачётов пока нет. Добавь их командой /exam в боте.</div>`;
+      return;
+    }
+    list.innerHTML = EXAMS.map(ex => {
+      const doneCount = ex.topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
+      const d = ex.date.split("-").reverse().slice(0, 2).join(".");
+      return `
+        <div class="card clickable" onclick="openExam('${ex.id}')">
+          <div class="row">
+            <div class="title">${ex.subject}</div>
+            <span class="badge">${daysLeft(ex.date)}</span>
+          </div>
+          <div class="meta">${ex.type} · ${d} · ауд. ${ex.room}</div>
+          <div class="meta" style="color: var(--gold);">Выучено тем: ${doneCount} из ${ex.topics.length}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openExam(id) {
+    const ex = EXAMS.find(e => e.id === id);
+    if (!ex) return;
+    document.getElementById("modal-title").textContent = ex.subject;
+    const d = ex.date.split("-").reverse().join(".");
+    document.getElementById("modal-meta").textContent = `${ex.type} · ${d} · ауд. ${ex.room}`;
+    document.getElementById("modal-topics").innerHTML = ex.topics.map((topic, idx) => {
+      const key = `ex_${ex.id}_${idx}`;
+      const checked = !!storage[key];
+      return `
+        <label class="check-item">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTopic('${key}', '${ex.id}', this.checked)" />
+          <span class="${checked ? "done-text" : ""}">${topic}</span>
+        </label>
+      `;
+    }).join("");
+    document.getElementById("exam-modal").classList.add("open");
+  }
+
+  function toggleTopic(key, examId, val) {
+    storage[key] = val; saveState(); openExam(examId); renderExams();
+  }
+
+  function closeModal() { document.getElementById("exam-modal").classList.remove("open"); }
+
+  function renderHW() {
+    const list = document.getElementById("hw-list");
+    if (!HOMEWORK.length) {
+      list.innerHTML = `<div class="card">Домашних заданий пока нет 🎉</div>`;
+      return;
+    }
+    list.innerHTML = HOMEWORK.map(item => {
+      const checked = !!storage[item.id];
+      return `
+        <label class="card check-item" style="border-bottom: 1px solid var(--border);">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
+          <div>
+            <div class="title ${checked ? "done-text" : ""}">${item.subject}</div>
+            <div class="meta ${checked ? "done-text" : ""}">${item.text}</div>
+            <div class="time" style="margin-top: 6px; margin-bottom: 0;">Сдать до ${item.deadline}</div>
+          </div>
+        </label>
+      `;
+    }).join("");
+  }
+
+  function toggleHW(id, val) { storage[id] = val; saveState(); renderHW(); }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(`view-${name}`).classList.add("active");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  async function init() {
+    try {
+      const res = await fetch(`./data.json?v=${Date.now()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.anchor) ANCHOR = data.anchor;
+        if (data.schedule) SCHEDULE = data.schedule;
+        if (data.cancellations) CANCELS = data.cancellations;
+        if (data.exams) EXAMS = data.exams;
+        if (data.homework) HOMEWORK = data.homework;
+      }
+    } catch (e) {
+      console.error("Ошибка загрузки data.json:", e);
+    }
+    activeWeek = getCurrentWeekType();
+    renderSchedule();
+    renderExams();
+    renderHW();
+  }
+
+  init();
+</script>
+</body>
+</html>
