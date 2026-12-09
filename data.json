@@ -283,31 +283,16 @@
       "text": "Ты в"
     }
   ],
-  "teachers": [],
-  "topic_lists": [
+  "teachers": [
     {
-      "id": "tpl_3",
-      "subject": "Безопасность жизнедеятельности",
-      "title": "Лч",
-      "items": [
-        {
-          "idx": 1,
-          "text": "Во",
-          "users": []
-        },
-        {
-          "idx": 2,
-          "text": "Ты",
-          "users": []
-        },
-        {
-          "idx": 3,
-          "text": "Ды",
-          "users": []
-        }
-      ],
-      "max_per_topic": 15
+      "id": "tch_1",
+      "subject": "Физические основы информационной безопасности",
+      "name": "Каменная Евгения Владимировна",
+      "contacts": "",
+      "consultations": "",
+      "requirements": ""
     }
   ],
+  "topic_lists": [],
   "teams": []
 }
