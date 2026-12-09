@@ -284,6 +284,32 @@
     }
   ],
   "teachers": [],
-  "topic_lists": [],
+  "topic_lists": [
+    {
+      "id": "tpl_3",
+      "subject": "Безопасность жизнедеятельности",
+      "title": "Лч",
+      "items": [
+        {
+          "idx": 1,
+          "text": "Во",
+          "user_id": null,
+          "user_name": ""
+        },
+        {
+          "idx": 2,
+          "text": "Ты",
+          "user_id": null,
+          "user_name": ""
+        },
+        {
+          "idx": 3,
+          "text": "Ды",
+          "user_id": null,
+          "user_name": ""
+        }
+      ]
+    }
+  ],
   "teams": []
 }
