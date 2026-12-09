@@ -3,29 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Учёба ❄️</title>
+  <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #0f1722;
+      --bg-top: #1b2a41;
       --sec-bg: rgba(26, 38, 54, 0.88);
-      --border: rgba(255, 215, 130, 0.14);
+      --border: rgba(255, 215, 130, 0.16);
       --text: #f8fafc;
       --hint: #94a3b8;
       --accent: #e11d48;
+      --accent-2: #be123c;
       --gold: #f59e0b;
       --pine: #10b981;
       --accent-text: #ffffff;
+      --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
+    /* Темы оформления */
+    body[data-theme="session"] {
+      --bg: #120d10;
+      --bg-top: #2c131b;
+      --sec-bg: rgba(34, 20, 26, 0.9);
+      --border: rgba(251, 146, 60, 0.22);
+      --text: #fff7ed;
+      --hint: #cbd5e1;
+      --accent: #ea580c;
+      --accent-2: #c2410c;
+      --gold: #fb923c;
+      --pine: #10b981;
+    }
+    body[data-theme="minimal"] {
+      --bg: #0b0f17;
+      --bg-top: #131b2b;
+      --sec-bg: rgba(23, 31, 46, 0.92);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --hint: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #2563eb;
+      --gold: #60a5fa;
+      --pine: #10b981;
+    }
+    body[data-theme="matrix"] {
+      --bg: #040806;
+      --bg-top: #091910;
+      --sec-bg: rgba(9, 22, 14, 0.92);
+      --border: rgba(34, 197, 94, 0.24);
+      --text: #dcfce7;
+      --hint: #86efac;
+      --accent: #16a34a;
+      --accent-2: #15803d;
+      --gold: #4ade80;
+      --pine: #22c55e;
+      --font-main: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b2a41 0%, var(--bg) 65%);
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, var(--bg-top) 0%, var(--bg) 65%);
       color: var(--text);
-      padding: 26px 16px 88px;
+      padding: 18px 16px 88px;
       line-height: 1.4;
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.3s ease;
+    }
+    body[data-theme="newyear"] {
+      padding-top: 26px;
     }
     body.tree-mode {
       padding: 18px 0 66px;
@@ -36,6 +83,10 @@
     #snow-canvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       pointer-events: none; z-index: 1;
+    }
+    body:not([data-theme="newyear"]) #snow-canvas,
+    body:not([data-theme="newyear"]) .garland {
+      display: none !important;
     }
 
     #fx-layer {
@@ -67,15 +118,28 @@
     .header-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
     }
-    h1 { font-size: 21px; font-weight: 700; }
+    h1 { font-size: 20px; font-weight: 700; }
+    .top-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tool-chip {
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; white-space: nowrap;
+    }
+    .tool-chip.active-bell {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
     .ny-chip {
-      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
       background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35);
       color: #fde68a; white-space: nowrap;
     }
+    body:not([data-theme="newyear"]) .ny-chip { display: none; }
+
     .today-banner {
-      font-size: 13px; font-weight: 600; color: #fde68a;
-      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25);
+      font-size: 13px; font-weight: 600; color: var(--gold);
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
       border-radius: 10px; padding: 7px 11px; margin-bottom: 10px;
     }
     .sub { font-size: 13px; color: var(--hint); margin-bottom: 12px; }
@@ -88,27 +152,27 @@
       cursor: pointer; white-space: nowrap; backdrop-filter: blur(8px);
     }
     .pill.active {
-      background: linear-gradient(135deg, #e11d48, #be123c);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       border-color: rgba(255, 255, 255, 0.2); color: var(--accent-text);
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
     .day-pill {
       flex: 1; min-width: 48px; padding: 6px 4px;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .day-pill-date {
-      font-size: 11px; font-weight: 500; opacity: 0.78;
-    }
+    .day-pill-date { font-size: 11px; font-weight: 500; opacity: 0.78; }
     .day-pill.is-today:not(.active) {
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fde68a;
+      border-color: var(--gold);
+      color: var(--gold);
     }
 
+    .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .add-btn {
-      width: 100%; padding: 11px; border-radius: 12px; border: 1px dashed rgba(245, 158, 11, 0.5);
-      background: rgba(245, 158, 11, 0.1); color: #fde68a; font-size: 14px; font-weight: 600;
-      cursor: pointer; margin-bottom: 12px;
+      flex: 1; width: 100%; padding: 11px; border-radius: 12px;
+      border: 1px dashed var(--gold);
+      background: rgba(255, 255, 255, 0.06); color: var(--gold);
+      font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .add-btn:active { transform: scale(0.99); }
 
@@ -116,13 +180,15 @@
       background: var(--sec-bg); border: 1px solid var(--border);
       border-radius: 16px; padding: 14px; margin-bottom: 10px; backdrop-filter: blur(8px);
     }
+    .card.clickable { cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
+    .card.clickable:active { transform: scale(0.985); border-color: var(--gold); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .time { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
     .title { font-size: 15px; font-weight: 600; }
-    .meta { font-size: 13px; color: var(--hint); margin-top: 4px; }
+    .meta { font-size: 13px; color: var(--hint); margin-top: 4px; white-space: pre-line; }
     .badge {
       font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 8px;
-      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35);
       color: #6ee7b7; white-space: nowrap;
     }
     .done-text { text-decoration: line-through; opacity: 0.45; }
@@ -148,196 +214,99 @@
       color: #6ee7b7; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
     }
 
-    /* ───────── ПОЛНОЭКРАННАЯ ЁЛКА С ШАРИКАМИ ───────── */
-    #view-exams.active {
+    /* ───────── ПОЛНОЭКРАННАЯ ЁЛКА С ШАРИКАМИ (В ТЕМЕ NEWYEAR) ───────── */
+    body[data-theme="newyear"] #view-exams.active {
       display: flex;
       flex-direction: column;
       height: calc(100vh - 84px);
       position: relative;
     }
-    .tree-topbar {
-      padding: 2px 16px 0;
-      z-index: 6;
-      flex-shrink: 0;
-    }
+    body[data-theme="newyear"] #exams-cards-wrap { display: none; }
+    body:not([data-theme="newyear"]) #tree-stage { display: none !important; }
+    body:not([data-theme="newyear"]) #view-exams .tree-topbar { padding: 0; margin-bottom: 10px; }
+
+    .tree-topbar { padding: 2px 16px 0; z-index: 6; flex-shrink: 0; }
     .tree-add-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      background: rgba(245, 158, 11, 0.18);
-      color: #fde68a;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--gold); background: rgba(255, 255, 255, 0.08);
+      color: var(--gold); font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .tree-add-pill:active { transform: scale(0.95); }
 
     .tree-stage {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      position: relative; flex: 1; width: 100%; max-width: 520px;
+      margin: 0 auto; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .tree-svg {
-      width: 100%;
-      height: 100%;
-      max-height: 100%;
-      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
-      user-select: none;
+      width: 100%; height: 100%; max-height: 100%;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55)); user-select: none;
     }
-    .tree-star {
-      transform-origin: 200px 44px;
-      animation: starPulse 2.8s infinite ease-in-out;
-    }
+    .tree-star { transform-origin: 200px 44px; animation: starPulse 2.8s infinite ease-in-out; }
     @keyframes starPulse {
       0%, 100% { transform: scale(0.95); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6)); }
       50% { transform: scale(1.08); filter: drop-shadow(0 0 18px rgba(251, 191, 36, 1)); }
     }
 
-    .baubles-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-    }
+    .baubles-layer { position: absolute; inset: 0; z-index: 5; }
     .bauble {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      transform-origin: top center;
+      position: absolute; transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; transform-origin: top center;
       animation: baubleSway 3.4s ease-in-out infinite;
-      transition: opacity 0.25s ease;
-      z-index: 5;
+      transition: opacity 0.25s ease; z-index: 5;
     }
-    .bauble:active { filter: brightness(1.18); }
-    .bauble.shattered-hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .bauble.shattered-hidden { opacity: 0; pointer-events: none; }
     @keyframes baubleSway {
       0%, 100% { transform: translate(-50%, -50%) rotate(-2.5deg); }
       50% { transform: translate(-50%, -50%) rotate(2.5deg); }
     }
-
     .bauble-cap {
-      width: 12px;
-      height: 6px;
+      width: 12px; height: 6px;
       background: linear-gradient(90deg, #b45309, #fbbf24, #b45309);
-      border-radius: 3px 3px 0 0;
-      margin-bottom: -1px;
-      position: relative;
+      border-radius: 3px 3px 0 0; margin-bottom: -1px; position: relative;
     }
     .bauble-cap::before {
-      content: "";
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      width: 1.5px;
-      height: 10px;
-      background: rgba(253, 230, 138, 0.65);
-      transform: translateX(-50%);
+      content: ""; position: absolute; top: -10px; left: 50%;
+      width: 1.5px; height: 10px; background: rgba(253, 230, 138, 0.65); transform: translateX(-50%);
     }
-
     .bauble-sphere {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; border: 1px solid rgba(255, 255, 255, 0.35);
       box-shadow: inset -6px -8px 14px rgba(0, 0, 0, 0.42), 0 6px 16px rgba(0, 0, 0, 0.45);
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
     .bauble-sphere::after {
-      content: "";
-      position: absolute;
-      top: 7px;
-      left: 10px;
-      width: 14px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.45);
-      transform: rotate(-32deg);
+      content: ""; position: absolute; top: 7px; left: 10px; width: 14px; height: 8px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.45); transform: rotate(-32deg);
     }
-    .bauble-date {
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-    .bauble-prog {
-      font-size: 10px;
-      font-weight: 600;
-      opacity: 0.9;
-    }
-
+    .bauble-date { font-size: 12px; font-weight: 800; line-height: 1.1; }
+    .bauble-prog { font-size: 10px; font-weight: 600; opacity: 0.9; }
     .bauble-tag {
-      margin-top: -5px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(15, 23, 34, 0.9);
-      border: 1px solid rgba(255, 215, 130, 0.35);
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      max-width: 96px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
-      z-index: 2;
+      margin-top: -5px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(15, 23, 34, 0.9); border: 1px solid rgba(255, 215, 130, 0.35);
+      color: #f8fafc; font-size: 11px; font-weight: 700; white-space: nowrap;
+      max-width: 96px; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); z-index: 2;
     }
     .bauble.urgent .bauble-sphere {
       box-shadow: inset -6px -8px 14px rgba(0, 0, 0, 0.4), 0 0 18px rgba(251, 191, 36, 0.95);
       border-color: #fde68a;
     }
-    .bauble.urgent .bauble-tag {
-      border-color: #fbbf24;
-      color: #fde68a;
-    }
-
     .tree-empty-card {
-      position: absolute;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 34, 0.88);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 16px;
-      font-size: 13px;
-      color: var(--hint);
-      white-space: nowrap;
-      backdrop-filter: blur(8px);
-      z-index: 6;
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 34, 0.88); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 16px; font-size: 13px; color: var(--hint);
+      white-space: nowrap; backdrop-filter: blur(8px); z-index: 6;
     }
 
-    /* Осколки и вспышка при разбивании */
     .shard {
-      position: fixed;
-      pointer-events: none;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+      position: fixed; pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
     }
     .impact-flash {
-      position: fixed;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
+      position: fixed; width: 24px; height: 24px; border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, #fde68a 45%, transparent 75%);
-      transform: translate(-50%, -50%) scale(0.2);
-      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.2); pointer-events: none;
       animation: flashBurst 0.45s ease-out forwards;
     }
     @keyframes flashBurst {
@@ -345,18 +314,69 @@
       100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
     }
 
-    /* Нижняя навигация */
+    /* Темы и бригады */
+    .topic-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .topic-row:last-child { border-bottom: none; }
+    .claim-owner {
+      font-size: 12px; color: #6ee7b7; font-weight: 600; margin-top: 2px;
+    }
+    .member-chip {
+      display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      margin: 4px 4px 0 0;
+    }
+
+    /* Лист ДЗ для админа */
+    .batch-row {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+
+    /* Настройки и логи ДЗ */
+    .theme-option {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      width: 100%; text-align: left; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
+      color: var(--text); cursor: pointer; margin-bottom: 8px;
+    }
+    .theme-option:last-child { margin-bottom: 0; }
+    .theme-option.selected {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .log-item {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .log-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .log-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      display: inline-block;
+    }
+    .log-add { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .log-edit { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .log-del { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .log-diff {
+      margin-top: 6px; padding: 7px 9px; border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25); font-size: 12px; line-height: 1.35;
+    }
+
+    /* Нижняя навигация (5 вкладок) */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(15, 23, 34, 0.94); backdrop-filter: blur(12px);
+      background: rgba(12, 18, 28, 0.95); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
       padding: 8px 0 max(8px, env(safe-area-inset-bottom)); z-index: 12;
     }
     .tab-btn {
-      background: none; border: none; color: var(--hint); font-size: 12px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; width: 33%;
+      background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; width: 20%;
     }
-    .tab-btn span { font-size: 18px; }
+    .tab-btn span { font-size: 17px; }
     .tab-btn.active { color: var(--gold); }
 
     /* Модальные окна */
@@ -366,7 +386,7 @@
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #142030; border-top: 1px solid rgba(245, 158, 11, 0.35);
+      background: #142030; border-top: 1px solid var(--border);
       width: 100%; max-height: 88vh; overflow-y: auto;
       border-radius: 22px 22px 0 0; padding: 20px 16px 32px;
     }
@@ -377,7 +397,6 @@
       0% { opacity: 0; transform: translateY(45px) scale(0.86); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-
     .modal-close {
       background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -387,7 +406,7 @@
     .field label { display: block; font-size: 12px; color: var(--hint); margin-bottom: 5px; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(15, 23, 34, 0.9);
+      border: 1px solid var(--border); background: rgba(10, 16, 26, 0.92);
       color: var(--text); font-size: 14px; font-family: inherit;
     }
     .field textarea { resize: vertical; line-height: 1.45; }
@@ -397,14 +416,14 @@
       font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px;
     }
     .secondary-btn {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.4);
-      background: rgba(245, 158, 11, 0.14); color: #fde68a;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: var(--gold);
       font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
     .toast {
       position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; border: 1px solid rgba(245, 158, 11, 0.45);
+      background: #1e293b; border: 1px solid var(--gold);
       color: #f8fafc; padding: 8px 16px; border-radius: 999px;
       font-size: 13px; font-weight: 600; z-index: 50; display: none;
       box-shadow: 0 8px 20px rgba(0,0,0,0.4);
@@ -415,7 +434,7 @@
     .hidden { display: none !important; }
   </style>
 </head>
-<body>
+<body data-theme="newyear">
   <canvas id="snow-canvas"></canvas>
   <div id="fx-layer"></div>
   <div id="toast" class="toast"></div>
@@ -430,8 +449,11 @@
     <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
     <section id="view-schedule" class="view active">
       <div class="header-row">
-        <h1>❄️ Расписание</h1>
-        <div id="ny-countdown" class="ny-chip">🎄 ...</div>
+        <h1 id="sched-heading">❄️ Расписание</h1>
+        <div class="top-tools">
+          <button id="bell-btn" class="tool-chip" onclick="openReminderModal()">🔔</button>
+          <div id="ny-countdown" class="ny-chip">🎄 ...</div>
+        </div>
       </div>
       <div id="today-banner" class="today-banner">Сегодня: ...</div>
       <div id="week-info" class="sub">Загрузка...</div>
@@ -443,14 +465,14 @@
       <div id="schedule-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 2: ЗАЧЁТЫ (ЁЛКА НА ВЕСЬ ЭКРАН) -->
+    <!-- ВКЛАДКА 2: ЗАЧЁТЫ (ЁЛКА В НОВОГОДНЕЙ ТЕМЕ / КАРТОЧКИ В ОСТАЛЬНЫХ) -->
     <section id="view-exams" class="view">
       <div class="tree-topbar">
         <div class="header-row" style="margin-bottom: 2px;">
-          <h1>🎄 Зачёты</h1>
+          <h1 id="exams-heading">🎄 Зачёты</h1>
           <button id="btn-add-exam" class="tree-add-pill hidden" onclick="openExamEditor(null)">+ Зачёт</button>
         </div>
-        <div class="sub" style="margin-bottom: 0;">Нажми на шарик, чтобы разбить и открыть зачёт</div>
+        <div id="exams-subtitle" class="sub" style="margin-bottom: 0;">Нажми на шарик, чтобы разбить и открыть зачёт</div>
       </div>
 
       <div id="tree-stage" class="tree-stage">
@@ -474,46 +496,294 @@
               <stop offset="100%" stop-color="#451a03" />
             </linearGradient>
           </defs>
-
-          <!-- Снежный сугроб у основания -->
           <ellipse cx="200" cy="528" rx="145" ry="20" fill="rgba(226, 232, 240, 0.14)" />
-
-          <!-- Ствол -->
           <rect x="178" y="472" width="44" height="54" rx="6" fill="url(#trunkGrad)" />
-
-          <!-- Нижний ярус -->
           <path d="M200 225 L42 478 Q200 502 358 478 Z" fill="url(#treeGrad3)" />
-          <!-- Средний ярус -->
           <path d="M200 135 L72 365 Q200 388 328 365 Z" fill="url(#treeGrad2)" />
-          <!-- Верхний ярус -->
           <path d="M200 54 L106 238 Q200 258 294 238 Z" fill="url(#treeGrad1)" />
-
-          <!-- Декоративные гирлянды на ёлке -->
           <path d="M138 188 Q200 212 262 188" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round" />
           <path d="M104 298 Q200 330 296 298" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3.5" stroke-dasharray="4 8" stroke-linecap="round" />
           <path d="M72 415 Q200 452 328 415" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="4" stroke-dasharray="5 9" stroke-linecap="round" />
-
-          <!-- Звезда на макушке -->
           <polygon class="tree-star"
             points="200,16 208,35 228,37 213,50 218,70 200,59 182,70 187,50 172,37 192,35"
             fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5" />
         </svg>
-
         <div id="baubles-layer" class="baubles-layer"></div>
         <div id="tree-empty" class="tree-empty-card hidden">Зачётов пока нет 🎄</div>
       </div>
+
+      <div id="exams-cards-wrap"></div>
     </section>
 
-    <!-- ВКЛАДКА 3: ДЗ (добавление и редактирование доступно всем) -->
+    <!-- ВКЛАДКА 3: ДЗ -->
     <section id="view-hw" class="view">
       <div class="header-row">
         <h1>🎁 Домашние задания</h1>
       </div>
       <div class="sub">Добавлять и редактировать задания может любой из группы</div>
-      <button class="add-btn" onclick="openHwEditor(null)">+ Добавить ДЗ</button>
+      <div class="btn-row">
+        <button class="add-btn" onclick="openHwEditor(null)">+ Добавить ДЗ</button>
+        <button id="btn-batch-hw" class="add-btn hidden" onclick="openBatchHwModal()">📋 Лист ДЗ (Админ)</button>
+      </div>
       <div id="hw-list"></div>
     </section>
+
+    <!-- ВКЛАДКА 4: ГРУППА (ПРЕПОДАВАТЕЛИ, РАЗБОР ТЕМ, БРИГАДЫ) -->
+    <section id="view-group" class="view">
+      <div class="header-row">
+        <h1>👥 Группа</h1>
+      </div>
+      <div class="pills">
+        <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">📚 Преподаватели</button>
+        <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">📝 Темы и варианты</button>
+        <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">🤝 Бригады на лабы</button>
+      </div>
+
+      <!-- Подвкладка: Преподаватели -->
+      <div id="group-teachers">
+        <button id="btn-add-teacher" class="add-btn hidden" onclick="openTeacherEditor(null)">+ Добавить преподавателя</button>
+        <div id="teachers-list"></div>
+      </div>
+
+      <!-- Подвкладка: Темы и варианты -->
+      <div id="group-topics" class="hidden">
+        <button id="btn-add-topiclist" class="add-btn hidden" onclick="openTopicListModal()">+ Создать список тем</button>
+        <div id="topics-lists"></div>
+      </div>
+
+      <!-- Подвкладка: Бригады -->
+      <div id="group-teams" class="hidden">
+        <button class="add-btn" onclick="openTeamModal()">+ Набрать бригаду</button>
+        <div id="teams-list"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 5: НАСТРОЙКИ -->
+    <section id="view-settings" class="view">
+      <div class="header-row">
+        <h1>⚙️ Настройки</h1>
+        <span id="role-badge" class="badge">Студент</span>
+      </div>
+      <div id="user-id-label" class="sub">Персональные параметры приложения</div>
+
+      <!-- Выбор темы оформления (для всех пользователей) -->
+      <div class="card">
+        <div class="time" style="margin-bottom: 8px;">🎨 Тема оформления</div>
+        <button class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')">
+          <div>
+            <div class="title">🎄 Новогодняя</div>
+            <div class="meta">Гирлянда, снег и ёлка с шариками на зачётах</div>
+          </div>
+          <span class="theme-check"></span>
+        </button>
+        <button class="theme-option" data-theme-opt="session" onclick="setAppTheme('session')">
+          <div>
+            <div class="title">🔥 Режим сессии</div>
+            <div class="meta">Тёмно-янтарный стиль и список зачётов без ёлки</div>
+          </div>
+          <span class="theme-check"></span>
+        </button>
+        <button class="theme-option" data-theme-opt="minimal" onclick="setAppTheme('minimal')">
+          <div>
+            <div class="title">🌙 Тёмный минимализм</div>
+            <div class="meta">Строгий сине-графитовый интерфейс</div>
+          </div>
+          <span class="theme-check"></span>
+        </button>
+        <button class="theme-option" data-theme-opt="matrix" onclick="setAppTheme('matrix')">
+          <div>
+            <div class="title">💻 Матрица (ИБ)</div>
+            <div class="meta">Зелёный терминальный стиль на чёрном фоне</div>
+          </div>
+          <span class="theme-check"></span>
+        </button>
+      </div>
+
+      <!-- Умное напоминание перед первой парой (для всех пользователей) -->
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="time">⏰ Умное напоминание</div>
+            <div id="settings-rem-status" class="meta">Перед первой неотменённой парой дня</div>
+          </div>
+          <button class="secondary-btn" onclick="openReminderModal()">Настроить</button>
+        </div>
+      </div>
+
+      <!-- Логи изменения ДЗ (ТОЛЬКО ДЛЯ АДМИНОВ) -->
+      <div id="admin-hw-logs-section" class="card hidden">
+        <div class="row" style="margin-bottom: 8px;">
+          <div>
+            <div class="time" style="margin-bottom: 0;">📜 Логи изменения ДЗ</div>
+            <div class="meta">История добавления, правки и удаления заданий</div>
+          </div>
+          <div class="mini-actions">
+            <button class="edit-mini" onclick="refreshHwLogs()" title="Обновить">🔄</button>
+            <button class="del-mini" onclick="clearHwLogs()" title="Очистить логи">🗑</button>
+          </div>
+        </div>
+        <div id="hw-logs-list"></div>
+      </div>
+    </section>
   </main>
+
+  <!-- МОДАЛКА: КАРТОЧКА ПАРЫ И ПРЕПОДАВАТЕЛЯ -->
+  <div id="lesson-detail-modal" class="modal-bg" onclick="closeModal('lesson-detail-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 12px;">
+        <div>
+          <div id="ld-subject" class="title" style="font-size: 18px;"></div>
+          <div id="ld-meta" class="meta"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal('lesson-detail-modal')">Закрыть</button>
+      </div>
+      <div id="ld-teacher-box" class="card" style="margin-bottom: 12px;"></div>
+      <div id="ld-admin-actions" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: РЕДАКТОР ПРЕПОДАВАТЕЛЯ (АДМИН) -->
+  <div id="teacher-edit-modal" class="modal-bg" onclick="closeModal('teacher-edit-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 14px;">
+        <div id="tch-modal-heading" class="title" style="font-size: 18px;">Карточка преподавателя</div>
+        <button class="modal-close" onclick="closeModal('teacher-edit-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Предмет</label>
+        <select id="tch-inp-subject-sel" onchange="toggleCustomSubject('tch')"></select>
+      </div>
+      <div id="tch-custom-subj-wrap" class="field hidden">
+        <label>Название предмета</label>
+        <input id="tch-inp-subject-custom" type="text" />
+      </div>
+      <div class="field">
+        <label>ФИО преподавателя</label>
+        <input id="tch-inp-name" type="text" />
+      </div>
+      <div class="field">
+        <label>Контакты (почта, Telegram, кафедра)</label>
+        <input id="tch-inp-contacts" type="text" />
+      </div>
+      <div class="field">
+        <label>Консультации / отработка долгов</label>
+        <input id="tch-inp-consult" type="text" />
+      </div>
+      <div class="field">
+        <label>Требования, «автомат» и нюансы на сдаче</label>
+        <textarea id="tch-inp-req" rows="4"></textarea>
+      </div>
+      <button class="primary-btn" onclick="saveTeacherForm()">Сохранить карточку</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ЛИСТ ДОБАВЛЕНИЯ ДЗ (АДМИН) -->
+  <div id="batch-hw-modal" class="modal-bg" onclick="closeModal('batch-hw-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 10px;">
+        <div class="title" style="font-size: 18px;">📋 Лист добавления ДЗ</div>
+        <button class="modal-close" onclick="closeModal('batch-hw-modal')">Закрыть</button>
+      </div>
+      <div class="sub">Заполни сразу несколько предметов — пустые строки пропустятся</div>
+      <div id="batch-hw-rows"></div>
+      <button class="secondary-btn" style="width: 100%; margin-bottom: 10px;" onclick="addBatchHwRow()">+ Добавить строку</button>
+      <button class="primary-btn" onclick="saveBatchHw()">Сохранить весь лист ДЗ</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СОЗДАНИЕ СПИСКА ТЕМ / ВАРИАНТОВ (АДМИН) -->
+  <div id="topiclist-modal" class="modal-bg" onclick="closeModal('topiclist-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 14px;">
+        <div class="title" style="font-size: 18px;">Новый список тем</div>
+        <button class="modal-close" onclick="closeModal('topiclist-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Предмет</label>
+        <select id="tpl-inp-subject-sel" onchange="toggleCustomSubject('tpl')"></select>
+      </div>
+      <div id="tpl-custom-subj-wrap" class="field hidden">
+        <label>Название предмета</label>
+        <input id="tpl-inp-subject-custom" type="text" />
+      </div>
+      <div class="field">
+        <label>Название (например: Темы докладов или Варианты лаб)</label>
+        <input id="tpl-inp-title" type="text" />
+      </div>
+      <div class="field">
+        <label>Список тем или вариантов (каждый с новой строки)</label>
+        <textarea id="tpl-inp-items" rows="7"></textarea>
+      </div>
+      <button class="primary-btn" onclick="saveTopicList()">Опубликовать список</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СОЗДАНИЕ БРИГАДЫ НА ЛАБЫ -->
+  <div id="team-modal" class="modal-bg" onclick="closeModal('team-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 14px;">
+        <div class="title" style="font-size: 18px;">Набор бригады на лабы</div>
+        <button class="modal-close" onclick="closeModal('team-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Предмет</label>
+        <select id="tm-inp-subject-sel" onchange="toggleCustomSubject('tm')"></select>
+      </div>
+      <div id="tm-custom-subj-wrap" class="field hidden">
+        <label>Название предмета</label>
+        <input id="tm-inp-subject-custom" type="text" />
+      </div>
+      <div class="field">
+        <label>Кого ищешь / какие работы сдаёте</label>
+        <input id="tm-inp-title" type="text" />
+      </div>
+      <div class="field">
+        <label>Всего человек в бригаде (включая тебя)</label>
+        <select id="tm-inp-size">
+          <option value="2">2 человека</option>
+          <option value="3" selected>3 человека</option>
+          <option value="4">4 человека</option>
+          <option value="5">5 человек</option>
+        </select>
+      </div>
+      <button class="primary-btn" onclick="saveTeamForm()">Создать бригаду</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: УМНОЕ НАПОМИНАНИЕ ПЕРЕД ПЕРВОЙ ПАРОЙ -->
+  <div id="reminder-modal" class="modal-bg" onclick="closeModal('reminder-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 10px;">
+        <div class="title" style="font-size: 18px;">⏰ Умное напоминание</div>
+        <button class="modal-close" onclick="closeModal('reminder-modal')">Закрыть</button>
+      </div>
+      <div class="sub">
+        Бот напишет тебе в личку перед первой <b>неотменённой</b> парой дня. Если первую пару отменят — предупредит только ко второй.
+      </div>
+      <div class="field">
+        <label>Статус</label>
+        <select id="rem-inp-enabled">
+          <option value="1">Включено</option>
+          <option value="0">Выключено</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>За сколько минут до начала пары напомнить</label>
+        <select id="rem-inp-minutes">
+          <option value="15">За 15 минут</option>
+          <option value="20">За 20 минут</option>
+          <option value="30">За 30 минут</option>
+          <option value="45">За 45 минут</option>
+          <option value="60">За 1 час</option>
+        </select>
+      </div>
+      <button class="primary-btn" onclick="saveReminderSettings()">Сохранить</button>
+      <a href="https://t.me/pipiskiiiq_bot?start=remind" target="_blank"
+         style="display:block; text-align:center; margin-top:12px; font-size:13px; color:var(--gold); text-decoration:none;">
+        Если бот ещё не писал тебе в личку — нажми сюда, чтобы разрешить сообщения ↗
+      </a>
+    </div>
+  </div>
 
   <!-- МОДАЛКА ОТМЕНЫ ПАРЫ (ТОЛЬКО АДМИНЫ) -->
   <div id="cancel-modal" class="modal-bg" onclick="closeModal('cancel-modal')">
@@ -628,11 +898,13 @@
     </div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ -->
+  <!-- НИЖНЕЕ МЕНЮ (5 ВКЛАДОК) -->
   <nav class="tabbar">
-    <button class="tab-btn active" onclick="switchTab('schedule', this)"><span>❄️</span>Расписание</button>
-    <button class="tab-btn" onclick="switchTab('exams', this)"><span>🎄</span>Зачёты</button>
-    <button class="tab-btn" onclick="switchTab('hw', this)"><span>🎁</span>ДЗ</button>
+    <button class="tab-btn active" onclick="switchTab('schedule', this)"><span>📅</span>Расписание</button>
+    <button class="tab-btn" onclick="switchTab('exams', this)"><span>🎓</span>Зачёты</button>
+    <button class="tab-btn" onclick="switchTab('hw', this)"><span>📚</span>ДЗ</button>
+    <button class="tab-btn" onclick="switchTab('group', this)"><span>👥</span>Группа</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
   </nav>
 
 <script>
@@ -642,8 +914,6 @@
   if (tg) {
     tg.ready();
     tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor("#0f1722");
-    if (tg.setBackgroundColor) tg.setBackgroundColor("#0f1722");
   }
 
   const DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
@@ -667,21 +937,37 @@
   let CANCELS = {};
   let EXAMS = [];
   let HOMEWORK = [];
+  let HW_LOGS = [];
+  let TEACHERS = [];
+  let TOPIC_LISTS = [];
+  let TEAMS = [];
   let ADMINS = [];
   let SERVER_IS_ADMIN = false;
+  let CURRENT_USER_ID = tg?.initDataUnsafe?.user?.id || null;
+  let REMINDER = { enabled: false, minutes: 30 };
 
+  let currentTheme = localStorage.getItem("study_app_theme") || "newyear";
+  let currentTab = "schedule";
   let activeWeek = "even";
   let activeDay = Math.min(5, (new Date().getDay() + 6) % 7);
   let openedExamId = null;
   let editingExamId = null;
   let editingExamFiles = [];
   let editingHwId = null;
+  let editingTeacherId = null;
   let pendingCancel = null;
   let isShattering = false;
 
   function isAdmin() {
-    const uid = tg?.initDataUnsafe?.user?.id;
-    return SERVER_IS_ADMIN || Boolean(uid && ADMINS.includes(uid));
+    return SERVER_IS_ADMIN || Boolean(CURRENT_USER_ID && ADMINS.includes(CURRENT_USER_ID));
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function escapeAttr(str) {
@@ -701,6 +987,137 @@
     window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
   }
 
+  // ───────── Темы оформления и вкладка Настройки ─────────
+  function applyTheme(theme) {
+    currentTheme = theme;
+    localStorage.setItem("study_app_theme", theme);
+    document.body.setAttribute("data-theme", theme);
+
+    const bgMap = { newyear: "#0f1722", session: "#120d10", minimal: "#0b0f17", matrix: "#040806" };
+    const c = bgMap[theme] || "#0f1722";
+    if (tg?.setHeaderColor) tg.setHeaderColor(c);
+    if (tg?.setBackgroundColor) tg.setBackgroundColor(c);
+
+    document.getElementById("sched-heading").textContent = theme === "newyear" ? "❄️ Расписание" : "📅 Расписание";
+    document.getElementById("exams-heading").textContent = theme === "newyear" ? "🎄 Зачёты" : "🎓 Зачёты и экзамены";
+    document.getElementById("exams-subtitle").textContent = theme === "newyear"
+      ? "Нажми на шарик, чтобы разбить и открыть зачёт"
+      : "Нажми на предмет, чтобы открыть список тем и файлы";
+
+    document.querySelectorAll(".theme-option").forEach(btn => {
+      const active = btn.dataset.themeOpt === theme;
+      btn.classList.toggle("selected", active);
+      btn.querySelector(".theme-check").textContent = active ? "✓" : "";
+    });
+
+    document.body.classList.toggle("tree-mode", theme === "newyear" && currentTab === "exams");
+    renderExams();
+  }
+
+  function setAppTheme(theme) {
+    applyTheme(theme);
+    showToast("Тема обновлена ✓");
+  }
+
+  function renderSettings() {
+    const admin = isAdmin();
+    const roleBadge = document.getElementById("role-badge");
+    roleBadge.textContent = admin ? "👑 Админ" : "🎓 Студент";
+    document.getElementById("user-id-label").textContent = CURRENT_USER_ID
+      ? `Telegram ID: ${CURRENT_USER_ID}`
+      : "Персональные параметры приложения";
+
+    document.getElementById("settings-rem-status").textContent = REMINDER.enabled
+      ? `Включено · за ${REMINDER.minutes} мин до первой неотменённой пары`
+      : "Выключено · нажми «Настроить» для включения";
+
+    const logsSection = document.getElementById("admin-hw-logs-section");
+    logsSection.classList.toggle("hidden", !admin);
+    if (admin) {
+      renderHwLogs();
+    }
+  }
+
+  function renderHwLogs() {
+    const box = document.getElementById("hw-logs-list");
+    if (!HW_LOGS.length) {
+      box.innerHTML = `<div class="meta">История изменений ДЗ пока пуста.</div>`;
+      return;
+    }
+
+    const actionMeta = {
+      add: { label: "Добавлено", cls: "log-add" },
+      batch_add: { label: "Добавлено (лист)", cls: "log-add" },
+      edit: { label: "Изменено", cls: "log-edit" },
+      delete: { label: "Удалено", cls: "log-del" }
+    };
+
+    box.innerHTML = HW_LOGS.map(log => {
+      const m = actionMeta[log.action] || { label: log.action, cls: "log-edit" };
+      let diffHtml = "";
+      if (log.action === "edit") {
+        diffHtml = `
+          <div class="log-diff">
+            <div style="opacity:0.7; text-decoration:line-through;">Было (${escapeHtml(log.old_deadline)}): ${escapeHtml(log.old_text)}</div>
+            <div style="color:#fde68a; margin-top:3px;">Стало (${escapeHtml(log.deadline)}): ${escapeHtml(log.text)}</div>
+          </div>
+        `;
+      } else {
+        diffHtml = `
+          <div class="log-diff">
+            <div>Срок: <b>${escapeHtml(log.deadline || "—")}</b></div>
+            <div style="margin-top:2px;">${escapeHtml(log.text)}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="log-item">
+          <div class="row">
+            <span class="log-badge ${m.cls}">${m.label}</span>
+            <span style="font-size:11px; color:var(--hint);">${escapeHtml(log.ts)}</span>
+          </div>
+          <div style="font-size:14px; font-weight:600; margin-top:5px;">${escapeHtml(log.subject)}</div>
+          <div style="font-size:12px; color:var(--gold); margin-top:2px;">
+            👤 ${escapeHtml(log.user_name || "Неизвестно")}${log.user_id ? ` · ID ${log.user_id}` : ""}
+          </div>
+          ${diffHtml}
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function refreshHwLogs() {
+    showToast("Обновляю логи...");
+    await init();
+    showToast("Логи обновлены ✓");
+  }
+
+  async function clearHwLogs() {
+    if (!isAdmin()) return;
+    showToast("Очищаю логи...");
+    try {
+      const res = await fetch(`${API_URL}/api/hw`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "clear_logs" })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка очистки");
+        return;
+      }
+      HW_LOGS = data.hw_logs || [];
+      renderHwLogs();
+      showToast("Логи очищены ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
   // ───────── Снег, Новый год и сегодняшний день ─────────
   (function initSnow() {
     const canvas = document.getElementById("snow-canvas");
@@ -717,16 +1134,18 @@
     }
     function draw() {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
-      ctx.beginPath();
-      for (const f of flakes) {
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.d; f.x += f.drift;
-        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
+      if (currentTheme === "newyear") {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+        ctx.beginPath();
+        for (const f of flakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.d; f.x += f.drift;
+          if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+          if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
+        }
+        ctx.fill();
       }
-      ctx.fill();
       requestAnimationFrame(draw);
     }
     window.addEventListener("resize", resize);
@@ -747,8 +1166,8 @@
   }
   updateHeaders();
 
-  // ───────── Общий выпадающий список предметов ─────────
-  function populateSubjectSelect(prefix, selectedValue = null, includePE = false) {
+  // ───────── Общий список предметов ─────────
+  function getAllSubjects(includePE = true) {
     const subjects = new Set();
     for (const w of ["even", "odd"]) {
       for (const dayLessons of Object.values(SCHEDULE[w] || {})) {
@@ -759,10 +1178,14 @@
         }
       }
     }
+    return [...subjects];
+  }
+
+  function populateSubjectSelect(prefix, selectedValue = null, includePE = false) {
+    const list = getAllSubjects(includePE);
     const sel = document.getElementById(`${prefix}-inp-subject-sel`);
     const customInp = document.getElementById(`${prefix}-inp-subject-custom`);
-    const list = [...subjects];
-    sel.innerHTML = list.map(s => `<option value="${escapeAttr(s)}">${s}</option>`).join("")
+    sel.innerHTML = list.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")
       + `<option value="__custom__">Другой предмет...</option>`;
 
     customInp.value = "";
@@ -789,7 +1212,54 @@
       : selVal;
   }
 
-  // ───────── Расписание и отмена пар ─────────
+  // ───────── Умное напоминание перед первой парой ─────────
+  function updateBellUI() {
+    const btn = document.getElementById("bell-btn");
+    if (REMINDER.enabled) {
+      btn.textContent = `🔔 ${REMINDER.minutes}м`;
+      btn.classList.add("active-bell");
+    } else {
+      btn.textContent = "🔔";
+      btn.classList.remove("active-bell");
+    }
+    renderSettings();
+  }
+
+  function openReminderModal() {
+    document.getElementById("rem-inp-enabled").value = REMINDER.enabled ? "1" : "0";
+    document.getElementById("rem-inp-minutes").value = String(REMINDER.minutes || 30);
+    document.getElementById("reminder-modal").classList.add("open");
+  }
+
+  async function saveReminderSettings() {
+    const enabled = document.getElementById("rem-inp-enabled").value === "1";
+    const minutes = parseInt(document.getElementById("rem-inp-minutes").value, 10) || 30;
+    closeModal("reminder-modal");
+    showToast("Сохраняю...");
+
+    try {
+      const res = await fetch(`${API_URL}/api/reminder`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ enabled, minutes })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      REMINDER = data.reminder;
+      updateBellUI();
+      showToast(enabled ? `Напоминание за ${minutes} мин включено ✓` : "Напоминание выключено");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  // ───────── Расписание, карточки пар/преподавателей и отмена ─────────
   function getCurrentWeekType() {
     const ref = new Date(ANCHOR.monday + "T00:00:00");
     const now = new Date();
@@ -859,28 +1329,68 @@
       const cancelKey = `${isoDate}|${t}`;
       const isCancelled = cancelKey in CANCELS;
       const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
+      const teacher = TEACHERS.find(tc => tc.subject === name);
 
       let adminBtn = "";
       if (admin) {
         if (isCancelled) {
-          adminBtn = `<button class="restore-mini" onclick="restoreLesson('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">✅ Вернуть</button>`;
+          adminBtn = `<button class="restore-mini" onclick="event.stopPropagation();restoreLesson('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">✅ Вернуть</button>`;
         } else {
-          adminBtn = `<button class="del-mini" onclick="openCancelModal('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">❌ Отменить</button>`;
+          adminBtn = `<button class="del-mini" onclick="event.stopPropagation();openCancelModal('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">❌ Отменить</button>`;
         }
       }
 
       return `
-        <div class="card row" style="align-items:flex-start;">
+        <div class="card clickable row" style="align-items:flex-start;"
+             onclick="openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">
           <div style="flex:1;">
             <div class="time">${isCancelled ? "❌ " : "✨ "}${t}</div>
-            <div class="title ${isCancelled ? "done-text" : ""}">${name}</div>
-            ${room ? `<div class="meta">Ауд. ${room}</div>` : ""}
-            ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${reason}</div>` : ""}
+            <div class="title ${isCancelled ? "done-text" : ""}">${escapeHtml(name)}</div>
+            ${room ? `<div class="meta">Ауд. ${escapeHtml(room)}</div>` : ""}
+            ${teacher ? `<div class="meta" style="color:var(--gold);">👤 ${escapeHtml(teacher.name)}</div>` : ""}
+            ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${escapeHtml(reason)}</div>` : ""}
           </div>
           ${adminBtn}
         </div>
       `;
     }).join("");
+  }
+
+  function openLessonDetail(isoDate, timeStr, subject, room) {
+    document.getElementById("ld-subject").textContent = subject;
+    const dShort = isoDate.split("-").reverse().slice(0, 2).join(".");
+    document.getElementById("ld-meta").textContent = `${dShort} в ${timeStr}${room ? ` · ауд. ${room}` : ""}`;
+
+    const teacher = TEACHERS.find(tc => tc.subject === subject);
+    const tBox = document.getElementById("ld-teacher-box");
+    if (teacher) {
+      tBox.innerHTML = `
+        <div class="time">👤 Преподаватель</div>
+        <div class="title" style="margin-bottom:4px;">${escapeHtml(teacher.name)}</div>
+        ${teacher.contacts ? `<div class="meta">📞 Контакты: ${escapeHtml(teacher.contacts)}</div>` : ""}
+        ${teacher.consultations ? `<div class="meta">🕒 Консультации: ${escapeHtml(teacher.consultations)}</div>` : ""}
+        ${teacher.requirements ? `<div class="meta" style="margin-top:8px; color:var(--text);">📌 ${escapeHtml(teacher.requirements)}</div>` : ""}
+      `;
+    } else {
+      tBox.innerHTML = `
+        <div class="meta">Карточка преподавателя по этому предмету ещё не заполнена.</div>
+        ${isAdmin() ? `<button class="secondary-btn" style="margin-top:8px;" onclick="closeModal('lesson-detail-modal');openTeacherEditorForSubject('${escapeAttr(subject)}')">+ Заполнить карточку преподавателя</button>` : ""}
+      `;
+    }
+
+    const adminActions = document.getElementById("ld-admin-actions");
+    if (isAdmin()) {
+      const cancelKey = `${isoDate}|${timeStr}`;
+      const isCancelled = cancelKey in CANCELS;
+      adminActions.classList.remove("hidden");
+      adminActions.innerHTML = isCancelled
+        ? `<button class="primary-btn" onclick="closeModal('lesson-detail-modal');restoreLesson('${isoDate}', '${timeStr}', '${escapeAttr(subject)}', '${escapeAttr(room)}')">✅ Вернуть пару</button>`
+        : `<button class="primary-btn" style="background:linear-gradient(135deg,#e11d48,#be123c);" onclick="closeModal('lesson-detail-modal');openCancelModal('${isoDate}', '${timeStr}', '${escapeAttr(subject)}', '${escapeAttr(room)}')">❌ Отменить эту пару</button>`;
+    } else {
+      adminActions.classList.add("hidden");
+    }
+
+    document.getElementById("lesson-detail-modal").classList.add("open");
   }
 
   function openCancelModal(isoDate, timeStr, subject, room) {
@@ -952,7 +1462,7 @@
     }
   }
 
-  // ───────── Зачёты: Ёлка и падающие/разбивающиеся шарики ─────────
+  // ───────── Зачёты: Ёлка (в новогодней теме) и Карточки (в остальных) ─────────
   function shortSubjectName(subj) {
     const map = {
       "Математический анализ": "Матан",
@@ -998,6 +1508,14 @@
     return Math.round((target - today) / 86400000);
   }
 
+  function daysLeftLabel(dateStr) {
+    const diff = daysUntil(dateStr);
+    if (diff < 0) return "Прошёл";
+    if (diff === 0) return "Сегодня!";
+    if (diff === 1) return "Завтра";
+    return `Через ${diff} дн.`;
+  }
+
   function formatBytes(bytes) {
     if (!bytes) return "";
     if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
@@ -1017,17 +1535,41 @@
     document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin());
     const layer = document.getElementById("baubles-layer");
     const emptyCard = document.getElementById("tree-empty");
+    const cardsWrap = document.getElementById("exams-cards-wrap");
 
-    if (!EXAMS.length) {
+    const sorted = [...EXAMS].sort((a, b) => a.date.localeCompare(b.date));
+
+    if (!sorted.length) {
+      cardsWrap.innerHTML = `<div class="card">Зачётов пока нет.</div>`;
+    } else {
+      cardsWrap.innerHTML = sorted.map(ex => {
+        const topics = ex.topics || [];
+        const filesCount = (ex.files || []).length;
+        const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
+        const d = ex.date.split("-").reverse().slice(0, 2).join(".");
+        return `
+          <div class="card clickable" onclick="openExam('${ex.id}', false)">
+            <div class="row">
+              <div class="title">${escapeHtml(ex.subject)}</div>
+              <span class="badge">${daysLeftLabel(ex.date)}</span>
+            </div>
+            <div class="meta">${escapeHtml(ex.type || "Зачёт")} · ${d}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""}</div>
+            <div class="meta" style="color: var(--gold);">
+              Выучено тем: ${doneCount} из ${topics.length}${filesCount ? ` · 📎 Файлов: ${filesCount}` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (!sorted.length) {
       layer.innerHTML = "";
       emptyCard.classList.remove("hidden");
       return;
     }
     emptyCard.classList.add("hidden");
 
-    const sorted = [...EXAMS].sort((a, b) => a.date.localeCompare(b.date));
     const coords = getTreeCoordinates(sorted.length);
-
     layer.innerHTML = sorted.map((ex, i) => {
       const topics = ex.topics || [];
       const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
@@ -1054,7 +1596,7 @@
             <div class="bauble-date">${dShort}</div>
             <div class="bauble-prog">${doneCount}/${topics.length}${filesMark}</div>
           </div>
-          <div class="bauble-tag">${shortSubjectName(ex.subject)}</div>
+          <div class="bauble-tag">${escapeHtml(shortSubjectName(ex.subject))}</div>
         </div>
       `;
     }).join("");
@@ -1130,7 +1672,6 @@
     const startY = rect.top + rect.height / 2;
     const shardColor = el.dataset.color || "#e11d48";
 
-    // Клонируем шарик для плавного падения вниз
     const clone = el.cloneNode(true);
     clone.style.position = "fixed";
     clone.style.left = `${startX}px`;
@@ -1180,7 +1721,7 @@
     document.getElementById("modal-files").innerHTML = files.map(f => `
       <button class="secondary-btn" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left;"
               onclick="openAttachedFile('${escapeAttr(f.stored)}', '${escapeAttr(f.name)}')">
-        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${f.name}</span>
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${escapeHtml(f.name)}</span>
         <span style="font-size:11px; opacity:0.75; margin-left:8px; flex-shrink:0;">${formatBytes(f.size)} ↗</span>
       </button>
     `).join("");
@@ -1193,7 +1734,7 @@
           return `
             <label class="check-item">
               <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTopic('${key}', '${ex.id}', this.checked)" />
-              <span class="${checked ? "done-text" : ""}">${topic}</span>
+              <span class="${checked ? "done-text" : ""}">${escapeHtml(topic)}</span>
             </label>
           `;
         }).join("")
@@ -1216,7 +1757,7 @@
     const box = document.getElementById("ex-edit-files-list");
     box.innerHTML = editingExamFiles.map((f, idx) => `
       <div class="row" style="background:rgba(15,23,34,0.8); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
-        <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${f.name}</span>
+        <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📄 ${escapeHtml(f.name)}</span>
         <button type="button" class="del-mini" onclick="removeEditorFile(${idx})">✕</button>
       </div>
     `).join("");
@@ -1357,8 +1898,9 @@
     }
   }
 
-  // ───────── Домашние задания (доступно всем) ─────────
+  // ───────── Домашние задания + Лист ДЗ для админов ─────────
   function renderHW() {
+    document.getElementById("btn-batch-hw").classList.toggle("hidden", !isAdmin());
     const list = document.getElementById("hw-list");
     if (!HOMEWORK.length) {
       list.innerHTML = `<div class="card">Домашних заданий пока нет 🎉</div>`;
@@ -1371,9 +1913,9 @@
           <label class="check-item" style="border-bottom:none; padding:0; flex:1;">
             <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
             <div>
-              <div class="title ${checked ? "done-text" : ""}">${item.subject}</div>
-              <div class="meta ${checked ? "done-text" : ""}">${item.text}</div>
-              <div class="time" style="margin-top: 6px; margin-bottom: 0;">Сдать до ${item.deadline}</div>
+              <div class="title ${checked ? "done-text" : ""}">${escapeHtml(item.subject)}</div>
+              <div class="meta ${checked ? "done-text" : ""}">${escapeHtml(item.text)}</div>
+              <div class="time" style="margin-top: 6px; margin-bottom: 0;">Сдать до ${escapeHtml(item.deadline)}</div>
             </div>
           </label>
           <div class="mini-actions">
@@ -1440,8 +1982,82 @@
         return;
       }
       HOMEWORK = data.homework || [];
+      if (data.hw_logs) HW_LOGS = data.hw_logs;
       renderHW();
+      renderSettings();
       showToast("ДЗ сохранено ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  function addBatchHwRow() {
+    const box = document.getElementById("batch-hw-rows");
+    const subjects = getAllSubjects(false);
+    const tomorrow = formatShortDate(new Date(Date.now() + 86400000));
+    const options = subjects.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("");
+
+    const div = document.createElement("div");
+    div.className = "batch-row";
+    div.innerHTML = `
+      <div class="row" style="margin-bottom:6px;">
+        <select class="b-subj" style="flex:2; padding:8px; border-radius:8px; border:1px solid var(--border); background:rgba(10,16,26,0.9); color:var(--text); font-size:13px;">
+          ${options}
+        </select>
+        <input class="b-date" type="text" value="${tomorrow}" placeholder="ДД.ММ"
+               style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:rgba(10,16,26,0.9); color:var(--text); font-size:13px;" />
+        <button type="button" class="del-mini" onclick="this.closest('.batch-row').remove()">✕</button>
+      </div>
+      <input class="b-text" type="text" placeholder="Текст задания..."
+             style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:rgba(10,16,26,0.9); color:var(--text); font-size:13px;" />
+    `;
+    box.appendChild(div);
+  }
+
+  function openBatchHwModal() {
+    if (!isAdmin()) return;
+    const box = document.getElementById("batch-hw-rows");
+    box.innerHTML = "";
+    addBatchHwRow();
+    addBatchHwRow();
+    addBatchHwRow();
+    document.getElementById("batch-hw-modal").classList.add("open");
+  }
+
+  async function saveBatchHw() {
+    const rows = Array.from(document.querySelectorAll("#batch-hw-rows .batch-row"));
+    const items = rows.map(r => ({
+      subject: r.querySelector(".b-subj").value.trim(),
+      deadline: r.querySelector(".b-date").value.trim(),
+      text: r.querySelector(".b-text").value.trim()
+    })).filter(x => x.subject && x.text);
+
+    if (!items.length) {
+      showToast("Заполни хотя бы одну строку");
+      return;
+    }
+
+    closeModal("batch-hw-modal");
+    showToast(`Сохраняю (${items.length})...`);
+    try {
+      const res = await fetch(`${API_URL}/api/hw`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "batch_add", items })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      HOMEWORK = data.homework || [];
+      if (data.hw_logs) HW_LOGS = data.hw_logs;
+      renderHW();
+      renderSettings();
+      showToast(`Добавлено заданий: ${items.length} ✓`);
     } catch (e) {
       showToast("Ошибка соединения с сервером");
     }
@@ -1464,13 +2080,470 @@
         return;
       }
       HOMEWORK = data.homework || [];
+      if (data.hw_logs) HW_LOGS = data.hw_logs;
       renderHW();
+      renderSettings();
       showToast("ДЗ удалено");
     } catch (e) {
       showToast("Ошибка соединения с сервером");
     }
   }
 
+  // ───────── Вкладка ГРУППА: Преподаватели, Темы/Варианты, Бригады ─────────
+  function switchGroupSub(sub, btn) {
+    ["teachers", "topics", "teams"].forEach(s => {
+      document.getElementById(`group-${s}`).classList.toggle("hidden", s !== sub);
+    });
+    document.querySelectorAll("#view-group .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function renderTeachers() {
+    const admin = isAdmin();
+    document.getElementById("btn-add-teacher").classList.toggle("hidden", !admin);
+    const box = document.getElementById("teachers-list");
+    if (!TEACHERS.length) {
+      box.innerHTML = `<div class="card">Карточек преподавателей пока нет.</div>`;
+      return;
+    }
+    box.innerHTML = TEACHERS.map(t => `
+      <div class="card">
+        <div class="row" style="align-items:flex-start;">
+          <div>
+            <div class="time">${escapeHtml(t.subject)}</div>
+            <div class="title">${escapeHtml(t.name)}</div>
+          </div>
+          ${admin ? `
+            <div class="mini-actions">
+              <button class="edit-mini" onclick="openTeacherEditor('${t.id}')">✏️</button>
+              <button class="del-mini" onclick="deleteTeacher('${t.id}')">🗑</button>
+            </div>
+          ` : ""}
+        </div>
+        ${t.contacts ? `<div class="meta">📞 ${escapeHtml(t.contacts)}</div>` : ""}
+        ${t.consultations ? `<div class="meta">🕒 Консультации: ${escapeHtml(t.consultations)}</div>` : ""}
+        ${t.requirements ? `<div class="meta" style="margin-top:8px; color:var(--text);">📌 ${escapeHtml(t.requirements)}</div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function openTeacherEditor(teacherId) {
+    if (!isAdmin()) return;
+    editingTeacherId = teacherId;
+    const isEdit = Boolean(teacherId);
+    document.getElementById("tch-modal-heading").textContent = isEdit ? "Редактировать преподавателя" : "Новый преподаватель";
+
+    if (isEdit) {
+      const t = TEACHERS.find(x => x.id === teacherId);
+      if (!t) return;
+      populateSubjectSelect("tch", t.subject, true);
+      document.getElementById("tch-inp-name").value = t.name || "";
+      document.getElementById("tch-inp-contacts").value = t.contacts || "";
+      document.getElementById("tch-inp-consult").value = t.consultations || "";
+      document.getElementById("tch-inp-req").value = t.requirements || "";
+    } else {
+      populateSubjectSelect("tch", null, true);
+      document.getElementById("tch-inp-name").value = "";
+      document.getElementById("tch-inp-contacts").value = "";
+      document.getElementById("tch-inp-consult").value = "";
+      document.getElementById("tch-inp-req").value = "";
+    }
+    document.getElementById("teacher-edit-modal").classList.add("open");
+  }
+
+  function openTeacherEditorForSubject(subj) {
+    openTeacherEditor(null);
+    populateSubjectSelect("tch", subj, true);
+  }
+
+  async function saveTeacherForm() {
+    const subject = getSelectedSubject("tch");
+    const name = document.getElementById("tch-inp-name").value.trim();
+    const contacts = document.getElementById("tch-inp-contacts").value.trim();
+    const consultations = document.getElementById("tch-inp-consult").value.trim();
+    const requirements = document.getElementById("tch-inp-req").value.trim();
+
+    if (!subject || !name) {
+      showToast("Укажи предмет и ФИО");
+      return;
+    }
+
+    closeModal("teacher-edit-modal");
+    showToast("Сохраняю...");
+    try {
+      const res = await fetch(`${API_URL}/api/teachers`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: editingTeacherId ? "edit" : "add",
+          id: editingTeacherId,
+          subject, name, contacts, consultations, requirements
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      TEACHERS = data.teachers || [];
+      renderTeachers();
+      renderSchedule();
+      showToast("Преподаватель сохранён ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteTeacher(id) {
+    showToast("Удаляю...");
+    try {
+      const res = await fetch(`${API_URL}/api/teachers`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete", id })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка удаления");
+        return;
+      }
+      TEACHERS = data.teachers || [];
+      renderTeachers();
+      renderSchedule();
+      showToast("Карточка удалена");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  function renderTopicLists() {
+    const admin = isAdmin();
+    document.getElementById("btn-add-topiclist").classList.toggle("hidden", !admin);
+    const box = document.getElementById("topics-lists");
+    if (!TOPIC_LISTS.length) {
+      box.innerHTML = `<div class="card">Списков тем и вариантов пока нет.</div>`;
+      return;
+    }
+
+    box.innerHTML = TOPIC_LISTS.map(lst => {
+      const items = lst.items || [];
+      const claimedCount = items.filter(x => x.user_id).length;
+      return `
+        <div class="card">
+          <div class="row" style="align-items:flex-start; margin-bottom:8px;">
+            <div>
+              <div class="time">${escapeHtml(lst.subject)} · Занято ${claimedCount}/${items.length}</div>
+              <div class="title">${escapeHtml(lst.title)}</div>
+            </div>
+            ${admin ? `<button class="del-mini" onclick="deleteTopicList('${lst.id}')">🗑</button>` : ""}
+          </div>
+          <div>
+            ${items.map(it => {
+              const taken = Boolean(it.user_id);
+              const isMine = taken && CURRENT_USER_ID && it.user_id === CURRENT_USER_ID;
+              let btnHtml = "";
+              if (!taken) {
+                btnHtml = `<button class="restore-mini" onclick="claimTopic('${lst.id}', ${it.idx})">Занять</button>`;
+              } else if (isMine || admin) {
+                btnHtml = `<button class="del-mini" onclick="unclaimTopic('${lst.id}', ${it.idx})">Снять</button>`;
+              }
+              return `
+                <div class="topic-row">
+                  <div style="flex:1;">
+                    <div style="font-size:13px;" class="${taken && !isMine ? "done-text" : ""}">
+                      <b>${it.idx}.</b> ${escapeHtml(it.text)}
+                    </div>
+                    ${taken ? `<div class="claim-owner">👤 ${escapeHtml(it.user_name)}</div>` : ""}
+                  </div>
+                  ${btnHtml}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openTopicListModal() {
+    if (!isAdmin()) return;
+    populateSubjectSelect("tpl", null, false);
+    document.getElementById("tpl-inp-title").value = "";
+    document.getElementById("tpl-inp-items").value = "";
+    document.getElementById("topiclist-modal").classList.add("open");
+  }
+
+  async function saveTopicList() {
+    const subject = getSelectedSubject("tpl");
+    const title = document.getElementById("tpl-inp-title").value.trim();
+    const topics = document.getElementById("tpl-inp-items").value
+      .split("\n").map(x => x.trim()).filter(Boolean);
+
+    if (!subject || !title || !topics.length) {
+      showToast("Заполни все поля");
+      return;
+    }
+
+    closeModal("topiclist-modal");
+    showToast("Публикую список...");
+    try {
+      const res = await fetch(`${API_URL}/api/topics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "create_list", subject, title, topics })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка создания");
+        return;
+      }
+      TOPIC_LISTS = data.topic_lists || [];
+      renderTopicLists();
+      showToast("Список опубликован ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteTopicList(listId) {
+    showToast("Удаляю список...");
+    try {
+      const res = await fetch(`${API_URL}/api/topics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete_list", list_id: listId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка удаления");
+        return;
+      }
+      TOPIC_LISTS = data.topic_lists || [];
+      renderTopicLists();
+      showToast("Список удалён");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function claimTopic(listId, idx) {
+    showToast("Бронирую...");
+    try {
+      const res = await fetch(`${API_URL}/api/topics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "claim", list_id: listId, idx })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Не удалось занять");
+        return;
+      }
+      TOPIC_LISTS = data.topic_lists || [];
+      renderTopicLists();
+      showToast("Тема закреплена за тобой ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function unclaimTopic(listId, idx) {
+    showToast("Освобождаю...");
+    try {
+      const res = await fetch(`${API_URL}/api/topics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "unclaim", list_id: listId, idx })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка");
+        return;
+      }
+      TOPIC_LISTS = data.topic_lists || [];
+      renderTopicLists();
+      showToast("Бронь снята");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  function renderTeams() {
+    const admin = isAdmin();
+    const box = document.getElementById("teams-list");
+    if (!TEAMS.length) {
+      box.innerHTML = `<div class="card">Активных наборов в бригады пока нет. Создай первый!</div>`;
+      return;
+    }
+
+    box.innerHTML = TEAMS.map(tm => {
+      const members = tm.members || [];
+      const maxSize = tm.max_size || 3;
+      const isFull = members.length >= maxSize;
+      const isMember = CURRENT_USER_ID && members.some(m => m.id === CURRENT_USER_ID);
+      const canDel = admin || (CURRENT_USER_ID && tm.author_id === CURRENT_USER_ID);
+
+      let actionBtn = "";
+      if (isMember) {
+        actionBtn = `<button class="edit-mini" onclick="leaveTeam('${tm.id}')">Выйти</button>`;
+      } else if (!isFull) {
+        actionBtn = `<button class="restore-mini" onclick="joinTeam('${tm.id}')">+ Вступить</button>`;
+      } else {
+        actionBtn = `<span class="badge">Набрана</span>`;
+      }
+
+      return `
+        <div class="card">
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1;">
+              <div class="time">${escapeHtml(tm.subject)} · ${members.length} / ${maxSize} чел.</div>
+              <div class="title">${escapeHtml(tm.title)}</div>
+            </div>
+            <div class="mini-actions">
+              ${actionBtn}
+              ${canDel ? `<button class="del-mini" onclick="deleteTeam('${tm.id}')">🗑</button>` : ""}
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            ${members.map(m => `<span class="member-chip">👤 ${escapeHtml(m.name)}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openTeamModal() {
+    populateSubjectSelect("tm", null, false);
+    document.getElementById("tm-inp-title").value = "";
+    document.getElementById("tm-inp-size").value = "3";
+    document.getElementById("team-modal").classList.add("open");
+  }
+
+  async function saveTeamForm() {
+    const subject = getSelectedSubject("tm");
+    const title = document.getElementById("tm-inp-title").value.trim();
+    const maxSize = parseInt(document.getElementById("tm-inp-size").value, 10) || 3;
+
+    if (!subject || !title) {
+      showToast("Укажи предмет и описание");
+      return;
+    }
+
+    closeModal("team-modal");
+    showToast("Создаю бригаду...");
+    try {
+      const res = await fetch(`${API_URL}/api/teams`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "create", subject, title, max_size: maxSize })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка создания");
+        return;
+      }
+      TEAMS = data.teams || [];
+      renderTeams();
+      showToast("Бригада создана ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function joinTeam(id) {
+    showToast("Вступаю...");
+    try {
+      const res = await fetch(`${API_URL}/api/teams`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "join", id })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Не удалось вступить");
+        return;
+      }
+      TEAMS = data.teams || [];
+      renderTeams();
+      showToast("Ты в бригаде ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function leaveTeam(id) {
+    showToast("Выхожу...");
+    try {
+      const res = await fetch(`${API_URL}/api/teams`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "leave", id })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка");
+        return;
+      }
+      TEAMS = data.teams || [];
+      renderTeams();
+      showToast("Ты вышел из бригады");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteTeam(id) {
+    showToast("Удаляю...");
+    try {
+      const res = await fetch(`${API_URL}/api/teams`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete", id })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка удаления");
+        return;
+      }
+      TEAMS = data.teams || [];
+      renderTeams();
+      showToast("Бригада удалена");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  // ───────── Навигация и инициализация ─────────
   function closeModal(id) {
     document.getElementById(id).classList.remove("open");
     if (id === "exam-modal") {
@@ -1481,11 +2554,15 @@
   }
 
   function switchTab(name, btn) {
+    currentTab = name;
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById(`view-${name}`).classList.add("active");
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    document.body.classList.toggle("tree-mode", name === "exams");
+    document.body.classList.toggle("tree-mode", currentTheme === "newyear" && name === "exams");
+    if (name === "settings") {
+      renderSettings();
+    }
   }
 
   function applyData(data) {
@@ -1494,11 +2571,19 @@
     if (data.cancellations) CANCELS = data.cancellations;
     if (data.exams) EXAMS = data.exams;
     if (data.homework) HOMEWORK = data.homework;
+    if (data.hw_logs) HW_LOGS = data.hw_logs;
+    if (data.teachers) TEACHERS = data.teachers;
+    if (data.topic_lists) TOPIC_LISTS = data.topic_lists;
+    if (data.teams) TEAMS = data.teams;
     if (data.admins) ADMINS = data.admins;
     if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
+    if (data.user_id) CURRENT_USER_ID = data.user_id;
+    if (data.reminder) REMINDER = data.reminder;
   }
 
   async function init() {
+    applyTheme(currentTheme);
+
     let loaded = false;
     if (API_URL) {
       try {
@@ -1525,9 +2610,14 @@
     }
 
     activeWeek = getCurrentWeekType();
+    updateBellUI();
     renderSchedule();
     renderExams();
     renderHW();
+    renderTeachers();
+    renderTopicLists();
+    renderTeams();
+    renderSettings();
   }
 
   init();
