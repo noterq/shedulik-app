@@ -284,44 +284,6 @@
     }
   ],
   "teachers": [],
-  "topic_lists": [
-    {
-      "id": "tpl_1",
-      "subject": "Безопасность жизнедеятельности",
-      "title": "Темы по безопасности",
-      "items": [
-        {
-          "idx": 1,
-          "text": "1",
-          "user_id": 829970441,
-          "user_name": "Ярослав (@kokassshke)"
-        },
-        {
-          "idx": 2,
-          "text": "2",
-          "user_id": null,
-          "user_name": ""
-        },
-        {
-          "idx": 3,
-          "text": "3",
-          "user_id": null,
-          "user_name": ""
-        },
-        {
-          "idx": 4,
-          "text": "4",
-          "user_id": null,
-          "user_name": ""
-        },
-        {
-          "idx": 5,
-          "text": "5",
-          "user_id": null,
-          "user_name": ""
-        }
-      ]
-    }
-  ],
+  "topic_lists": [],
   "teams": []
 }
