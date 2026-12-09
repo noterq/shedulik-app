@@ -28,36 +28,20 @@
       overflow-x: hidden;
     }
 
-    /* Падающий снег */
     #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
     }
 
-    /* Гирлянда сверху */
     .garland {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 18px;
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-start;
-      pointer-events: none;
-      z-index: 15;
+      position: fixed; top: 0; left: 0; right: 0; height: 18px;
+      display: flex; justify-content: space-around; align-items: flex-start;
+      pointer-events: none; z-index: 15;
       border-top: 2px solid rgba(255, 255, 255, 0.12);
     }
     .bulb {
-      width: 8px;
-      height: 12px;
-      border-radius: 50% 50% 60% 60%;
-      margin-top: -2px;
-      animation: glow 2.4s infinite ease-in-out;
+      width: 8px; height: 12px; border-radius: 50% 50% 60% 60%;
+      margin-top: -2px; animation: glow 2.4s infinite ease-in-out;
     }
     .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 2px 10px #ef4444; animation-delay: 0s; }
     .bulb:nth-child(4n+2) { background: #f59e0b; box-shadow: 0 2px 10px #f59e0b; animation-delay: 0.6s; }
@@ -71,154 +55,154 @@
     main { position: relative; z-index: 2; }
 
     .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
     }
     h1 { font-size: 21px; font-weight: 700; }
     .ny-chip {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      white-space: nowrap;
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; white-space: nowrap;
     }
-    .sub { font-size: 13px; color: var(--hint); margin-bottom: 14px; }
+    .today-banner {
+      font-size: 13px; font-weight: 600; color: #fde68a;
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px; padding: 7px 11px; margin-bottom: 10px;
+    }
+    .sub { font-size: 13px; color: var(--hint); margin-bottom: 12px; }
 
-    /* Переключатели и дни */
-    .pills { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+    .pills { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
     .pills::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      background: var(--sec-bg);
-      color: var(--hint);
-      cursor: pointer;
-      white-space: nowrap;
-      backdrop-filter: blur(8px);
+      padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; background: var(--sec-bg); color: var(--hint);
+      cursor: pointer; white-space: nowrap; backdrop-filter: blur(8px);
     }
     .pill.active {
       background: linear-gradient(135deg, #e11d48, #be123c);
-      border-color: rgba(255, 255, 255, 0.2);
-      color: var(--accent-text);
+      border-color: rgba(255, 255, 255, 0.2); color: var(--accent-text);
       box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
     }
 
-    /* Карточки */
+    /* Кнопки дней недели с датой сверху */
+    .day-pill {
+      flex: 1; min-width: 48px; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .day-pill-date {
+      font-size: 11px; font-weight: 500; opacity: 0.78;
+    }
+    .day-pill.is-today:not(.active) {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .add-btn {
+      width: 100%; padding: 11px; border-radius: 12px; border: 1px dashed rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.1); color: #fde68a; font-size: 14px; font-weight: 600;
+      cursor: pointer; margin-bottom: 12px;
+    }
+    .add-btn:active { transform: scale(0.99); }
+
     .card {
-      background: var(--sec-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-      backdrop-filter: blur(8px);
+      background: var(--sec-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px; backdrop-filter: blur(8px);
     }
     .card.clickable { cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
     .card.clickable:active { transform: scale(0.98); border-color: rgba(245, 158, 11, 0.45); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .time { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
     .title { font-size: 15px; font-weight: 600; }
     .meta { font-size: 13px; color: var(--hint); margin-top: 4px; }
     .badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #6ee7b7;
-      white-space: nowrap;
+      font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 8px;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7; white-space: nowrap;
     }
     .done-text { text-decoration: line-through; opacity: 0.45; }
 
-    /* Чекбоксы */
     .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06); cursor: pointer;
     }
     .check-item:last-child { border-bottom: none; }
-    .check-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--pine); }
+    .check-item input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--pine); flex-shrink: 0; }
+
+    .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .edit-mini {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fde68a; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
+    }
+    .del-mini {
+      background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
+    }
 
     /* Нижняя навигация */
     .tabbar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 23, 34, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-      z-index: 10;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15, 23, 34, 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom)); z-index: 10;
     }
     .tab-btn {
-      background: none;
-      border: none;
-      color: var(--hint);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      width: 33%;
+      background: none; border: none; color: var(--hint); font-size: 12px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; width: 33%;
     }
     .tab-btn span { font-size: 18px; }
     .tab-btn.active { color: var(--gold); }
 
-    /* Модалка для зачёта */
+    /* Модальные окна */
     .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 10, 18, 0.72);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      z-index: 20;
+      position: fixed; inset: 0; background: rgba(5, 10, 18, 0.75); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; z-index: 20;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #142030;
-      border-top: 1px solid rgba(245, 158, 11, 0.3);
-      width: 100%;
-      max-height: 82vh;
-      overflow-y: auto;
-      border-radius: 22px 22px 0 0;
-      padding: 20px 16px 32px;
+      background: #142030; border-top: 1px solid rgba(245, 158, 11, 0.3);
+      width: 100%; max-height: 88vh; overflow-y: auto;
+      border-radius: 22px 22px 0 0; padding: 20px 16px 32px;
     }
     .modal-close {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--hint); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(15, 23, 34, 0.9);
+      color: var(--text); font-size: 14px; font-family: inherit;
+    }
+    .field textarea { resize: vertical; line-height: 1.45; }
+    .primary-btn {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 4px;
+    }
+    .secondary-btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.14); color: #fde68a;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #f8fafc; padding: 8px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 50; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
     }
 
     .view { display: none; }
     .view.active { display: block; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <canvas id="snow-canvas"></canvas>
+  <div id="toast" class="toast"></div>
 
-  <!-- Гирлянда -->
   <div class="garland">
     <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
     <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
@@ -232,6 +216,7 @@
         <h1>❄️ Расписание</h1>
         <div id="ny-countdown" class="ny-chip">🎄 ...</div>
       </div>
+      <div id="today-banner" class="today-banner">Сегодня: ...</div>
       <div id="week-info" class="sub">Загрузка...</div>
       <div class="pills">
         <button class="pill" id="btn-even" onclick="setWeek('even')">Знаменатель (чёт.)</button>
@@ -241,37 +226,108 @@
       <div id="schedule-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 2: ЗАЧЁТЫ -->
+    <!-- ВКЛАДКА 2: ЗАЧЁТЫ (редактирование только для админов) -->
     <section id="view-exams" class="view">
       <div class="header-row">
         <h1>🎄 Зачёты и экзамены</h1>
       </div>
       <div class="sub">Нажми на предмет, чтобы открыть список тем к сдаче</div>
+      <button id="btn-add-exam" class="add-btn hidden" onclick="openExamEditor(null)">+ Добавить зачёт</button>
       <div id="exams-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 3: ДЗ -->
+    <!-- ВКЛАДКА 3: ДЗ (добавление и редактирование доступно всем) -->
     <section id="view-hw" class="view">
       <div class="header-row">
         <h1>🎁 Домашние задания</h1>
       </div>
-      <div class="sub">Отмечай выполненные задания</div>
+      <div class="sub">Добавлять и редактировать задания может любой из группы</div>
+      <button class="add-btn" onclick="openHwEditor(null)">+ Добавить ДЗ</button>
       <div id="hw-list"></div>
     </section>
   </main>
 
-  <!-- МОДАЛЬНОЕ ОКНО ЗАЧЁТА -->
-  <div id="exam-modal" class="modal-bg" onclick="closeModal(event)">
+  <!-- МОДАЛКА ПРОСМОТРА ЗАЧЁТА -->
+  <div id="exam-modal" class="modal-bg" onclick="closeModal('exam-modal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="row" style="margin-bottom: 12px;">
         <div>
           <div id="modal-title" class="title" style="font-size: 18px;"></div>
           <div id="modal-meta" class="meta"></div>
         </div>
-        <button class="modal-close" onclick="closeModal()">Закрыть</button>
+        <button class="modal-close" onclick="closeModal('exam-modal')">Закрыть</button>
+      </div>
+      <div id="exam-admin-bar" class="hidden" style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="secondary-btn" onclick="editCurrentExam()">✏️ Редактировать</button>
+        <button class="del-mini" style="padding:8px 12px; font-size:13px;" onclick="deleteCurrentExam()">🗑 Удалить</button>
       </div>
       <div class="sub" style="margin-bottom: 8px;">Что нужно выучить / сдать:</div>
       <div id="modal-topics"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА РЕДАКТИРОВАНИЯ / ДОБАВЛЕНИЯ ЗАЧЁТА (ТОЛЬКО АДМИНЫ) -->
+  <div id="exam-edit-modal" class="modal-bg" onclick="closeModal('exam-edit-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 14px;">
+        <div id="exam-edit-heading" class="title" style="font-size: 18px;">Редактировать зачёт</div>
+        <button class="modal-close" onclick="closeModal('exam-edit-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Предмет</label>
+        <input id="ex-inp-subject" type="text" placeholder="Например: Математический анализ" />
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1;">
+          <label>Формат</label>
+          <select id="ex-inp-type">
+            <option value="Зачёт">Зачёт</option>
+            <option value="Зачёт с оценкой">Зачёт с оценкой</option>
+            <option value="Экзамен">Экзамен</option>
+            <option value="Контрольная">Контрольная</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1;">
+          <label>Дата</label>
+          <input id="ex-inp-date" type="date" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Аудитория</label>
+        <input id="ex-inp-room" type="text" placeholder="Например: 418" />
+      </div>
+      <div class="field">
+        <label>Что нужно выучить (каждая тема с новой строки)</label>
+        <textarea id="ex-inp-topics" rows="6" placeholder="1. Пределы последовательностей&#10;2. Производные и правило Лопиталя"></textarea>
+      </div>
+      <button class="primary-btn" onclick="saveExamForm()">Сохранить зачёт</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ДЗ (ДЛЯ ВСЕХ) -->
+  <div id="hw-modal" class="modal-bg" onclick="closeModal('hw-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 14px;">
+        <div id="hw-modal-heading" class="title" style="font-size: 18px;">Новое домашнее задание</div>
+        <button class="modal-close" onclick="closeModal('hw-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Предмет</label>
+        <select id="hw-inp-subject-sel" onchange="toggleCustomSubject()"></select>
+      </div>
+      <div id="hw-custom-subj-wrap" class="field hidden">
+        <label>Название предмета</label>
+        <input id="hw-inp-subject-custom" type="text" placeholder="Введи название предмета" />
+      </div>
+      <div class="field">
+        <label>Сдать до (например: 18.12)</label>
+        <input id="hw-inp-deadline" type="text" placeholder="ДД.ММ" />
+      </div>
+      <div class="field">
+        <label>Текст задания</label>
+        <textarea id="hw-inp-text" rows="4" placeholder="Например: Решить задачи №12–18 из методички"></textarea>
+      </div>
+      <button class="primary-btn" onclick="saveHwForm()">Сохранить ДЗ</button>
     </div>
   </div>
 
@@ -283,6 +339,9 @@
   </nav>
 
 <script>
+  // Вставь сюда HTTPS-домен твоего бота из вкладки «Домен» на BotHost (без слэша в конце)
+  const API_URL = "https://bot-1796799882-6127-ntr.bothost.tech";
+
   const tg = window.Telegram?.WebApp;
   if (tg) {
     tg.ready();
@@ -291,64 +350,10 @@
     if (tg.setBackgroundColor) tg.setBackgroundColor("#0f1722");
   }
 
-  // ───────── Анимация снега ─────────
-  (function initSnow() {
-    const canvas = document.getElementById("snow-canvas");
-    const ctx = canvas.getContext("2d");
-    let w, h, flakes = [];
-
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 42 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 2.2 + 0.8,
-        d: Math.random() * 0.7 + 0.3,
-        drift: Math.random() * 0.6 - 0.3
-      }));
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-      ctx.beginPath();
-      for (const f of flakes) {
-        ctx.moveTo(f.x, f.y);
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        f.y += f.d;
-        f.x += f.drift;
-        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
-        if (f.x > w) f.x = 0;
-        if (f.x < 0) f.x = w;
-      }
-      ctx.fill();
-      requestAnimationFrame(draw);
-    }
-
-    window.addEventListener("resize", resize);
-    resize();
-    draw();
-  })();
-
-  // ───────── Отсчёт до Нового года ─────────
-  function updateNYCountdown() {
-    const now = new Date();
-    const nextYear = now.getFullYear() + 1;
-    const ny = new Date(nextYear, 0, 1);
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diff = Math.round((ny - today) / 86400000);
-    const el = document.getElementById("ny-countdown");
-    if (diff <= 0) {
-      el.textContent = "🎉 С Новым годом!";
-    } else {
-      el.textContent = `🎄 До НГ: ${diff} дн.`;
-    }
-  }
-  updateNYCountdown();
-
-  // ───────── Логика приложения ─────────
   const DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+  const DAYS_FULL = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+  const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+
   const storage = JSON.parse(localStorage.getItem("study_app_state") || "{}");
   const saveState = () => localStorage.setItem("study_app_state", JSON.stringify(storage));
 
@@ -357,20 +362,97 @@
   let CANCELS = {};
   let EXAMS = [];
   let HOMEWORK = [];
+  let ADMINS = [];
+  let SERVER_IS_ADMIN = false;
 
   let activeWeek = "even";
   let activeDay = Math.min(5, (new Date().getDay() + 6) % 7);
+  let openedExamId = null;
+  let editingExamId = null;
+  let editingHwId = null;
 
+  function canEditExams() {
+    const uid = tg?.initDataUnsafe?.user?.id;
+    return SERVER_IS_ADMIN || Boolean(uid && ADMINS.includes(uid));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  // ───────── Снег, Новый год и сегодняшний день ─────────
+  (function initSnow() {
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes = [];
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 40 }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2.2 + 0.8, d: Math.random() * 0.7 + 0.3,
+        drift: Math.random() * 0.6 - 0.3
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d; f.x += f.drift;
+        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+        if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
+      }
+      ctx.fill();
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener("resize", resize);
+    resize(); draw();
+  })();
+
+  function updateHeaders() {
+    const now = new Date();
+    const dayName = DAYS_FULL[now.getDay()];
+    const dayNum = now.getDate();
+    const monthName = MONTHS_GEN[now.getMonth()];
+    document.getElementById("today-banner").textContent = `📅 Сегодня: ${dayName}, ${dayNum} ${monthName}`;
+
+    const ny = new Date(now.getFullYear() + 1, 0, 1);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((ny - today) / 86400000);
+    document.getElementById("ny-countdown").textContent = diff <= 0 ? "🎉 С НГ!" : `🎄 До НГ: ${diff} дн.`;
+  }
+  updateHeaders();
+
+  // ───────── Расписание ─────────
   function getCurrentWeekType() {
     const ref = new Date(ANCHOR.monday + "T00:00:00");
     const now = new Date();
     const diffDays = Math.floor((now - ref) / 86400000);
     const weeks = Math.floor(diffDays / 7);
-    const isEven = (weeks % 2 === 0) === ANCHOR.even;
-    return isEven ? "even" : "odd";
+    return ((weeks % 2 === 0) === ANCHOR.even) ? "even" : "odd";
   }
 
   function setWeek(w) { activeWeek = w; renderSchedule(); }
+
+  function formatShortDate(d) {
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    return `${dd}.${mm}`;
+  }
+
+  function toLocalISO(d) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
 
   function renderSchedule() {
     const realWeek = getCurrentWeekType();
@@ -379,9 +461,28 @@
     document.getElementById("btn-even").classList.toggle("active", activeWeek === "even");
     document.getElementById("btn-odd").classList.toggle("active", activeWeek === "odd");
 
-    document.getElementById("day-pills").innerHTML = DAYS_SHORT.map((d, i) =>
-      `<button class="pill ${i === activeDay ? "active" : ""}" onclick="activeDay=${i};renderSchedule()">${d}</button>`
-    ).join("");
+    const now = new Date();
+    const todayISO = toLocalISO(now);
+    const mondayOffset = (now.getDay() + 6) % 7;
+    const weekShiftDays = (activeWeek === realWeek) ? 0 : 7;
+    const displayedMonday = new Date(
+      now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + weekShiftDays
+    );
+
+    // Даты над днями недели
+    document.getElementById("day-pills").innerHTML = DAYS_SHORT.map((d, i) => {
+      const pillDateObj = new Date(
+        displayedMonday.getFullYear(), displayedMonday.getMonth(), displayedMonday.getDate() + i
+      );
+      const isToday = toLocalISO(pillDateObj) === todayISO;
+      return `
+        <button class="pill day-pill ${i === activeDay ? "active" : ""} ${isToday ? "is-today" : ""}"
+                onclick="activeDay=${i};renderSchedule()">
+          <span class="day-pill-date">${formatShortDate(pillDateObj)}</span>
+          <span>${d}</span>
+        </button>
+      `;
+    }).join("");
 
     const lessons = (SCHEDULE[activeWeek] && SCHEDULE[activeWeek][String(activeDay)]) || [];
     const list = document.getElementById("schedule-list");
@@ -390,14 +491,14 @@
       return;
     }
 
-    const now = new Date();
-    const mondayOffset = (now.getDay() + 6) % 7;
-    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset + activeDay);
-    const isoDate = targetDate.toISOString().slice(0, 10);
+    const targetDate = new Date(
+      displayedMonday.getFullYear(), displayedMonday.getMonth(), displayedMonday.getDate() + activeDay
+    );
+    const isoDate = toLocalISO(targetDate);
 
     list.innerHTML = lessons.map(([t, name, room]) => {
       const cancelKey = `${isoDate}|${t}`;
-      const isCancelled = (activeWeek === realWeek) && (cancelKey in CANCELS);
+      const isCancelled = cancelKey in CANCELS;
       const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
       return `
         <div class="card">
@@ -410,6 +511,7 @@
     }).join("");
   }
 
+  // ───────── Зачёты (только для админов) ─────────
   function daysLeft(dateStr) {
     const target = new Date(dateStr + "T00:00:00");
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -421,13 +523,16 @@
   }
 
   function renderExams() {
+    document.getElementById("btn-add-exam").classList.toggle("hidden", !canEditExams());
     const list = document.getElementById("exams-list");
     if (!EXAMS.length) {
-      list.innerHTML = `<div class="card">Зачётов пока нет. Добавь их командой /exam в боте.</div>`;
+      list.innerHTML = `<div class="card">Зачётов пока нет.</div>`;
       return;
     }
-    list.innerHTML = EXAMS.map(ex => {
-      const doneCount = ex.topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
+    const sorted = [...EXAMS].sort((a, b) => a.date.localeCompare(b.date));
+    list.innerHTML = sorted.map(ex => {
+      const topics = ex.topics || [];
+      const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
       const d = ex.date.split("-").reverse().slice(0, 2).join(".");
       return `
         <div class="card clickable" onclick="openExam('${ex.id}')">
@@ -435,8 +540,8 @@
             <div class="title">${ex.subject}</div>
             <span class="badge">${daysLeft(ex.date)}</span>
           </div>
-          <div class="meta">${ex.type} · ${d} · ауд. ${ex.room}</div>
-          <div class="meta" style="color: var(--gold);">Выучено тем: ${doneCount} из ${ex.topics.length}</div>
+          <div class="meta">${ex.type || "Зачёт"} · ${d}${ex.room ? ` · ауд. ${ex.room}` : ""}</div>
+          <div class="meta" style="color: var(--gold);">Выучено тем: ${doneCount} из ${topics.length}</div>
         </div>
       `;
     }).join("");
@@ -445,19 +550,26 @@
   function openExam(id) {
     const ex = EXAMS.find(e => e.id === id);
     if (!ex) return;
+    openedExamId = id;
     document.getElementById("modal-title").textContent = ex.subject;
     const d = ex.date.split("-").reverse().join(".");
-    document.getElementById("modal-meta").textContent = `${ex.type} · ${d} · ауд. ${ex.room}`;
-    document.getElementById("modal-topics").innerHTML = ex.topics.map((topic, idx) => {
-      const key = `ex_${ex.id}_${idx}`;
-      const checked = !!storage[key];
-      return `
-        <label class="check-item">
-          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTopic('${key}', '${ex.id}', this.checked)" />
-          <span class="${checked ? "done-text" : ""}">${topic}</span>
-        </label>
-      `;
-    }).join("");
+    document.getElementById("modal-meta").textContent = `${ex.type || "Зачёт"} · ${d}${ex.room ? ` · ауд. ${ex.room}` : ""}`;
+    document.getElementById("exam-admin-bar").classList.toggle("hidden", !canEditExams());
+
+    const topics = ex.topics || [];
+    document.getElementById("modal-topics").innerHTML = topics.length
+      ? topics.map((topic, idx) => {
+          const key = `ex_${ex.id}_${idx}`;
+          const checked = !!storage[key];
+          return `
+            <label class="check-item">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTopic('${key}', '${ex.id}', this.checked)" />
+              <span class="${checked ? "done-text" : ""}">${topic}</span>
+            </label>
+          `;
+        }).join("")
+      : `<div class="meta">Список тем пока пуст.</div>`;
+
     document.getElementById("exam-modal").classList.add("open");
   }
 
@@ -465,8 +577,103 @@
     storage[key] = val; saveState(); openExam(examId); renderExams();
   }
 
-  function closeModal() { document.getElementById("exam-modal").classList.remove("open"); }
+  function openExamEditor(examId) {
+    if (!canEditExams()) return;
+    editingExamId = examId;
+    const isEdit = Boolean(examId);
+    document.getElementById("exam-edit-heading").textContent = isEdit ? "Редактировать зачёт" : "Новый зачёт";
 
+    if (isEdit) {
+      const ex = EXAMS.find(e => e.id === examId);
+      if (!ex) return;
+      document.getElementById("ex-inp-subject").value = ex.subject || "";
+      document.getElementById("ex-inp-type").value = ex.type || "Зачёт";
+      document.getElementById("ex-inp-date").value = ex.date || "";
+      document.getElementById("ex-inp-room").value = ex.room || "";
+      document.getElementById("ex-inp-topics").value = (ex.topics || []).join("\n");
+    } else {
+      document.getElementById("ex-inp-subject").value = "";
+      document.getElementById("ex-inp-type").value = "Зачёт";
+      document.getElementById("ex-inp-date").value = toLocalISO(new Date());
+      document.getElementById("ex-inp-room").value = "";
+      document.getElementById("ex-inp-topics").value = "";
+    }
+    document.getElementById("exam-edit-modal").classList.add("open");
+  }
+
+  function editCurrentExam() {
+    closeModal("exam-modal");
+    openExamEditor(openedExamId);
+  }
+
+  async function saveExamForm() {
+    const subject = document.getElementById("ex-inp-subject").value.trim();
+    const type = document.getElementById("ex-inp-type").value;
+    const dateVal = document.getElementById("ex-inp-date").value;
+    const room = document.getElementById("ex-inp-room").value.trim();
+    const topics = document.getElementById("ex-inp-topics").value
+      .split("\n").map(x => x.trim()).filter(Boolean);
+
+    if (!subject || !dateVal) {
+      showToast("Укажи предмет и дату");
+      return;
+    }
+
+    closeModal("exam-edit-modal");
+    showToast("Сохраняю зачёт...");
+    try {
+      const res = await fetch(`${API_URL}/api/exams`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: editingExamId ? "edit" : "add",
+          id: editingExamId,
+          subject, type, date: dateVal, room, topics
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Нет прав доступа");
+        return;
+      }
+      EXAMS = data.exams || [];
+      renderExams();
+      showToast("Зачёт сохранён ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteCurrentExam() {
+    if (!openedExamId || !canEditExams()) return;
+    closeModal("exam-modal");
+    showToast("Удаляю...");
+    try {
+      const res = await fetch(`${API_URL}/api/exams`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete", id: openedExamId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Нет прав доступа");
+        return;
+      }
+      EXAMS = data.exams || [];
+      renderExams();
+      showToast("Зачёт удалён");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  // ───────── Домашние задания (доступно всем) ─────────
   function renderHW() {
     const list = document.getElementById("hw-list");
     if (!HOMEWORK.length) {
@@ -476,19 +683,146 @@
     list.innerHTML = HOMEWORK.map(item => {
       const checked = !!storage[item.id];
       return `
-        <label class="card check-item" style="border-bottom: 1px solid var(--border);">
-          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
-          <div>
-            <div class="title ${checked ? "done-text" : ""}">${item.subject}</div>
-            <div class="meta ${checked ? "done-text" : ""}">${item.text}</div>
-            <div class="time" style="margin-top: 6px; margin-bottom: 0;">Сдать до ${item.deadline}</div>
+        <div class="card row" style="align-items:flex-start;">
+          <label class="check-item" style="border-bottom:none; padding:0; flex:1;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
+            <div>
+              <div class="title ${checked ? "done-text" : ""}">${item.subject}</div>
+              <div class="meta ${checked ? "done-text" : ""}">${item.text}</div>
+              <div class="time" style="margin-top: 6px; margin-bottom: 0;">Сдать до ${item.deadline}</div>
+            </div>
+          </label>
+          <div class="mini-actions">
+            <button class="edit-mini" onclick="openHwEditor('${item.id}')" title="Редактировать">✏️</button>
+            <button class="del-mini" onclick="deleteHW('${item.id}')" title="Удалить">🗑</button>
           </div>
-        </label>
+        </div>
       `;
     }).join("");
   }
 
   function toggleHW(id, val) { storage[id] = val; saveState(); renderHW(); }
+
+  function populateSubjectSelect(selectedValue = null) {
+    const subjects = new Set();
+    for (const w of ["even", "odd"]) {
+      for (const dayLessons of Object.values(SCHEDULE[w] || {})) {
+        for (const l of dayLessons) {
+          if (l[1] && l[1] !== "Физкультура") subjects.add(l[1]);
+        }
+      }
+    }
+    const sel = document.getElementById("hw-inp-subject-sel");
+    const list = [...subjects];
+    sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join("")
+      + `<option value="__custom__">Другой предмет...</option>`;
+
+    if (selectedValue) {
+      if (list.includes(selectedValue)) {
+        sel.value = selectedValue;
+      } else {
+        sel.value = "__custom__";
+        document.getElementById("hw-inp-subject-custom").value = selectedValue;
+      }
+    }
+    toggleCustomSubject();
+  }
+
+  function openHwEditor(hwId) {
+    editingHwId = hwId;
+    const isEdit = Boolean(hwId);
+    document.getElementById("hw-modal-heading").textContent = isEdit ? "Редактировать ДЗ" : "Новое домашнее задание";
+
+    if (isEdit) {
+      const item = HOMEWORK.find(h => h.id === hwId);
+      if (!item) return;
+      populateSubjectSelect(item.subject);
+      document.getElementById("hw-inp-deadline").value = item.deadline || "";
+      document.getElementById("hw-inp-text").value = item.text || "";
+    } else {
+      populateSubjectSelect(null);
+      const tomorrow = new Date(Date.now() + 86400000);
+      document.getElementById("hw-inp-deadline").value = formatShortDate(tomorrow);
+      document.getElementById("hw-inp-text").value = "";
+    }
+    document.getElementById("hw-modal").classList.add("open");
+  }
+
+  function toggleCustomSubject() {
+    const isCustom = document.getElementById("hw-inp-subject-sel").value === "__custom__";
+    document.getElementById("hw-custom-subj-wrap").classList.toggle("hidden", !isCustom);
+  }
+
+  async function saveHwForm() {
+    const selVal = document.getElementById("hw-inp-subject-sel").value;
+    const subject = selVal === "__custom__"
+      ? document.getElementById("hw-inp-subject-custom").value.trim()
+      : selVal;
+    const deadline = document.getElementById("hw-inp-deadline").value.trim();
+    const text = document.getElementById("hw-inp-text").value.trim();
+
+    if (!subject || !text) {
+      showToast("Заполни предмет и текст ДЗ");
+      return;
+    }
+
+    closeModal("hw-modal");
+    showToast("Сохраняю ДЗ...");
+    try {
+      const res = await fetch(`${API_URL}/api/hw`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: editingHwId ? "edit" : "add",
+          id: editingHwId,
+          subject,
+          deadline: deadline || "скоро",
+          text
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      HOMEWORK = data.homework || [];
+      renderHW();
+      showToast("ДЗ сохранено ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteHW(id) {
+    showToast("Удаляю...");
+    try {
+      const res = await fetch(`${API_URL}/api/hw`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete", id })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка удаления");
+        return;
+      }
+      HOMEWORK = data.homework || [];
+      renderHW();
+      showToast("ДЗ удалено");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
 
   function switchTab(name, btn) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -497,20 +831,42 @@
     btn.classList.add("active");
   }
 
+  function applyData(data) {
+    if (data.anchor) ANCHOR = data.anchor;
+    if (data.schedule) SCHEDULE = data.schedule;
+    if (data.cancellations) CANCELS = data.cancellations;
+    if (data.exams) EXAMS = data.exams;
+    if (data.homework) HOMEWORK = data.homework;
+    if (data.admins) ADMINS = data.admins;
+    if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
+  }
+
   async function init() {
-    try {
-      const res = await fetch(`./data.json?v=${Date.now()}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.anchor) ANCHOR = data.anchor;
-        if (data.schedule) SCHEDULE = data.schedule;
-        if (data.cancellations) CANCELS = data.cancellations;
-        if (data.exams) EXAMS = data.exams;
-        if (data.homework) HOMEWORK = data.homework;
+    let loaded = false;
+    if (API_URL && !API_URL.includes("ТВОЙ_ДОМЕН")) {
+      try {
+        const res = await fetch(`${API_URL}/api/data`, {
+          headers: { "X-Telegram-Init-Data": tg?.initData || "" },
+          cache: "no-store"
+        });
+        if (res.ok) {
+          applyData(await res.json());
+          loaded = true;
+        }
+      } catch (e) {
+        console.warn("API недоступен, загружаю резервный data.json", e);
       }
-    } catch (e) {
-      console.error("Ошибка загрузки data.json:", e);
     }
+
+    if (!loaded) {
+      try {
+        const res = await fetch(`./data.json?v=${Date.now()}`);
+        if (res.ok) applyData(await res.json());
+      } catch (e) {
+        console.error("Ошибка загрузки data.json:", e);
+      }
+    }
+
     activeWeek = getCurrentWeekType();
     renderSchedule();
     renderExams();
