@@ -148,13 +148,22 @@
     }
 
     .day-pill {
-      flex: 1; min-width: 48px; padding: 6px 4px;
+      flex: 1; min-width: 48px; padding: 6px 4px; position: relative;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
     .day-pill-date { font-size: 11px; font-weight: 500; opacity: 0.78; }
     .day-pill.is-today:not(.active) {
       border-color: var(--gold);
       color: var(--gold);
+    }
+    .day-dot {
+      position: absolute; top: 4px; right: 5px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #fbbf24;
+    }
+    .day-dot.has-test {
+      background: #f43f5e;
+      box-shadow: 0 0 6px #f43f5e;
     }
 
     .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -203,6 +212,155 @@
       background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35);
       color: #6ee7b7; border-radius: 8px; padding: 5px 8px; font-size: 12px; cursor: pointer;
     }
+
+    /* ───────── ЗАМЕТКИ К ПАРАМ ───────── */
+    .lesson-notes-inline {
+      display: flex; flex-direction: column; gap: 5px; margin-top: 8px;
+    }
+    .note-pill {
+      display: inline-flex; align-items: flex-start; gap: 6px;
+      padding: 5px 9px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      line-height: 1.3; width: fit-content; max-width: 100%;
+    }
+    .note-tag-test {
+      background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+    .note-tag-deadline {
+      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .note-tag-important {
+      background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
+    .note-tag-note {
+      background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #bae6fd;
+    }
+
+    .tag-picker {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .tag-opt {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--hint);
+      font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .tag-opt.selected {
+      border-color: var(--gold); color: var(--text);
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .ld-note-row {
+      padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .ld-note-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* ───────── ЛЕКЦИИ (ПАПКИ + ГАЛЕРЕЯ ФОТО) ───────── */
+    .search-box {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--sec-bg);
+      color: var(--text); font-size: 14px; font-family: inherit;
+      margin-bottom: 12px; backdrop-filter: blur(8px);
+    }
+    .search-box::placeholder { color: var(--hint); }
+
+    .folders-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .folder-card {
+      background: var(--sec-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px 12px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      min-height: 104px; backdrop-filter: blur(8px);
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .folder-card:active { transform: scale(0.975); border-color: var(--gold); }
+    .folder-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+    }
+    .folder-icon { font-size: 26px; line-height: 1; }
+    .folder-count {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); color: var(--gold);
+    }
+    .folder-name {
+      font-size: 14px; font-weight: 700; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .folder-meta { font-size: 11px; color: var(--hint); }
+
+    .lec-row-card {
+      display: flex; gap: 12px; align-items: center;
+    }
+    .lec-thumb {
+      width: 62px; height: 62px; border-radius: 11px; overflow: hidden;
+      flex-shrink: 0; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border); position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lec-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lec-thumb-count {
+      position: absolute; bottom: 3px; right: 3px;
+      background: rgba(0, 0, 0, 0.72); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 6px;
+    }
+
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .photo-cell {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); cursor: pointer;
+    }
+    .photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-del-btn {
+      position: absolute; top: 4px; right: 4px; width: 24px; height: 24px;
+      border-radius: 50%; border: none; background: rgba(15, 23, 34, 0.85);
+      color: #fca5a5; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .photo-num-tag {
+      position: absolute; bottom: 4px; left: 4px;
+      background: rgba(0, 0, 0, 0.65); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+    }
+
+    .upload-drop {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px; border-radius: 12px;
+      border: 1.5px dashed var(--gold); background: rgba(245, 158, 11, 0.08);
+      color: var(--gold); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .upload-drop input { display: none; }
+
+    /* Полноэкранный просмотр фото (Lightbox) */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.96);
+      z-index: 40; display: none; flex-direction: column; justify-content: space-between;
+      padding: 14px 12px max(18px, env(safe-area-inset-bottom));
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .lb-stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; margin: 10px 0;
+    }
+    .lb-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      border-radius: 8px; user-select: none;
+    }
+    .lb-controls {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .lb-nav-btn {
+      padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1); color: #fff;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .lb-nav-btn:disabled { opacity: 0.3; }
 
     /* ───────── ПОЛНОЭКРАННАЯ ЁЛКА С ШАРИКАМИ (В ТЕМЕ NEWYEAR) ───────── */
     body[data-theme="newyear"] #view-exams.active {
@@ -361,18 +519,18 @@
       background: rgba(0, 0, 0, 0.25); font-size: 12px; line-height: 1.35;
     }
 
-    /* Нижняя навигация — компактно сдвинутые модули на телефоне */
+    /* Нижняя навигация (6 компактных вкладок) */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(12, 18, 28, 0.95); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: flex; justify-content: center; align-items: center; gap: 4px;
-      padding: 7px 10px max(7px, env(safe-area-inset-bottom)); z-index: 12;
+      display: flex; justify-content: space-around; align-items: center; gap: 2px;
+      padding: 7px 6px max(7px, env(safe-area-inset-bottom)); z-index: 12;
     }
     .tab-btn {
-      background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 600;
+      background: none; border: none; color: var(--hint); font-size: 9.5px; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; cursor: pointer; flex: 0 1 auto; min-width: 56px; max-width: 68px; padding: 2px 3px;
+      gap: 2px; cursor: pointer; flex: 1; min-width: 0; padding: 2px 1px;
     }
     .tab-btn span { font-size: 17px; line-height: 1.1; }
     .tab-btn.active { color: var(--gold); }
@@ -462,7 +620,20 @@
       <div id="schedule-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 2: ЗАЧЁТЫ -->
+    <!-- ВКЛАДКА 2: ЛЕКЦИИ (ПАПКИ С ФОТО) -->
+    <section id="view-lectures" class="view">
+      <div class="header-row">
+        <h1>🗂 Лекции</h1>
+        <button class="tree-add-pill" onclick="openLectureEditor(null)">+ Лекция</button>
+      </div>
+      <div class="sub">Конспекты фотками, разложенные по папкам предметов</div>
+      <input id="lec-search" class="search-box" type="search"
+             placeholder="🔍 Поиск: например «лекция 8 матан»..."
+             oninput="renderLectures()" />
+      <div id="lectures-content"></div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ЗАЧЁТЫ -->
     <section id="view-exams" class="view">
       <div class="tree-topbar">
         <div class="header-row" style="margin-bottom: 2px;">
@@ -512,7 +683,7 @@
       <div id="exams-cards-wrap"></div>
     </section>
 
-    <!-- ВКЛАДКА 3: ДЗ -->
+    <!-- ВКЛАДКА 4: ДЗ -->
     <section id="view-hw" class="view">
       <div class="header-row">
         <h1>🎁 Домашние задания</h1>
@@ -525,7 +696,7 @@
       <div id="hw-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 4: ГРУППА (ПРЕПОДАВАТЕЛИ, ДОКЛАДЫ И ПРЕЗЕНТАЦИИ, БРИГАДЫ) -->
+    <!-- ВКЛАДКА 5: ГРУППА (ПРЕПОДАВАТЕЛИ, ДОКЛАДЫ И ПРЕЗЕНТАЦИИ, БРИГАДЫ) -->
     <section id="view-group" class="view">
       <div class="header-row">
         <h1>👥 Группа</h1>
@@ -555,7 +726,7 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 5: НАСТРОЙКИ -->
+    <!-- ВКЛАДКА 6: НАСТРОЙКИ -->
     <section id="view-settings" class="view">
       <div class="header-row">
         <h1>⚙️ Настройки</h1>
@@ -613,7 +784,7 @@
     </section>
   </main>
 
-  <!-- МОДАЛКА: КАРТОЧКА ПАРЫ И ПРЕПОДАВАТЕЛЯ -->
+  <!-- МОДАЛКА: КАРТОЧКА ПАРЫ, ЗАМЕТКИ И ПРЕПОДАВАТЕЛЬ -->
   <div id="lesson-detail-modal" class="modal-bg" onclick="closeModal('lesson-detail-modal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="row" style="margin-bottom: 12px;">
@@ -623,8 +794,131 @@
         </div>
         <button class="modal-close" onclick="closeModal('lesson-detail-modal')">Закрыть</button>
       </div>
+
+      <!-- Заметки к паре -->
+      <div class="card" style="margin-bottom: 12px;">
+        <div class="row" style="margin-bottom: 8px;">
+          <div class="time" style="margin-bottom: 0;">📝 Заметки к паре</div>
+          <button class="secondary-btn" style="padding: 5px 10px; font-size: 12px;" onclick="openLessonNoteForm(null)">+ Добавить</button>
+        </div>
+        <div id="ld-notes-list"></div>
+        <div id="ld-note-form" class="hidden" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
+          <div id="ld-note-form-title" class="meta" style="margin-bottom: 6px; color: var(--gold);">Новая заметка к паре</div>
+          <div class="tag-picker" id="ld-tag-picker">
+            <button type="button" class="tag-opt" data-tag="test" onclick="selectNoteTag('test')">🔥 Контрольная</button>
+            <button type="button" class="tag-opt" data-tag="deadline" onclick="selectNoteTag('deadline')">⏰ Сдача / лаба</button>
+            <button type="button" class="tag-opt" data-tag="important" onclick="selectNoteTag('important')">📌 Важно</button>
+            <button type="button" class="tag-opt selected" data-tag="note" onclick="selectNoteTag('note')">📝 Заметка</button>
+          </div>
+          <div class="field" style="margin-bottom: 8px;">
+            <input id="ld-note-input" type="text" maxlength="300" placeholder="Например: Будет контрольная по интегралам" />
+          </div>
+          <label id="ld-note-notify-wrap" class="hidden" style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--hint); margin-bottom:8px; cursor:pointer;">
+            <input id="ld-note-notify" type="checkbox" style="width:16px; height:16px; accent-color:var(--pine);" />
+            <span>Отправить уведомление в чат группы</span>
+          </label>
+          <div class="row">
+            <button class="primary-btn" style="margin-top:0; flex:1;" onclick="saveLessonNote()">Сохранить</button>
+            <button class="modal-close" style="padding:11px 14px;" onclick="closeLessonNoteForm()">Отмена</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Быстрый переход в папку лекций предмета -->
+      <div id="ld-lectures-link" style="margin-bottom: 12px;"></div>
+
+      <!-- Преподаватель -->
       <div id="ld-teacher-box" class="card" style="margin-bottom: 12px;"></div>
       <div id="ld-admin-actions" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ПРОСМОТР ЛЕКЦИИ (ФОТКИ В ПАПКЕ) -->
+  <div id="lecture-detail-modal" class="modal-bg" onclick="closeModal('lecture-detail-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 8px; align-items: flex-start;">
+        <div>
+          <div id="lec-det-subject" class="time" style="margin-bottom: 2px;"></div>
+          <div id="lec-det-title" class="title" style="font-size: 18px;"></div>
+          <div id="lec-det-meta" class="meta"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal('lecture-detail-modal')">Закрыть</button>
+      </div>
+      <div id="lec-det-note" class="meta hidden" style="color: var(--text); margin-bottom: 10px; background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 10px;"></div>
+      <div class="row" style="margin-bottom: 10px; flex-wrap: wrap;">
+        <label class="secondary-btn" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+          📷 + Докинуть фото
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="handleAppendLecturePhotos(this)" />
+        </label>
+        <div id="lec-det-owner-actions" class="mini-actions hidden">
+          <button class="edit-mini" onclick="editCurrentLecture()">✏️ Изменить</button>
+          <button class="del-mini" onclick="deleteCurrentLecture()">🗑 Удалить</button>
+        </div>
+      </div>
+      <div id="lec-det-photos" class="photo-grid"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ЛЕКЦИИ -->
+  <div id="lecture-edit-modal" class="modal-bg" onclick="closeModal('lecture-edit-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 14px;">
+        <div id="lec-edit-heading" class="title" style="font-size: 18px;">Новая лекция</div>
+        <button class="modal-close" onclick="closeModal('lecture-edit-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Папка (предмет)</label>
+        <select id="lec-inp-subject-sel" onchange="toggleCustomSubject('lec')"></select>
+      </div>
+      <div id="lec-custom-subj-wrap" class="field hidden">
+        <label>Название предмета / папки</label>
+        <input id="lec-inp-subject-custom" type="text" placeholder="Например: Матан" />
+      </div>
+      <div class="row">
+        <div class="field" style="flex: 2;">
+          <label>Подпись лекции</label>
+          <input id="lec-inp-title" type="text" placeholder="Например: Лекция 8" />
+        </div>
+        <div class="field" style="flex: 1;">
+          <label>Дата</label>
+          <input id="lec-inp-date" type="date" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Тема / комментарий (необязательно)</label>
+        <input id="lec-inp-note" type="text" placeholder="Например: Ряды Фурье, формулы к КР" />
+      </div>
+      <div class="field">
+        <label>Фотографии конспекта (можно сразу несколько)</label>
+        <label class="upload-drop">
+          <span>📷 Выбрать или сфотографировать</span>
+          <input id="lec-inp-photos" type="file" accept="image/*" multiple onchange="handleLecturePhotoUpload(this)" />
+        </label>
+        <div id="lec-edit-photos-grid" class="photo-grid"></div>
+      </div>
+      <button id="lec-save-btn" class="primary-btn" onclick="saveLectureForm()">Сохранить лекцию</button>
+    </div>
+  </div>
+
+  <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО (LIGHTBOX) -->
+  <div id="photo-lightbox" class="lightbox" onclick="closeLightbox()">
+    <div class="lb-top" onclick="event.stopPropagation()">
+      <div>
+        <div id="lb-title" class="title" style="font-size: 15px;"></div>
+        <div id="lb-counter" class="meta" style="margin-top: 0;"></div>
+      </div>
+      <div class="mini-actions">
+        <button class="secondary-btn" onclick="openLightboxOriginal()">Оригинал ↗</button>
+        <button class="modal-close" onclick="closeLightbox()">✕</button>
+      </div>
+    </div>
+    <div id="lb-stage" class="lb-stage" onclick="event.stopPropagation()">
+      <img id="lb-img" src="" alt="Фото лекции" />
+    </div>
+    <div class="lb-controls" onclick="event.stopPropagation()">
+      <button id="lb-prev" class="lb-nav-btn" onclick="shiftLightbox(-1)">◀ Пред.</button>
+      <div style="font-size: 12px; color: var(--hint);">Свайпай влево / вправо</div>
+      <button id="lb-next" class="lb-nav-btn" onclick="shiftLightbox(1)">След. ▶</button>
     </div>
   </div>
 
@@ -871,13 +1165,14 @@
     </div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ (5 КОМПАКТНЫХ ВКЛАДОК) -->
+  <!-- НИЖНЕЕ МЕНЮ (6 КОМПАКТНЫХ ВКЛАДОК) -->
   <nav class="tabbar">
-    <button class="tab-btn active" onclick="switchTab('schedule', this)"><span>📅</span>Расписание</button>
-    <button class="tab-btn" onclick="switchTab('exams', this)"><span>🎓</span>Зачёты</button>
-    <button class="tab-btn" onclick="switchTab('hw', this)"><span>📚</span>ДЗ</button>
-    <button class="tab-btn" onclick="switchTab('group', this)"><span>👥</span>Группа</button>
-    <button class="tab-btn" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
+    <button class="tab-btn active" data-tab="schedule" onclick="switchTab('schedule', this)"><span>📅</span>Расписание</button>
+    <button class="tab-btn" data-tab="lectures" onclick="switchTab('lectures', this)"><span>🗂</span>Лекции</button>
+    <button class="tab-btn" data-tab="exams" onclick="switchTab('exams', this)"><span>🎓</span>Зачёты</button>
+    <button class="tab-btn" data-tab="hw" onclick="switchTab('hw', this)"><span>📚</span>ДЗ</button>
+    <button class="tab-btn" data-tab="group" onclick="switchTab('group', this)"><span>👥</span>Группа</button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
   </nav>
 
 <script>
@@ -892,6 +1187,13 @@
   const DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
   const DAYS_FULL = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
   const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+
+  const NOTE_TAGS = {
+    test: { icon: "🔥", label: "Контрольная", cls: "note-tag-test" },
+    deadline: { icon: "⏰", label: "Сдача", cls: "note-tag-deadline" },
+    important: { icon: "📌", label: "Важно", cls: "note-tag-important" },
+    note: { icon: "📝", label: "Заметка", cls: "note-tag-note" }
+  };
 
   const BAUBLE_THEMES = [
     { grad: "radial-gradient(circle at 32% 28%, #fb7185, #e11d48 58%, #881337 100%)", shard: "#e11d48" },
@@ -908,12 +1210,14 @@
   let ANCHOR = { monday: "2026-11-16", even: true };
   let SCHEDULE = { even: {}, odd: {} };
   let CANCELS = {};
+  let LESSON_NOTES = {};
   let EXAMS = [];
   let HOMEWORK = [];
   let HW_LOGS = [];
   let TEACHERS = [];
   let TOPIC_LISTS = [];
   let TEAMS = [];
+  let LECTURES = [];
   let ADMINS = [];
   let SERVER_IS_ADMIN = false;
   let CURRENT_USER_ID = tg?.initDataUnsafe?.user?.id || null;
@@ -930,6 +1234,23 @@
   let editingTopicLimitListId = null;
   let pendingCancel = null;
   let isShattering = false;
+
+  // Состояние карточки пары и заметок
+  let openedLesson = null; // { date, time, subject, room }
+  let editingNoteId = null;
+  let selectedNoteTag = "note";
+
+  // Состояние раздела Лекции
+  let activeLectureFolder = null; // null = корень папок, строка = выбранный предмет
+  let openedLectureId = null;
+  let editingLectureId = null;
+  let editingLecturePhotos = [];
+  let isUploadingLecturePhotos = false;
+
+  // Состояние Lightbox
+  let lightboxPhotos = [];
+  let lightboxTitle = "";
+  let lightboxIndex = 0;
 
   function isAdmin() {
     return SERVER_IS_ADMIN || Boolean(CURRENT_USER_ID && ADMINS.includes(CURRENT_USER_ID));
@@ -958,6 +1279,11 @@
     el.style.display = "block";
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  function fileUrl(stored, name = "") {
+    const q = name ? `?name=${encodeURIComponent(name)}` : "";
+    return `${API_URL}/files/${encodeURIComponent(stored)}${q}`;
   }
 
   // ───────── Темы оформления и вкладка Настройки ─────────
@@ -1147,6 +1473,9 @@
         }
       }
     }
+    for (const lec of LECTURES) {
+      if (lec.subject) subjects.add(lec.subject);
+    }
     return [...subjects];
   }
 
@@ -1181,7 +1510,7 @@
       : selVal;
   }
 
-  // ───────── Расписание, карточки пар/преподавателей и отмена ─────────
+  // ───────── Расписание, заметки к парам, преподаватели и отмена ─────────
   function getCurrentWeekType() {
     const ref = new Date(ANCHOR.monday + "T00:00:00");
     const now = new Date();
@@ -1205,6 +1534,22 @@
     return `${yyyy}-${mm}-${dd}`;
   }
 
+  function getNotesForLesson(isoDate, timeStr) {
+    return LESSON_NOTES[`${isoDate}|${timeStr}`] || [];
+  }
+
+  function getDayNotesStatus(isoDate) {
+    let hasAny = false;
+    let hasTest = false;
+    const prefix = `${isoDate}|`;
+    for (const [k, arr] of Object.entries(LESSON_NOTES || {})) {
+      if (!k.startsWith(prefix) || !Array.isArray(arr) || !arr.length) continue;
+      hasAny = true;
+      if (arr.some(n => n.tag === "test")) hasTest = true;
+    }
+    return { hasAny, hasTest };
+  }
+
   function renderSchedule() {
     const realWeek = getCurrentWeekType();
     document.getElementById("week-info").textContent =
@@ -1224,10 +1569,14 @@
       const pillDateObj = new Date(
         displayedMonday.getFullYear(), displayedMonday.getMonth(), displayedMonday.getDate() + i
       );
-      const isToday = toLocalISO(pillDateObj) === todayISO;
+      const pillISO = toLocalISO(pillDateObj);
+      const isToday = pillISO === todayISO;
+      const st = getDayNotesStatus(pillISO);
+      const dotHtml = st.hasAny ? `<span class="day-dot ${st.hasTest ? "has-test" : ""}"></span>` : "";
       return `
         <button class="pill day-pill ${i === activeDay ? "active" : ""} ${isToday ? "is-today" : ""}"
                 onclick="activeDay=${i};renderSchedule()">
+          ${dotHtml}
           <span class="day-pill-date">${formatShortDate(pillDateObj)}</span>
           <span>${d}</span>
         </button>
@@ -1252,36 +1601,65 @@
       const isCancelled = cancelKey in CANCELS;
       const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
       const teacher = TEACHERS.find(tc => tc.subject === name);
+      const notes = getNotesForLesson(isoDate, t);
 
-      let adminBtn = "";
+      let notesHtml = "";
+      if (notes.length) {
+        notesHtml = `<div class="lesson-notes-inline">` + notes.map(nt => {
+          const meta = NOTE_TAGS[nt.tag] || NOTE_TAGS.note;
+          const prefix = nt.tag !== "note" ? `${meta.label}: ` : "";
+          return `<span class="note-pill ${meta.cls}">${meta.icon} ${escapeHtml(prefix + nt.text)}</span>`;
+        }).join("") + `</div>`;
+      }
+
+      let rightBtns = `<button class="edit-mini" title="Заметка к паре" onclick="event.stopPropagation();openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', true)">📝</button>`;
       if (admin) {
         if (isCancelled) {
-          adminBtn = `<button class="restore-mini" onclick="event.stopPropagation();restoreLesson('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">✅ Вернуть</button>`;
+          rightBtns += `<button class="restore-mini" onclick="event.stopPropagation();restoreLesson('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">✅</button>`;
         } else {
-          adminBtn = `<button class="del-mini" onclick="event.stopPropagation();openCancelModal('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">❌ Отменить</button>`;
+          rightBtns += `<button class="del-mini" onclick="event.stopPropagation();openCancelModal('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">❌</button>`;
         }
       }
 
       return `
         <div class="card clickable row" style="align-items:flex-start;"
-             onclick="openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}')">
-          <div style="flex:1;">
+             onclick="openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', false)">
+          <div style="flex:1; min-width:0;">
             <div class="time">${isCancelled ? "❌ " : "✨ "}${t}</div>
             <div class="title ${isCancelled ? "done-text" : ""}">${escapeHtml(name)}</div>
             ${room ? `<div class="meta">Ауд. ${escapeHtml(room)}</div>` : ""}
             ${teacher ? `<div class="meta" style="color:var(--gold);">👤 ${escapeHtml(teacher.name)}</div>` : ""}
             ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${escapeHtml(reason)}</div>` : ""}
+            ${notesHtml}
           </div>
-          ${adminBtn}
+          <div class="mini-actions">${rightBtns}</div>
         </div>
       `;
     }).join("");
   }
 
-  function openLessonDetail(isoDate, timeStr, subject, room) {
+  function openLessonDetail(isoDate, timeStr, subject, room, startAddNote = false) {
+    openedLesson = { date: isoDate, time: timeStr, subject, room };
     document.getElementById("ld-subject").textContent = subject;
     const dShort = isoDate.split("-").reverse().slice(0, 2).join(".");
     document.getElementById("ld-meta").textContent = `${dShort} в ${timeStr}${room ? ` · ауд. ${room}` : ""}`;
+
+    renderLessonNotesBox();
+    closeLessonNoteForm();
+    if (startAddNote) {
+      openLessonNoteForm(null);
+    }
+
+    // Быстрый переход к папке лекций по этому предмету
+    const subjLectures = LECTURES.filter(l => l.subject === subject);
+    const lecLinkBox = document.getElementById("ld-lectures-link");
+    lecLinkBox.innerHTML = `
+      <button class="secondary-btn" style="width:100%; display:flex; justify-content:space-between; align-items:center;"
+              onclick="jumpToLectureFolder('${escapeAttr(subject)}')">
+        <span>🗂 Папка лекций по предмету</span>
+        <span>${subjLectures.length ? `${subjLectures.length} шт. ↗` : "Открыть ↗"}</span>
+      </button>
+    `;
 
     const teacher = TEACHERS.find(tc => tc.subject === subject);
     const tBox = document.getElementById("ld-teacher-box");
@@ -1313,6 +1691,154 @@
     }
 
     document.getElementById("lesson-detail-modal").classList.add("open");
+  }
+
+  function renderLessonNotesBox() {
+    if (!openedLesson) return;
+    const notes = getNotesForLesson(openedLesson.date, openedLesson.time);
+    const box = document.getElementById("ld-notes-list");
+    if (!notes.length) {
+      box.innerHTML = `<div class="meta" style="margin-top:0;">Заметок к этой паре пока нет (можно отметить контрольную, сдачу лабы и т.д.).</div>`;
+      return;
+    }
+
+    const admin = isAdmin();
+    box.innerHTML = notes.map(nt => {
+      const meta = NOTE_TAGS[nt.tag] || NOTE_TAGS.note;
+      const canManage = admin || (CURRENT_USER_ID && Number(nt.author_id) === Number(CURRENT_USER_ID));
+      return `
+        <div class="ld-note-row">
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1; min-width:0;">
+              <span class="note-pill ${meta.cls}">${meta.icon} ${meta.label}</span>
+              <div style="font-size:14px; margin-top:5px;">${escapeHtml(nt.text)}</div>
+              <div style="font-size:11px; color:var(--hint); margin-top:3px;">
+                👤 ${escapeHtml(nt.author_name || "Студент")}${nt.created_at ? ` · ${escapeHtml(nt.created_at)}` : ""}
+              </div>
+            </div>
+            ${canManage ? `
+              <div class="mini-actions">
+                <button class="edit-mini" onclick="openLessonNoteForm('${nt.id}')">✏️</button>
+                <button class="del-mini" onclick="deleteLessonNote('${nt.id}')">🗑</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectNoteTag(tag) {
+    selectedNoteTag = tag;
+    document.querySelectorAll("#ld-tag-picker .tag-opt").forEach(btn => {
+      btn.classList.toggle("selected", btn.dataset.tag === tag);
+    });
+  }
+
+  function openLessonNoteForm(noteId) {
+    if (!openedLesson) return;
+    editingNoteId = noteId;
+    const form = document.getElementById("ld-note-form");
+    const inp = document.getElementById("ld-note-input");
+    const notifyWrap = document.getElementById("ld-note-notify-wrap");
+    const notifyCb = document.getElementById("ld-note-notify");
+
+    if (noteId) {
+      const notes = getNotesForLesson(openedLesson.date, openedLesson.time);
+      const nt = notes.find(x => x.id === noteId);
+      if (!nt) return;
+      document.getElementById("ld-note-form-title").textContent = "Редактировать заметку";
+      selectNoteTag(nt.tag || "note");
+      inp.value = nt.text || "";
+      notifyWrap.classList.add("hidden");
+    } else {
+      document.getElementById("ld-note-form-title").textContent = "Новая заметка к паре";
+      selectNoteTag("test");
+      inp.value = "";
+      notifyCb.checked = false;
+      notifyWrap.classList.toggle("hidden", !isAdmin());
+    }
+    form.classList.remove("hidden");
+    setTimeout(() => inp.focus(), 60);
+  }
+
+  function closeLessonNoteForm() {
+    editingNoteId = null;
+    document.getElementById("ld-note-form").classList.add("hidden");
+  }
+
+  async function saveLessonNote() {
+    if (!openedLesson) return;
+    const text = document.getElementById("ld-note-input").value.trim();
+    if (!text) {
+      showToast("Напиши текст заметки");
+      return;
+    }
+
+    const notify = !editingNoteId && isAdmin() && document.getElementById("ld-note-notify").checked;
+    showToast("Сохраняю заметку...");
+    try {
+      const res = await fetch(`${API_URL}/api/lesson_notes`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: editingNoteId ? "edit" : "add",
+          id: editingNoteId,
+          date: openedLesson.date,
+          time: openedLesson.time,
+          subject: openedLesson.subject,
+          tag: selectedNoteTag,
+          text,
+          notify
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      LESSON_NOTES = data.lesson_notes || {};
+      closeLessonNoteForm();
+      renderLessonNotesBox();
+      renderSchedule();
+      showToast("Заметка сохранена ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteLessonNote(noteId) {
+    if (!openedLesson) return;
+    showToast("Удаляю заметку...");
+    try {
+      const res = await fetch(`${API_URL}/api/lesson_notes`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: "delete",
+          id: noteId,
+          date: openedLesson.date,
+          time: openedLesson.time
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка удаления");
+        return;
+      }
+      LESSON_NOTES = data.lesson_notes || {};
+      renderLessonNotesBox();
+      renderSchedule();
+      showToast("Заметка удалена");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
   }
 
   function openCancelModal(isoDate, timeStr, subject, room) {
@@ -1384,6 +1910,511 @@
     }
   }
 
+  // ───────── РАЗДЕЛ «ЛЕКЦИИ» (ПАПКИ ПО ПРЕДМЕТАМ + ФОТКИ) ─────────
+  function pluralize(n, one, few, many) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+  }
+
+  function formatIsoDate(iso) {
+    if (!iso || !iso.includes("-")) return iso || "";
+    const p = iso.split("-");
+    return p.length === 3 ? `${p[2]}.${p[1]}` : iso;
+  }
+
+  function jumpToLectureFolder(subject) {
+    closeModal("lesson-detail-modal");
+    activeLectureFolder = subject;
+    document.getElementById("lec-search").value = "";
+    const tabBtn = document.querySelector('.tab-btn[data-tab="lectures"]');
+    switchTab("lectures", tabBtn);
+    renderLectures();
+  }
+
+  function renderLectureCard(lec, showSubject = false) {
+    const photos = lec.photos || [];
+    const first = photos[0];
+    const thumbHtml = first
+      ? `<img src="${fileUrl(first.stored, first.name)}" loading="lazy" alt="" />`
+      : `<span style="font-size:24px;">📂</span>`;
+    const dateLabel = formatIsoDate(lec.date);
+
+    return `
+      <div class="card clickable lec-row-card" onclick="openLectureDetail('${lec.id}')">
+        <div class="lec-thumb">
+          ${thumbHtml}
+          <span class="lec-thumb-count">📷 ${photos.length}</span>
+        </div>
+        <div style="flex:1; min-width:0;">
+          ${showSubject ? `<div class="time" style="margin-bottom:2px;">📁 ${escapeHtml(shortSubjectName(lec.subject))}</div>` : ""}
+          <div class="title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(lec.title)}</div>
+          <div class="meta" style="margin-top:2px;">
+            ${dateLabel ? `${dateLabel} · ` : ""}${photos.length} фото${lec.author_name ? ` · ${escapeHtml(lec.author_name.split(" (")[0])}` : ""}
+          </div>
+          ${lec.note ? `<div class="meta" style="color:var(--text); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(lec.note)}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderLectures() {
+    const box = document.getElementById("lectures-content");
+    const query = (document.getElementById("lec-search")?.value || "").trim().toLowerCase();
+
+    // 1. Режим поиска по всем папкам
+    if (query) {
+      const tokens = query.split(/\s+/).filter(Boolean);
+      const matched = LECTURES.filter(lec => {
+        const hay = `${lec.subject} ${shortSubjectName(lec.subject)} ${lec.title} ${lec.note || ""}`.toLowerCase();
+        return tokens.every(tok => hay.includes(tok));
+      });
+      if (!matched.length) {
+        box.innerHTML = `<div class="card">По запросу «${escapeHtml(query)}» лекций не найдено.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="sub">Найдено лекций: ${matched.length}</div>`
+        + matched.map(l => renderLectureCard(l, true)).join("");
+      return;
+    }
+
+    // 2. Внутри выбранной папки предмета
+    if (activeLectureFolder) {
+      const items = LECTURES.filter(l => l.subject === activeLectureFolder);
+      const totalPhotos = items.reduce((s, l) => s + (l.photos || []).length, 0);
+      box.innerHTML = `
+        <div class="row" style="margin-bottom:10px;">
+          <button class="secondary-btn" onclick="activeLectureFolder=null;renderLectures()">← Все папки</button>
+          <button class="secondary-btn" onclick="openLectureEditor(null, '${escapeAttr(activeLectureFolder)}')">+ В эту папку</button>
+        </div>
+        <div class="card" style="padding:11px 14px; margin-bottom:12px;">
+          <div class="title">📂 ${escapeHtml(activeLectureFolder)}</div>
+          <div class="meta" style="margin-top:2px;">${items.length} ${pluralize(items.length, "лекция", "лекции", "лекций")} · ${totalPhotos} фото</div>
+        </div>
+        ${items.length
+          ? items.map(l => renderLectureCard(l, false)).join("")
+          : `<div class="card">В этой папке пока нет лекций. Нажми «+ В эту папку», чтобы добавить первую!</div>`
+        }
+      `;
+      return;
+    }
+
+    // 3. Корневой экран: папки предметов + недавние лекции
+    const folderMap = new Map();
+    for (const s of getAllSubjects(false)) {
+      folderMap.set(s, { subject: s, count: 0, photos: 0 });
+    }
+    for (const lec of LECTURES) {
+      const subj = lec.subject || "Разное";
+      if (!folderMap.has(subj)) {
+        folderMap.set(subj, { subject: subj, count: 0, photos: 0 });
+      }
+      const entry = folderMap.get(subj);
+      entry.count += 1;
+      entry.photos += (lec.photos || []).length;
+    }
+
+    // Сначала папки, где уже есть лекции, потом остальные предметы
+    const folders = [...folderMap.values()].sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.subject.localeCompare(b.subject, "ru");
+    });
+
+    const foldersHtml = `
+      <div class="folders-grid">
+        ${folders.map(f => `
+          <div class="folder-card" onclick="activeLectureFolder='${escapeAttr(f.subject)}';renderLectures()">
+            <div class="folder-top">
+              <span class="folder-icon">${f.count ? "📂" : "📁"}</span>
+              <span class="folder-count">${f.count}</span>
+            </div>
+            <div>
+              <div class="folder-name">${escapeHtml(shortSubjectName(f.subject))}</div>
+              <div class="folder-meta">${f.count ? `${f.photos} фото` : "Пусто"}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    const recent = LECTURES.slice(0, 5);
+    const recentHtml = recent.length
+      ? `<div class="time" style="margin: 4px 0 8px;">🕒 Недавние лекции</div>`
+        + recent.map(l => renderLectureCard(l, true)).join("")
+      : `<div class="card">Лекций пока нет. Выбери папку предмета или нажми «+ Лекция», чтобы добавить фото конспекта 📸</div>`;
+
+    box.innerHTML = foldersHtml + recentHtml;
+  }
+
+  function openLectureDetail(lectureId) {
+    const lec = LECTURES.find(x => x.id === lectureId);
+    if (!lec) return;
+    openedLectureId = lectureId;
+
+    const canManage = isAdmin() || (CURRENT_USER_ID && Number(lec.author_id) === Number(CURRENT_USER_ID));
+    document.getElementById("lec-det-subject").textContent = `📂 ${lec.subject}`;
+    document.getElementById("lec-det-title").textContent = lec.title;
+    const dLabel = formatIsoDate(lec.date);
+    document.getElementById("lec-det-meta").textContent =
+      `${dLabel ? `${dLabel} · ` : ""}${(lec.photos || []).length} фото${lec.author_name ? ` · 👤 ${lec.author_name}` : ""}`;
+
+    const noteEl = document.getElementById("lec-det-note");
+    if (lec.note) {
+      noteEl.textContent = lec.note;
+      noteEl.classList.remove("hidden");
+    } else {
+      noteEl.classList.add("hidden");
+    }
+
+    document.getElementById("lec-det-owner-actions").classList.toggle("hidden", !canManage);
+
+    const photos = lec.photos || [];
+    const grid = document.getElementById("lec-det-photos");
+    if (!photos.length) {
+      grid.innerHTML = `<div class="meta" style="grid-column: 1 / -1;">В этой лекции пока нет фотографий.</div>`;
+    } else {
+      grid.innerHTML = photos.map((p, idx) => `
+        <div class="photo-cell" onclick="openLightbox('${lec.id}', ${idx})">
+          <img src="${fileUrl(p.stored, p.name)}" loading="lazy" alt="Фото ${idx + 1}" />
+          <span class="photo-num-tag">${idx + 1}</span>
+          ${canManage ? `<button type="button" class="photo-del-btn" onclick="event.stopPropagation();deletePhotoFromLecture('${lec.id}', '${escapeAttr(p.stored)}')">✕</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("lecture-detail-modal").classList.add("open");
+  }
+
+  async function compressImageIfNeeded(file) {
+    if (!file || !file.type || !file.type.startsWith("image/") || file.size < 1.2 * 1024 * 1024) {
+      return file;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 2200;
+      let { width, height } = bitmap;
+      if (width <= maxDim && height <= maxDim && file.size < 3 * 1024 * 1024) {
+        bitmap.close?.();
+        return file;
+      }
+      if (width > maxDim || height > maxDim) {
+        const scale = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close?.();
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
+      if (!blob) return file;
+      const baseName = (file.name || "lecture").replace(/\.[^.]+$/, "");
+      return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+    } catch (_) {
+      return file;
+    }
+  }
+
+  async function uploadSingleLecturePhoto(file) {
+    const prepared = await compressImageIfNeeded(file);
+    const formData = new FormData();
+    formData.append("file", prepared);
+    const res = await fetch(`${API_URL}/api/upload?scope=lecture`, {
+      method: "POST",
+      headers: { "X-Telegram-Init-Data": tg?.initData || "" },
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Ошибка загрузки фото");
+    }
+    return data.file;
+  }
+
+  function renderLectureEditorPhotos() {
+    const grid = document.getElementById("lec-edit-photos-grid");
+    if (!editingLecturePhotos.length) {
+      grid.innerHTML = "";
+      return;
+    }
+    grid.innerHTML = editingLecturePhotos.map((p, idx) => `
+      <div class="photo-cell">
+        <img src="${fileUrl(p.stored, p.name)}" alt="Фото ${idx + 1}" />
+        <span class="photo-num-tag">${idx + 1}</span>
+        <button type="button" class="photo-del-btn" onclick="removeLectureEditorPhoto(${idx})">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function removeLectureEditorPhoto(idx) {
+    editingLecturePhotos.splice(idx, 1);
+    renderLectureEditorPhotos();
+  }
+
+  async function handleLecturePhotoUpload(input) {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    isUploadingLecturePhotos = true;
+    const btn = document.getElementById("lec-save-btn");
+    btn.disabled = true;
+
+    let okCount = 0;
+    for (let i = 0; i < files.length; i++) {
+      showToast(`Загружаю фото ${i + 1} из ${files.length}...`);
+      try {
+        const uploaded = await uploadSingleLecturePhoto(files[i]);
+        editingLecturePhotos.push(uploaded);
+        renderLectureEditorPhotos();
+        okCount++;
+      } catch (e) {
+        showToast(e.message || "Ошибка загрузки фото");
+      }
+    }
+
+    input.value = "";
+    isUploadingLecturePhotos = false;
+    btn.disabled = false;
+    if (okCount > 0) {
+      showToast(`Загружено фото: ${okCount} ✓`);
+    }
+  }
+
+  async function handleAppendLecturePhotos(input) {
+    const files = Array.from(input.files || []);
+    if (!files.length || !openedLectureId) return;
+
+    const uploadedList = [];
+    for (let i = 0; i < files.length; i++) {
+      showToast(`Загружаю фото ${i + 1} из ${files.length}...`);
+      try {
+        uploadedList.push(await uploadSingleLecturePhoto(files[i]));
+      } catch (e) {
+        showToast(e.message || "Ошибка загрузки");
+      }
+    }
+    input.value = "";
+    if (!uploadedList.length) return;
+
+    try {
+      const res = await fetch(`${API_URL}/api/lectures`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: "add_photos",
+          id: openedLectureId,
+          photos: uploadedList
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Не удалось добавить фото");
+        return;
+      }
+      LECTURES = data.lectures || [];
+      renderLectures();
+      openLectureDetail(openedLectureId);
+      showToast(`Добавлено фото: ${uploadedList.length} ✓`);
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  function openLectureEditor(lectureId, defaultSubject = null) {
+    editingLectureId = lectureId;
+    const isEdit = Boolean(lectureId);
+    document.getElementById("lec-edit-heading").textContent = isEdit ? "Редактировать лекцию" : "Новая лекция";
+    document.getElementById("lec-inp-photos").value = "";
+
+    if (isEdit) {
+      const lec = LECTURES.find(x => x.id === lectureId);
+      if (!lec) return;
+      populateSubjectSelect("lec", lec.subject, false);
+      document.getElementById("lec-inp-title").value = lec.title || "";
+      document.getElementById("lec-inp-date").value = lec.date || toLocalISO(new Date());
+      document.getElementById("lec-inp-note").value = lec.note || "";
+      editingLecturePhotos = [...(lec.photos || [])];
+    } else {
+      const preSubj = defaultSubject || activeLectureFolder || null;
+      populateSubjectSelect("lec", preSubj, false);
+      const subjCount = preSubj ? LECTURES.filter(l => l.subject === preSubj).length : 0;
+      document.getElementById("lec-inp-title").value = subjCount ? `Лекция ${subjCount + 1}` : "";
+      document.getElementById("lec-inp-date").value = toLocalISO(new Date());
+      document.getElementById("lec-inp-note").value = "";
+      editingLecturePhotos = [];
+    }
+    renderLectureEditorPhotos();
+    document.getElementById("lecture-edit-modal").classList.add("open");
+  }
+
+  function editCurrentLecture() {
+    closeModal("lecture-detail-modal");
+    openLectureEditor(openedLectureId);
+  }
+
+  async function saveLectureForm() {
+    if (isUploadingLecturePhotos) {
+      showToast("Подожди, фото ещё загружаются...");
+      return;
+    }
+    const subject = getSelectedSubject("lec");
+    const title = document.getElementById("lec-inp-title").value.trim();
+    const lecDate = document.getElementById("lec-inp-date").value || toLocalISO(new Date());
+    const note = document.getElementById("lec-inp-note").value.trim();
+
+    if (!subject || !title) {
+      showToast("Укажи предмет и подпись лекции");
+      return;
+    }
+    if (!editingLecturePhotos.length) {
+      showToast("Добавь хотя бы одно фото лекции");
+      return;
+    }
+
+    closeModal("lecture-edit-modal");
+    showToast("Сохраняю лекцию...");
+    try {
+      const res = await fetch(`${API_URL}/api/lectures`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({
+          action: editingLectureId ? "edit" : "add",
+          id: editingLectureId,
+          subject,
+          title,
+          date: lecDate,
+          note,
+          photos: editingLecturePhotos
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Ошибка сохранения");
+        return;
+      }
+      LECTURES = data.lectures || [];
+      renderLectures();
+      showToast("Лекция сохранена ✓");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deletePhotoFromLecture(lectureId, stored) {
+    showToast("Удаляю фото...");
+    try {
+      const res = await fetch(`${API_URL}/api/lectures`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete_photo", id: lectureId, stored })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Нет прав на удаление");
+        return;
+      }
+      LECTURES = data.lectures || [];
+      renderLectures();
+      openLectureDetail(lectureId);
+      showToast("Фото удалено");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  async function deleteCurrentLecture() {
+    if (!openedLectureId) return;
+    closeModal("lecture-detail-modal");
+    showToast("Удаляю лекцию...");
+    try {
+      const res = await fetch(`${API_URL}/api/lectures`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": tg?.initData || ""
+        },
+        body: JSON.stringify({ action: "delete", id: openedLectureId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Нет прав на удаление");
+        return;
+      }
+      LECTURES = data.lectures || [];
+      renderLectures();
+      showToast("Лекция удалена");
+    } catch (e) {
+      showToast("Ошибка соединения с сервером");
+    }
+  }
+
+  // Полноэкранный Lightbox с поддержкой свайпов
+  function openLightbox(lectureId, startIdx) {
+    const lec = LECTURES.find(x => x.id === lectureId);
+    if (!lec || !(lec.photos || []).length) return;
+    lightboxPhotos = lec.photos;
+    lightboxTitle = `${shortSubjectName(lec.subject)} · ${lec.title}`;
+    lightboxIndex = Math.max(0, Math.min(lightboxPhotos.length - 1, startIdx));
+    updateLightboxView();
+    document.getElementById("photo-lightbox").classList.add("open");
+  }
+
+  function updateLightboxView() {
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p) return;
+    document.getElementById("lb-title").textContent = lightboxTitle;
+    document.getElementById("lb-counter").textContent = `Фото ${lightboxIndex + 1} из ${lightboxPhotos.length}`;
+    document.getElementById("lb-img").src = fileUrl(p.stored, p.name);
+    document.getElementById("lb-prev").disabled = lightboxIndex <= 0;
+    document.getElementById("lb-next").disabled = lightboxIndex >= lightboxPhotos.length - 1;
+  }
+
+  function shiftLightbox(delta) {
+    const next = lightboxIndex + delta;
+    if (next < 0 || next >= lightboxPhotos.length) return;
+    lightboxIndex = next;
+    updateLightboxView();
+  }
+
+  function openLightboxOriginal() {
+    const p = lightboxPhotos[lightboxIndex];
+    if (!p) return;
+    openAttachedFile(p.stored, p.name);
+  }
+
+  function closeLightbox() {
+    document.getElementById("photo-lightbox").classList.remove("open");
+  }
+
+  (function initLightboxSwipe() {
+    const stage = document.getElementById("lb-stage");
+    let touchStartX = 0;
+    stage.addEventListener("touchstart", e => {
+      if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    stage.addEventListener("touchend", e => {
+      if (!touchStartX || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = 0;
+      if (Math.abs(dx) > 45) {
+        shiftLightbox(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
+
   // ───────── Зачёты: Ёлка (в новогодней теме) и Карточки (в остальных) ─────────
   function shortSubjectName(subj) {
     const map = {
@@ -1445,7 +2476,7 @@
   }
 
   function openAttachedFile(stored, name) {
-    const url = `${API_URL}/files/${encodeURIComponent(stored)}?name=${encodeURIComponent(name)}`;
+    const url = fileUrl(stored, name);
     if (tg?.openLink) {
       tg.openLink(url);
     } else {
@@ -2571,10 +3602,12 @@
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById(`view-${name}`).classList.add("active");
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    if (btn) btn.classList.add("active");
     document.body.classList.toggle("tree-mode", currentTheme === "newyear" && name === "exams");
     if (name === "settings") {
       renderSettings();
+    } else if (name === "lectures") {
+      renderLectures();
     }
   }
 
@@ -2582,12 +3615,14 @@
     if (data.anchor) ANCHOR = data.anchor;
     if (data.schedule) SCHEDULE = data.schedule;
     if (data.cancellations) CANCELS = data.cancellations;
+    if (data.lesson_notes) LESSON_NOTES = data.lesson_notes;
     if (data.exams) EXAMS = data.exams;
     if (data.homework) HOMEWORK = data.homework;
     if (data.hw_logs) HW_LOGS = data.hw_logs;
     if (data.teachers) TEACHERS = data.teachers;
     if (data.topic_lists) TOPIC_LISTS = data.topic_lists;
     if (data.teams) TEAMS = data.teams;
+    if (data.lectures) LECTURES = data.lectures;
     if (data.admins) ADMINS = data.admins;
     if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
     if (data.user_id) CURRENT_USER_ID = data.user_id;
@@ -2623,6 +3658,7 @@
 
     activeWeek = getCurrentWeekType();
     renderSchedule();
+    renderLectures();
     renderExams();
     renderHW();
     renderTeachers();
