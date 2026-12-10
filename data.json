@@ -274,15 +274,7 @@
       "files": []
     }
   ],
-  "homework": [
-    {
-      "id": "hw_3",
-      "num": 3,
-      "deadline": "11.12",
-      "subject": "Безопасность жизнедеятельности",
-      "text": "Ты в"
-    }
-  ],
+  "homework": [],
   "teachers": [
     {
       "id": "tch_1",
