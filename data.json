@@ -3,11 +3,6 @@
     "monday": "2026-11-16",
     "even": true
   },
-  "admins": [
-    469525066,
-    829970441,
-    5469525066
-  ],
   "schedule": {
     "even": {
       "0": [
@@ -229,14 +224,13 @@
     "2026-11-18|10:40": "Метель",
     "2026-12-11|10:40": ""
   },
+  "events": [],
   "lesson_notes": {
     "2026-12-11|09:00": [
       {
         "id": "ln_1",
         "tag": "test",
         "text": "Будет контрольная",
-        "author_id": 829970441,
-        "author_name": "Ярослав (@kokassshke)",
         "created_at": "10.12 16:18"
       }
     ],
@@ -245,8 +239,6 @@
         "id": "ln_2",
         "tag": "deadline",
         "text": "Сдаем презентации",
-        "author_id": 829970441,
-        "author_name": "Ярослав (@kokassshke)",
         "created_at": "10.12 16:19"
       }
     ],
@@ -255,8 +247,6 @@
         "id": "ln_3",
         "tag": "test",
         "text": "Блядский тестик",
-        "author_id": 829970441,
-        "author_name": "Ярослав (@kokassshke)",
         "created_at": "11.12 11:41"
       }
     ]
@@ -415,8 +405,6 @@
       "title": "Тест номер 2",
       "date": "2026-12-11",
       "note": "",
-      "author_id": 829970441,
-      "author_name": "Ярослав (@kokassshke)",
       "created_at": "11.12.2026 11:57",
       "files": [
         {
