@@ -408,5 +408,23 @@
   ],
   "topic_lists": [],
   "teams": [],
-  "lectures": []
+  "lectures": [
+    {
+      "id": "lec_2",
+      "subject": "Алгебра и геометрия",
+      "title": "Тест номер 2",
+      "date": "2026-12-11",
+      "note": "",
+      "author_id": 829970441,
+      "author_name": "Ярослав (@kokassshke)",
+      "created_at": "11.12.2026 11:57",
+      "files": [
+        {
+          "name": "Тест_2_АиГ_Тренировочные_варианты.pdf",
+          "stored": "1796954225_1b554cd0.pdf",
+          "size": 85215
+        }
+      ]
+    }
+  ]
 }
