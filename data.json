@@ -326,16 +326,6 @@
       "text": "Задание тема \"Хакеры\"\nНайдите в периодике упоминания о хакерских атаках за последние 5 лет. Сделайте краткий пересказ найденных инцидентов.",
       "moodle_uid": "113354@course.msun.ru",
       "source": "moodle"
-    },
-    {
-      "id": "hw_20",
-      "num": 20,
-      "deadline": "28.12",
-      "deadline_iso": "2026-12-28",
-      "subject": "Иностранный язык",
-      "text": "Test on unit 4 закрывается",
-      "moodle_uid": "109123@course.msun.ru",
-      "source": "moodle"
     }
   ],
   "teachers": [
