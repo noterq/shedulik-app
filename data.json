@@ -328,26 +328,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_10",
-      "num": 10,
-      "deadline": "18.12",
-      "deadline_iso": "2026-12-18",
-      "subject": "Информационные технологии",
-      "text": "Задание №21",
-      "moodle_uid": "113072@course.msun.ru",
-      "source": "moodle"
-    },
-    {
-      "id": "hw_18",
-      "num": 18,
-      "deadline": "28.12",
-      "deadline_iso": "2026-12-28",
-      "subject": "Иностранный язык",
-      "text": "Test on Vocabulary. Unit 3. L - W закрывается",
-      "moodle_uid": "109119@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_19",
       "num": 19,
       "deadline": "28.12",
