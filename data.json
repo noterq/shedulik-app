@@ -338,16 +338,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_13",
-      "num": 13,
-      "deadline": "25.12",
-      "deadline_iso": "2026-12-25",
-      "subject": "Иностранный язык",
-      "text": "Test on Vocabulary. Unit 2. Q - Z закрывается",
-      "moodle_uid": "109113@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_14",
       "num": 14,
       "deadline": "25.12",
