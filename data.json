@@ -338,16 +338,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_14",
-      "num": 14,
-      "deadline": "25.12",
-      "deadline_iso": "2026-12-25",
-      "subject": "Иностранный язык",
-      "text": "Test on Unit 1 закрывается\nThis is the final step you take in studying Unit 1",
-      "moodle_uid": "109107@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_15",
       "num": 15,
       "deadline": "25.12",
