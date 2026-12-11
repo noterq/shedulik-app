@@ -338,16 +338,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_11",
-      "num": 11,
-      "deadline": "25.12",
-      "deadline_iso": "2026-12-25",
-      "subject": "Иностранный язык",
-      "text": "Grammar test on Unit 2 закрывается",
-      "moodle_uid": "109109@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_13",
       "num": 13,
       "deadline": "25.12",
