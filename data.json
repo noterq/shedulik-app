@@ -313,6 +313,176 @@
       "deadline": "12.12",
       "subject": "Введение в специальность",
       "text": "Найдите в периодике упоминания о хакерских атаках за последние 5 лет. Сделайте краткий пересказ найденных инцидентов."
+    },
+    {
+      "id": "hw_5",
+      "num": 5,
+      "deadline": "10.12",
+      "deadline_iso": "2026-12-10",
+      "subject": "Иностранный язык",
+      "text": "Test on unit 5 открывается",
+      "moodle_uid": "109104@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_6",
+      "num": 6,
+      "deadline": "10.12",
+      "deadline_iso": "2026-12-10",
+      "subject": "Иностранный язык",
+      "text": "Test on Vocabulary. Unit 5 открывается",
+      "moodle_uid": "113948@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_7",
+      "num": 7,
+      "deadline": "10.12",
+      "deadline_iso": "2026-12-10",
+      "subject": "Иностранный язык",
+      "text": "Test on Vocabulary. Unit 5 закрывается",
+      "moodle_uid": "113949@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_8",
+      "num": 8,
+      "deadline": "11.12",
+      "deadline_iso": "2026-12-11",
+      "subject": "Информационные технологии",
+      "text": "Задание №20",
+      "moodle_uid": "113070@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_9",
+      "num": 9,
+      "deadline": "12.12",
+      "deadline_iso": "2026-12-12",
+      "subject": "Введение в специальность",
+      "text": "Задание тема \"Хакеры\"\nНайдите в периодике упоминания о хакерских атаках за последние 5 лет. Сделайте краткий пересказ найденных инцидентов.",
+      "moodle_uid": "113354@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_10",
+      "num": 10,
+      "deadline": "18.12",
+      "deadline_iso": "2026-12-18",
+      "subject": "Информационные технологии",
+      "text": "Задание №21",
+      "moodle_uid": "113072@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_11",
+      "num": 11,
+      "deadline": "25.12",
+      "deadline_iso": "2026-12-25",
+      "subject": "Иностранный язык",
+      "text": "Grammar test on Unit 2 закрывается",
+      "moodle_uid": "109109@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_12",
+      "num": 12,
+      "deadline": "25.12",
+      "deadline_iso": "2026-12-25",
+      "subject": "Иностранный язык",
+      "text": "Test on Vocabulary. Unit 2. A-P закрывается",
+      "moodle_uid": "109111@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_13",
+      "num": 13,
+      "deadline": "25.12",
+      "deadline_iso": "2026-12-25",
+      "subject": "Иностранный язык",
+      "text": "Test on Vocabulary. Unit 2. Q - Z закрывается",
+      "moodle_uid": "109113@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_14",
+      "num": 14,
+      "deadline": "25.12",
+      "deadline_iso": "2026-12-25",
+      "subject": "Иностранный язык",
+      "text": "Test on Unit 1 закрывается\nThis is the final step you take in studying Unit 1",
+      "moodle_uid": "109107@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_15",
+      "num": 15,
+      "deadline": "25.12",
+      "deadline_iso": "2026-12-25",
+      "subject": "Иностранный язык",
+      "text": "Test on Unit 2 закрывается",
+      "moodle_uid": "109115@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_16",
+      "num": 16,
+      "deadline": "28.12",
+      "deadline_iso": "2026-12-28",
+      "subject": "Иностранный язык",
+      "text": "Test on unit 5 закрывается",
+      "moodle_uid": "109105@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_17",
+      "num": 17,
+      "deadline": "28.12",
+      "deadline_iso": "2026-12-28",
+      "subject": "Иностранный язык",
+      "text": "Test on Vocabulary. Unit 3. A - J закрывается",
+      "moodle_uid": "109117@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_18",
+      "num": 18,
+      "deadline": "28.12",
+      "deadline_iso": "2026-12-28",
+      "subject": "Иностранный язык",
+      "text": "Test on Vocabulary. Unit 3. L - W закрывается",
+      "moodle_uid": "109119@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_19",
+      "num": 19,
+      "deadline": "28.12",
+      "deadline_iso": "2026-12-28",
+      "subject": "Иностранный язык",
+      "text": "Test on Unit 3 закрывается",
+      "moodle_uid": "109121@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_20",
+      "num": 20,
+      "deadline": "28.12",
+      "deadline_iso": "2026-12-28",
+      "subject": "Иностранный язык",
+      "text": "Test on unit 4 закрывается",
+      "moodle_uid": "109123@course.msun.ru",
+      "source": "moodle"
+    },
+    {
+      "id": "hw_21",
+      "num": 21,
+      "deadline": "31.12",
+      "deadline_iso": "2026-12-31",
+      "subject": "Введение в специальность",
+      "text": "Зачетный реферат по курсу\nАмельчакова Анастасия\n\nМетоды обработки неструктурированной информации.\n\nБахтеев Алексей\n\nМетодики противодействия распространения вредоносной информации в социальных сетях\n\nБекин Владислав\n\nСоздание Конкурентной разведки на предприятии.\n\nБобылев Ярослав\n\nПреимущества и недостатки облачных технологий с точки зрения обеспечения защиты инфомации\n\nДанилова Ника\n\nМотивация сотрудников  своего  предприятия  к  участию  в  работе службы информационной безопасности\n\nЖестовский Семён\n\nСистемы аналитики поведения пользователей и сущностей и их перспективы применения в области обеспечения информационной безопасности\n\nКазарцев Олег\n\nМетоды поиска признаков инсайдеров в BigData\n\nКаратаев Илья\n\nСтандарты информационной безопасности в области банковских карт. Основные принципы и способы реализации.\n\nКиселёв Григорий\n\nБезопасность применения платёжных систем - законодательство и практика.\n\nКлевакина Олеся\n\nКиберпреступность и",
+      "moodle_uid": "108850@course.msun.ru",
+      "source": "moodle"
     }
   ],
   "teachers": [
