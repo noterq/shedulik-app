@@ -408,33 +408,5 @@
   ],
   "topic_lists": [],
   "teams": [],
-  "lectures": [
-    {
-      "id": "lec_1",
-      "subject": "Алгебра и геометрия",
-      "title": "Тест номер 2",
-      "date": "2026-12-11",
-      "note": "",
-      "author_id": 829970441,
-      "author_name": "Ярослав (@kokassshke)",
-      "created_at": "11.12.2026 11:41",
-      "photos": [
-        {
-          "name": "IMG_6410.png",
-          "stored": "1796953258_9c73ae1d.png",
-          "size": 1022858
-        },
-        {
-          "name": "IMG_6408.png",
-          "stored": "1796953260_0d65e769.png",
-          "size": 600715
-        },
-        {
-          "name": "IMG_6409.png",
-          "stored": "1796953261_41a7aa86.png",
-          "size": 927952
-        }
-      ]
-    }
-  ]
+  "lectures": []
 }
