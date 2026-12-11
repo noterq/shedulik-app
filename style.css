@@ -712,13 +712,14 @@ body:not([data-theme="newyear"]) #view-exams .tree-topbar { padding: 0; margin-b
   position: fixed; bottom: 0; left: 0; right: 0;
   background: rgba(10, 14, 24, 0.94); backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
-  display: flex; justify-content: space-around; align-items: center; gap: 2px;
-  padding: 7px 6px max(7px, env(safe-area-inset-bottom)); z-index: 12;
+  display: flex; justify-content: space-around; align-items: center; gap: 0;
+  padding: 7px 4px max(7px, env(safe-area-inset-bottom)); z-index: 12;
 }
 .tab-btn {
-  background: none; border: none; color: var(--hint); font-size: 9.5px; font-weight: 600;
+  background: none; border: none; color: var(--hint); font-size: 9px; font-weight: 600;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; cursor: pointer; flex: 1; min-width: 0; padding: 2px 1px;
+  gap: 2px; cursor: pointer; flex: 1; min-width: 0; padding: 2px 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tab-btn span { font-size: 17px; line-height: 1.1; }
 .tab-btn.active { color: var(--gold); }
@@ -766,9 +767,10 @@ body:not([data-theme="newyear"]) #view-exams .tree-topbar { padding: 0; margin-b
 .toast {
   position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
   background: #1e293b; border: 1px solid var(--gold);
-  color: #f8fafc; padding: 8px 16px; border-radius: 999px;
+  color: #f8fafc; padding: 9px 15px; border-radius: 16px;
   font-size: 13px; font-weight: 600; z-index: 50; display: none;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  max-width: calc(100vw - 32px); text-align: center; line-height: 1.35;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 .view { display: none; }

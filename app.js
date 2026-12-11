@@ -591,6 +591,26 @@ async function disableMoodleFromMiniApp() {
   showToast("Синхронизация с Moodle отключена");
 }
 
+async function importMoodleIcsFile(input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file || !isAdmin()) return;
+  showToast("Читаю файл .ics...");
+  try {
+    const icsText = await file.text();
+    const data = await api("/api/moodle", { action: "import_ics", ics_text: icsText, notify: false });
+    if (!data) return;
+    MOODLE_LAST_SYNC = data.moodle_last_sync || 0;
+    if (data.homework) HOMEWORK = data.homework;
+    if (data.hw_logs) HW_LOGS = data.hw_logs;
+    renderHW();
+    renderSettings();
+    showToast(`Импорт .ics готов! Новых ДЗ: ${data.added}, обновлено: ${data.updated} ✓`);
+  } catch (e) {
+    showToast("Не удалось прочитать файл .ics");
+  }
+}
+
 async function setServerWeekParity(isEven) {
   if (!isAdmin()) return;
   showToast("Обновляю чётность...");

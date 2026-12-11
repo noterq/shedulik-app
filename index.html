@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -211,7 +211,11 @@
           <button class="secondary-btn" style="flex:1;" onclick="saveMoodleUrlFromMiniApp()">💾 Сохранить ссылку</button>
           <button id="btn-disable-moodle" class="del-mini hidden" style="padding:8px 12px;" onclick="disableMoodleFromMiniApp()">Откл.</button>
         </div>
-        <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0;" onclick="syncMoodleFromMiniApp(true)">🔄 Синхронизировать Moodle сейчас</button>
+        <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0; margin-bottom:8px;" onclick="syncMoodleFromMiniApp(true)">🔄 Синхронизировать по ссылке</button>
+        <label class="upload-drop" style="padding:10px; font-size:13px;">
+          <span>📂 Загрузить .ics файл из Moodle</span>
+          <input type="file" accept=".ics,text/calendar" onchange="importMoodleIcsFile(this)" />
+        </label>
       </div>
 
       <!-- 7 тем оформления со своими фишками -->
@@ -773,7 +777,7 @@
 
   <!-- НИЖНЕЕ МЕНЮ (6 КОМПАКТНЫХ ВКЛАДОК) -->
   <nav class="tabbar">
-    <button class="tab-btn active" data-tab="schedule" onclick="switchTab('schedule', this)"><span>📅</span>Расписание</button>
+    <button class="tab-btn active" data-tab="schedule" onclick="switchTab('schedule', this)"><span>📅</span>Пары</button>
     <button class="tab-btn" data-tab="lectures" onclick="switchTab('lectures', this)"><span>🗂</span>Материалы</button>
     <button class="tab-btn" data-tab="exams" onclick="switchTab('exams', this)"><span>🎓</span>Зачёты</button>
     <button class="tab-btn" data-tab="hw" onclick="switchTab('hw', this)"><span>📚</span>ДЗ</button>
@@ -781,6 +785,6 @@
     <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
   </nav>
 
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
