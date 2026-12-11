@@ -93,6 +93,8 @@ let ADMINS = [];
 let SERVER_IS_ADMIN = false;
 let SERVER_IS_MEMBER = true;
 let HAS_BACKUP_CHAT = false;
+let MOODLE_CONNECTED = false;
+let MOODLE_LAST_SYNC = 0;
 let CURRENT_USER_ID = tg?.initDataUnsafe?.user?.id || null;
 
 let currentTheme = localStorage.getItem("study_app_theme") || "newyear";
@@ -513,15 +515,80 @@ function renderSettings() {
     : "Персональные параметры приложения";
 
   document.getElementById("admin-week-section").classList.toggle("hidden", !admin);
+  document.getElementById("admin-moodle-section").classList.toggle("hidden", !admin);
   if (admin) {
     document.getElementById("admin-backup-status").textContent = HAS_BACKUP_CHAT
       ? "📦 Бэкап файлов в Telegram-канал: включён ✅"
       : "⚠️ Бэкап файлов не настроен — отправь /setbackup в закрытом канале с ботом";
+
+    const mBadge = document.getElementById("moodle-status-badge");
+    mBadge.textContent = MOODLE_CONNECTED ? "Подключён ✅" : "Не настроен";
+    document.getElementById("btn-disable-moodle").classList.toggle("hidden", !MOODLE_CONNECTED);
+    const lastText = document.getElementById("moodle-last-sync-text");
+    if (MOODLE_CONNECTED) {
+      if (MOODLE_LAST_SYNC) {
+        const dt = new Date(MOODLE_LAST_SYNC * 1000);
+        const hm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        lastText.textContent = `Последняя проверка: ${formatShortDate(dt)} в ${hm} (авто каждые 30 мин)`;
+      } else {
+        lastText.textContent = "Ссылка привязана. Нажми кнопку ниже для синхронизации.";
+      }
+    } else {
+      lastText.textContent = "Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)";
+    }
   }
 
   document.getElementById("admin-hw-logs-section").classList.toggle("hidden", !admin);
   if (admin) renderHwLogs();
   updateCloudStatusText();
+}
+
+async function saveMoodleUrlFromMiniApp() {
+  if (!isAdmin()) return;
+  const inp = document.getElementById("moodle-url-input");
+  const url = inp.value.trim();
+  if (!url) { showToast("Вставь ссылку календаря Moodle"); return; }
+  showToast("Сохраняю и загружаю ДЗ из Moodle...");
+  const data = await api("/api/moodle", { action: "set_url", url });
+  if (!data) return;
+  inp.value = "";
+  MOODLE_CONNECTED = Boolean(data.moodle_connected);
+  MOODLE_LAST_SYNC = data.moodle_last_sync || 0;
+  if (data.homework) HOMEWORK = data.homework;
+  if (data.hw_logs) HW_LOGS = data.hw_logs;
+  renderHW();
+  renderSettings();
+  showToast(`Moodle подключён! Новых ДЗ: ${data.added}, обновлено: ${data.updated} ✓`);
+}
+
+async function syncMoodleFromMiniApp(notifyChat = false) {
+  if (!isAdmin()) return;
+  if (!MOODLE_CONNECTED) {
+    showToast("Сначала вставь ссылку Moodle в Настройках");
+    switchTab("settings", document.querySelector('.tab-btn[data-tab="settings"]'));
+    return;
+  }
+  showToast("Синхронизирую ДЗ с Moodle...");
+  const data = await api("/api/moodle", { action: "sync", notify: Boolean(notifyChat) });
+  if (!data) return;
+  MOODLE_CONNECTED = Boolean(data.moodle_connected);
+  MOODLE_LAST_SYNC = data.moodle_last_sync || 0;
+  if (data.homework) HOMEWORK = data.homework;
+  if (data.hw_logs) HW_LOGS = data.hw_logs;
+  renderHW();
+  renderSettings();
+  showToast(`Moodle: новых ${data.added}, обновлено ${data.updated} ✓`);
+}
+
+async function disableMoodleFromMiniApp() {
+  if (!isAdmin()) return;
+  if (!(await confirmAction("Отключить автосинхронизацию ДЗ с Moodle?"))) return;
+  const data = await api("/api/moodle", { action: "disable" });
+  if (!data) return;
+  MOODLE_CONNECTED = Boolean(data.moodle_connected);
+  renderHW();
+  renderSettings();
+  showToast("Синхронизация с Moodle отключена");
 }
 
 async function setServerWeekParity(isEven) {
@@ -2185,7 +2252,9 @@ function parseHwIso(item) {
 }
 
 function renderHW() {
-  document.getElementById("btn-batch-hw").classList.toggle("hidden", !isAdmin());
+  const admin = isAdmin();
+  document.getElementById("btn-batch-hw").classList.toggle("hidden", !admin);
+  document.getElementById("btn-sync-moodle-hw").classList.toggle("hidden", !admin);
   const toggleBtn = document.getElementById("btn-toggle-done-hw");
   if (toggleBtn) toggleBtn.textContent = hideDoneHw ? "Показать все" : "Скрыть сделанные";
 
@@ -2731,6 +2800,8 @@ function applyData(data) {
   if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
   if (typeof data.is_member === "boolean") SERVER_IS_MEMBER = data.is_member;
   if (typeof data.has_backup_chat === "boolean") HAS_BACKUP_CHAT = data.has_backup_chat;
+  if (typeof data.moodle_connected === "boolean") MOODLE_CONNECTED = data.moodle_connected;
+  if (typeof data.moodle_last_sync === "number") MOODLE_LAST_SYNC = data.moodle_last_sync;
   if (data.user_id) CURRENT_USER_ID = data.user_id;
 }
 

@@ -136,7 +136,8 @@
       <div class="sub">Сортировка по ближайшему сроку · галочки синхронизируются между устройствами</div>
       <div class="btn-row">
         <button class="add-btn" onclick="openHwEditor(null)">+ Добавить ДЗ</button>
-        <button id="btn-batch-hw" class="add-btn hidden" onclick="openBatchHwModal()">📋 Лист ДЗ (Админ)</button>
+        <button id="btn-batch-hw" class="add-btn hidden" onclick="openBatchHwModal()">📋 Лист ДЗ</button>
+        <button id="btn-sync-moodle-hw" class="add-btn hidden" onclick="syncMoodleFromMiniApp(false)">🔄 Moodle</button>
       </div>
       <div id="hw-list"></div>
     </section>
@@ -194,6 +195,23 @@
           <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(true)">Сделать текущей: Чётная</button>
           <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(false)">Сделать текущей: Нечётная</button>
         </div>
+      </div>
+
+      <!-- Синхронизация ДЗ с Moodle (только админы) -->
+      <div id="admin-moodle-section" class="card hidden">
+        <div class="row" style="margin-bottom: 6px;">
+          <div class="time" style="margin-bottom: 0;">🎓 Синхронизация ДЗ с Moodle</div>
+          <span id="moodle-status-badge" class="badge">Не настроен</span>
+        </div>
+        <div id="moodle-last-sync-text" class="meta" style="margin-bottom: 10px;">Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)</div>
+        <div class="field" style="margin-bottom: 8px;">
+          <input id="moodle-url-input" type="url" placeholder="https://.../calendar/export_execute.php?..." />
+        </div>
+        <div class="btn-row" style="margin-bottom: 8px;">
+          <button class="secondary-btn" style="flex:1;" onclick="saveMoodleUrlFromMiniApp()">💾 Сохранить ссылку</button>
+          <button id="btn-disable-moodle" class="del-mini hidden" style="padding:8px 12px;" onclick="disableMoodleFromMiniApp()">Откл.</button>
+        </div>
+        <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0;" onclick="syncMoodleFromMiniApp(true)">🔄 Синхронизировать Moodle сейчас</button>
       </div>
 
       <!-- 7 тем оформления со своими фишками -->
@@ -763,6 +781,6 @@
     <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
   </nav>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
