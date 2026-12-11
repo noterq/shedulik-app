@@ -348,16 +348,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_12",
-      "num": 12,
-      "deadline": "25.12",
-      "deadline_iso": "2026-12-25",
-      "subject": "Иностранный язык",
-      "text": "Test on Vocabulary. Unit 2. A-P закрывается",
-      "moodle_uid": "109111@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_13",
       "num": 13,
       "deadline": "25.12",
