@@ -338,16 +338,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_16",
-      "num": 16,
-      "deadline": "28.12",
-      "deadline_iso": "2026-12-28",
-      "subject": "Иностранный язык",
-      "text": "Test on unit 5 закрывается",
-      "moodle_uid": "109105@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_17",
       "num": 17,
       "deadline": "28.12",
