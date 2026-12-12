@@ -326,16 +326,43 @@
       </div>
       <div class="field">
         <label>Предмет</label>
-        <select id="se-inp-subject-sel" onchange="toggleCustomSubject('se')"></select>
+        <select id="se-inp-subject-sel" onchange="toggleCustomSubject('se');syncScheduleEditorTeacher()"></select>
       </div>
       <div id="se-custom-subj-wrap" class="field hidden">
         <label>Название предмета</label>
-        <input id="se-inp-subject-custom" type="text" />
+        <input id="se-inp-subject-custom" type="text" oninput="syncScheduleEditorTeacher()" />
       </div>
       <div class="field">
         <label>Аудитория (необязательно)</label>
         <input id="se-inp-room" type="text" placeholder="Например: 418 или 0406" />
       </div>
+
+      <!-- Блок преподавателя прямо в редакторе пары -->
+      <div class="card" style="padding:12px; margin-bottom:12px;">
+        <div class="time" style="margin-bottom:8px;">👤 Преподаватель</div>
+        <div class="field" style="margin-bottom:8px;">
+          <select id="se-inp-teacher-sel" onchange="onScheduleTeacherSelectChange()"></select>
+        </div>
+        <div id="se-teacher-fields" class="hidden">
+          <div class="field" style="margin-bottom:8px;">
+            <label>ФИО преподавателя</label>
+            <input id="se-tch-name" type="text" placeholder="Например: Иванов Иван Иванович" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Контакты (почта, Telegram, кафедра)</label>
+            <input id="se-tch-contacts" type="text" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Консультации / отработка долгов</label>
+            <input id="se-tch-consult" type="text" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Требования / автомат</label>
+            <textarea id="se-tch-req" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
       <button class="primary-btn" onclick="saveScheduleLessonForm()">Сохранить пару</button>
     </div>
   </div>
@@ -788,6 +815,6 @@
     <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
   </nav>
 
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

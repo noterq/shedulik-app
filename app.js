@@ -1011,7 +1011,8 @@ function renderSchedule() {
     const cancelKey = `${isoDate}|${t}`;
     const isCancelled = cancelKey in CANCELS;
     const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
-    const teacher = TEACHERS.find(tc => tc.subject === name);
+    const subjTeachers = TEACHERS.filter(tc => tc.subject === name);
+    const teacherNames = subjTeachers.map(tc => tc.name).join(", ");
     const notes = getNotesForLesson(isoDate, t);
     const isLive = !isCancelled && liveState.status === "live" && liveState.todayISO === isoDate && liveState.time === t;
 
@@ -1049,7 +1050,7 @@ function renderSchedule() {
           </div>
           <div class="title ${isCancelled ? "done-text" : ""}">${escapeHtml(name)}</div>
           ${room ? `<div class="meta">Ауд. ${escapeHtml(room)}</div>` : ""}
-          ${teacher ? `<div class="meta" style="color:var(--gold);">👤 ${escapeHtml(teacher.name)}</div>` : ""}
+          ${teacherNames ? `<div class="meta" style="color:var(--gold);">👤 ${escapeHtml(teacherNames)}</div>` : ""}
           ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${escapeHtml(reason)}</div>` : ""}
           ${notesHtml}
         </div>
@@ -1059,7 +1060,55 @@ function renderSchedule() {
   }).join("");
 }
 
-// Редактирование расписания (админ)
+// Редактирование расписания + преподавателя прямо в редакторе пары (админ)
+function syncScheduleEditorTeacher() {
+  const subj = getSelectedSubject("se");
+  const sel = document.getElementById("se-inp-teacher-sel");
+  const forSubj = TEACHERS.filter(t => t.subject === subj);
+  const others = TEACHERS.filter(t => t.subject !== subj);
+
+  let opts = `<option value="__none__">— Не менять преподавателя —</option>`;
+  forSubj.forEach(t => {
+    opts += `<option value="${escapeAttr(t.id)}">👤 ${escapeHtml(t.name)} (текущий)</option>`;
+  });
+  others.forEach(t => {
+    opts += `<option value="${escapeAttr(t.id)}">👤 ${escapeHtml(t.name)} (${escapeHtml(shortSubjectName(t.subject))})</option>`;
+  });
+  opts += `<option value="__new__">➕ Записать нового преподавателя...</option>`;
+  sel.innerHTML = opts;
+
+  if (forSubj.length) {
+    sel.value = forSubj[0].id;
+  } else {
+    sel.value = "__none__";
+  }
+  onScheduleTeacherSelectChange();
+}
+
+function onScheduleTeacherSelectChange() {
+  const val = document.getElementById("se-inp-teacher-sel").value;
+  const wrap = document.getElementById("se-teacher-fields");
+  if (val === "__none__") {
+    wrap.classList.add("hidden");
+    return;
+  }
+  wrap.classList.remove("hidden");
+  if (val === "__new__") {
+    document.getElementById("se-tch-name").value = "";
+    document.getElementById("se-tch-contacts").value = "";
+    document.getElementById("se-tch-consult").value = "";
+    document.getElementById("se-tch-req").value = "";
+    return;
+  }
+  const t = TEACHERS.find(x => x.id === val);
+  if (t) {
+    document.getElementById("se-tch-name").value = t.name || "";
+    document.getElementById("se-tch-contacts").value = t.contacts || "";
+    document.getElementById("se-tch-consult").value = t.consultations || "";
+    document.getElementById("se-tch-req").value = t.requirements || "";
+  }
+}
+
 function openScheduleEditor(lessonIdx) {
   if (!isAdmin()) return;
   editingScheduleIndex = lessonIdx;
@@ -1080,6 +1129,7 @@ function openScheduleEditor(lessonIdx) {
     populateSubjectSelect("se", null, true);
     document.getElementById("se-inp-room").value = "";
   }
+  syncScheduleEditorTeacher();
   document.getElementById("schedule-edit-modal").classList.add("open");
 }
 
@@ -1091,8 +1141,20 @@ async function saveScheduleLessonForm() {
     showToast("Укажи время и предмет");
     return;
   }
+
+  const tchChoice = document.getElementById("se-inp-teacher-sel").value;
+  const tchName = document.getElementById("se-tch-name").value.trim();
+  const tchContacts = document.getElementById("se-tch-contacts").value.trim();
+  const tchConsult = document.getElementById("se-tch-consult").value.trim();
+  const tchReq = document.getElementById("se-tch-req").value.trim();
+
+  if (tchChoice !== "__none__" && !tchName) {
+    showToast("Введи ФИО преподавателя (или выбери «Не менять»)");
+    return;
+  }
+
   closeModal("schedule-edit-modal");
-  showToast("Сохраняю расписание...");
+  showToast("Сохраняю пару...");
   const isEdit = editingScheduleIndex !== null && editingScheduleIndex !== undefined;
   const data = await api("/api/schedule", {
     action: isEdit ? "edit_lesson" : "add_lesson",
@@ -1103,8 +1165,38 @@ async function saveScheduleLessonForm() {
   });
   if (!data) return;
   SCHEDULE = data.schedule || SCHEDULE;
+
+  // Если выбрали нового преподавателя или изменили поля существующего — сохраняем его сразу
+  let teacherSaved = false;
+  if (tchChoice !== "__none__" && tchName) {
+    const prev = tchChoice === "__new__" ? null : TEACHERS.find(x => x.id === tchChoice);
+    const unchanged = prev &&
+      prev.subject === subject &&
+      (prev.name || "") === tchName &&
+      (prev.contacts || "") === tchContacts &&
+      (prev.consultations || "") === tchConsult &&
+      (prev.requirements || "") === tchReq;
+
+    if (!unchanged) {
+      const tData = await api("/api/teachers", {
+        action: tchChoice === "__new__" ? "add" : "edit",
+        id: tchChoice === "__new__" ? null : tchChoice,
+        subject,
+        name: tchName,
+        contacts: tchContacts,
+        consultations: tchConsult,
+        requirements: tchReq
+      });
+      if (tData && tData.teachers) {
+        TEACHERS = tData.teachers;
+        renderTeachers();
+        teacherSaved = true;
+      }
+    }
+  }
+
   renderSchedule();
-  showToast("Расписание обновлено ✓");
+  showToast(teacherSaved ? "Пара и преподаватель сохранены ✓" : "Пара сохранена ✓");
 }
 
 async function deleteScheduleLesson(idx) {
@@ -1179,20 +1271,32 @@ function openLessonDetail(isoDate, timeStr, subject, room, startAddNote = false)
     </button>
   `;
 
-  const teacher = TEACHERS.find(tc => tc.subject === subject);
+  const subjTeachers = TEACHERS.filter(tc => tc.subject === subject);
   const tBox = document.getElementById("ld-teacher-box");
-  if (teacher) {
+  if (subjTeachers.length) {
     tBox.innerHTML = `
-      <div class="time">👤 Преподаватель</div>
-      <div class="title" style="margin-bottom:4px;">${escapeHtml(teacher.name)}</div>
-      ${teacher.contacts ? `<div class="meta">📞 Контакты: ${escapeHtml(teacher.contacts)}</div>` : ""}
-      ${teacher.consultations ? `<div class="meta">🕒 Консультации: ${escapeHtml(teacher.consultations)}</div>` : ""}
-      ${teacher.requirements ? `<div class="meta" style="margin-top:8px; color:var(--text);">📌 ${escapeHtml(teacher.requirements)}</div>` : ""}
+      <div class="row" style="margin-bottom:6px;">
+        <div class="time" style="margin-bottom:0;">👤 ${subjTeachers.length > 1 ? "Преподаватели" : "Преподаватель"}</div>
+        ${isAdmin() ? `<button class="secondary-btn" style="padding:4px 9px; font-size:11px;" onclick="closeModal('lesson-detail-modal');openTeacherEditorForSubject('${escapeAttr(subject)}')">+ Новый</button>` : ""}
+      </div>
+      ${subjTeachers.map(teacher => `
+        <div class="ld-note-row">
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1; min-width:0;">
+              <div class="title" style="margin-bottom:4px;">${escapeHtml(teacher.name)}</div>
+              ${teacher.contacts ? `<div class="meta">📞 Контакты: ${escapeHtml(teacher.contacts)}</div>` : ""}
+              ${teacher.consultations ? `<div class="meta">🕒 Консультации: ${escapeHtml(teacher.consultations)}</div>` : ""}
+              ${teacher.requirements ? `<div class="meta" style="margin-top:6px; color:var(--text);">📌 ${escapeHtml(teacher.requirements)}</div>` : ""}
+            </div>
+            ${isAdmin() ? `<button class="edit-mini" onclick="closeModal('lesson-detail-modal');openTeacherEditor('${teacher.id}')">✏️</button>` : ""}
+          </div>
+        </div>
+      `).join("")}
     `;
   } else {
     tBox.innerHTML = `
       <div class="meta">Карточка преподавателя по этому предмету ещё не заполнена.</div>
-      ${isAdmin() ? `<button class="secondary-btn" style="margin-top:8px;" onclick="closeModal('lesson-detail-modal');openTeacherEditorForSubject('${escapeAttr(subject)}')">+ Заполнить карточку преподавателя</button>` : ""}
+      ${isAdmin() ? `<button class="secondary-btn" style="margin-top:8px;" onclick="closeModal('lesson-detail-modal');openTeacherEditorForSubject('${escapeAttr(subject)}')">+ Записать преподавателя</button>` : ""}
     `;
   }
 
