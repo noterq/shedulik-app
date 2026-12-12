@@ -356,12 +356,13 @@
     {
       "id": "hw_8",
       "num": 8,
-      "deadline": "11.12",
+      "deadline": "11.12 00:00",
       "deadline_iso": "2026-12-11",
       "subject": "Информационные технологии",
       "text": "Задание №20",
       "moodle_uid": "113070@course.msun.ru",
-      "source": "moodle"
+      "source": "moodle",
+      "deadline_time": "00:00"
     },
     {
       "id": "hw_22",
