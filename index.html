@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=4" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -77,51 +77,23 @@
       <div id="lectures-content"></div>
     </section>
 
-    <!-- ВКЛАДКА 3: ЗАЧЁТЫ -->
+    <!-- ВКЛАДКА 3: ЗАЧЁТЫ (СВОЯ ИНТЕРАКТИВНАЯ СЦЕНА ДЛЯ КАЖДОЙ ТЕМЫ) -->
     <section id="view-exams" class="view">
       <div class="tree-topbar">
         <div class="header-row" style="margin-bottom: 2px;">
           <h1 id="exams-heading">🎄 Зачёты</h1>
-          <button id="btn-add-exam" class="tree-add-pill hidden" onclick="openExamEditor(null)">+ Зачёт</button>
+          <div class="top-tools">
+            <button id="btn-toggle-exam-view" class="icon-chip" onclick="toggleExamListView()">☰ Список</button>
+            <button id="btn-add-exam" class="tree-add-pill hidden" onclick="openExamEditor(null)">+ Зачёт</button>
+          </div>
         </div>
         <div id="exams-subtitle" class="sub" style="margin-bottom: 0;">Нажми на шарик, чтобы разбить и открыть зачёт</div>
       </div>
 
-      <div id="tree-stage" class="tree-stage">
-        <svg class="tree-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#10b981" />
-              <stop offset="100%" stop-color="#065f46" />
-            </linearGradient>
-            <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#059669" />
-              <stop offset="100%" stop-color="#064e3b" />
-            </linearGradient>
-            <linearGradient id="treeGrad3" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#047857" />
-              <stop offset="100%" stop-color="#022c22" />
-            </linearGradient>
-            <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#451a03" />
-              <stop offset="50%" stop-color="#78350f" />
-              <stop offset="100%" stop-color="#451a03" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="200" cy="528" rx="145" ry="20" fill="rgba(226, 232, 240, 0.14)" />
-          <rect x="178" y="472" width="44" height="54" rx="6" fill="url(#trunkGrad)" />
-          <path d="M200 225 L42 478 Q200 502 358 478 Z" fill="url(#treeGrad3)" />
-          <path d="M200 135 L72 365 Q200 388 328 365 Z" fill="url(#treeGrad2)" />
-          <path d="M200 54 L106 238 Q200 258 294 238 Z" fill="url(#treeGrad1)" />
-          <path d="M138 188 Q200 212 262 188" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round" />
-          <path d="M104 298 Q200 330 296 298" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3.5" stroke-dasharray="4 8" stroke-linecap="round" />
-          <path d="M72 415 Q200 452 328 415" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="4" stroke-dasharray="5 9" stroke-linecap="round" />
-          <polygon class="tree-star"
-            points="200,16 208,35 228,37 213,50 218,70 200,59 182,70 187,50 172,37 192,35"
-            fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5" />
-        </svg>
+      <div id="exam-scene-stage" class="tree-stage">
+        <div id="scene-bg-wrap" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;"></div>
         <div id="baubles-layer" class="baubles-layer"></div>
-        <div id="tree-empty" class="tree-empty-card hidden">Зачётов пока нет 🎄</div>
+        <div id="tree-empty" class="tree-empty-card hidden">Зачётов пока нет</div>
       </div>
 
       <div id="exams-cards-wrap"></div>
@@ -238,7 +210,7 @@
             <span class="theme-swatch" style="background:linear-gradient(135deg,#4f46e5,#38bdf8);"></span>
             <div>
               <div class="title">🌌 Космос</div>
-              <div class="meta">Звёздное небо, пролетающие кометы и планеты-зачёты</div>
+              <div class="meta">Звёздное небо, кометы и Солнечная система планет-зачётов</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -249,7 +221,7 @@
             <span class="theme-swatch" style="background:linear-gradient(135deg,#ec4899,#fda4af);"></span>
             <div>
               <div class="title">🌸 Сакура</div>
-              <div class="meta">Плавные кружащиеся лепестки и сливово-розовое стекло</div>
+              <div class="meta">Лепестки на ветру и дерево сакуры с фонариками-зачётами</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -260,7 +232,7 @@
             <span class="theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#22d3ee);"></span>
             <div>
               <div class="title">🌆 Киберпанк Неон</div>
-              <div class="meta">Движущаяся Synthwave-сетка и неоновое свечение</div>
+              <div class="meta">Synthwave-сетка и неоновые голо-чипы зачётов</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -271,7 +243,7 @@
             <span class="theme-swatch" style="background:linear-gradient(135deg,#ea580c,#fbbf24);"></span>
             <div>
               <div class="title">🔥 Режим сессии</div>
-              <div class="meta">Огненные искры + встроенный 🍅 Помодоро-таймер 25/5</div>
+              <div class="meta">Костёр выживания с огненными сферами + 🍅 Помодоро 25/5</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -282,7 +254,7 @@
             <span class="theme-swatch" style="background:linear-gradient(135deg,#052e16,#22c55e);"></span>
             <div>
               <div class="title">💻 Матрица (ИБ)</div>
-              <div class="meta">Цифровой дождь кода, CRT-сканлайны и терминальный шрифт</div>
+              <div class="meta">Цифровой дождь и карта сетевых узлов-зачётов для взлома</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -340,6 +312,15 @@
       </div>
       <div id="sched-edit-context" class="meta" style="margin-bottom: 12px; color: var(--gold);"></div>
       <div class="field">
+        <label>Быстрый выбор пары по звонкам</label>
+        <div class="bell-slot-grid">
+          <button type="button" class="bell-slot-btn" onclick="pickBellSlot('09:00')">1 пара · 09:00–10:30</button>
+          <button type="button" class="bell-slot-btn" onclick="pickBellSlot('10:40')">2 пара · 10:40–12:10</button>
+          <button type="button" class="bell-slot-btn" onclick="pickBellSlot('12:20')">3 пара · 12:20–13:50</button>
+          <button type="button" class="bell-slot-btn" onclick="pickBellSlot('14:00')">4 пара · 14:00–15:30</button>
+          <button type="button" class="bell-slot-btn" onclick="pickBellSlot('15:40')">5 пара · 15:40–17:10</button>
+          <button type="button" class="bell-slot-btn" onclick="pickBellSlot('17:20')">6 пара · 17:20–18:50</button>
+        </div>
         <label>Время начала (ЧЧ:ММ)</label>
         <input id="se-inp-time" type="time" value="10:40" />
       </div>
@@ -687,12 +668,27 @@
         <button class="secondary-btn" onclick="editCurrentExam()">✏️ Редактировать</button>
         <button class="del-mini" style="padding:8px 12px; font-size:13px;" onclick="deleteCurrentExam()">🗑 Удалить</button>
       </div>
+      <div id="modal-exam-note" class="exam-note-banner hidden"></div>
       <div id="modal-files-wrap" class="hidden" style="margin-bottom: 14px;">
         <div class="sub" style="margin-bottom: 6px;">Прикреплённые файлы:</div>
         <div id="modal-files" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
       <div class="sub" style="margin-bottom: 8px;">Что нужно выучить / сдать:</div>
-      <div id="modal-topics"></div>
+      <div id="modal-topics" style="margin-bottom: 14px;"></div>
+
+      <!-- Заметки к зачёту (добавлять могут все участники группы) -->
+      <div class="card" style="margin-bottom: 0;">
+        <div class="row" style="margin-bottom: 8px;">
+          <div class="time" style="margin-bottom: 0;">📝 Заметки к зачёту</div>
+        </div>
+        <div id="exam-notes-list"></div>
+        <div class="row" style="margin-top: 10px;">
+          <input id="exam-note-input" type="text" maxlength="400"
+                 placeholder="Написать заметку (автомат, шпоры, вопросы)..."
+                 style="flex:1; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:rgba(10,16,26,0.92); color:var(--text); font-size:13px;" />
+          <button class="secondary-btn" style="padding:9px 12px;" onclick="addExamNote()">+</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -731,6 +727,10 @@
         <input id="ex-inp-room" type="text" />
       </div>
       <div class="field">
+        <label>Общая заметка / условия сдачи (автомат, формат, что принести)</label>
+        <textarea id="ex-inp-note" rows="3" placeholder="Например: Автомат от 60 баллов, принести все лабы"></textarea>
+      </div>
+      <div class="field">
         <label>Что нужно выучить (каждая тема с новой строки)</label>
         <textarea id="ex-inp-topics" rows="6"></textarea>
       </div>
@@ -759,8 +759,11 @@
         <input id="hw-inp-subject-custom" type="text" />
       </div>
       <div class="field">
-        <label>Сдать до</label>
-        <input id="hw-inp-deadline" type="date" />
+        <label>Сдать до (дата и время, время необязательно)</label>
+        <div class="row">
+          <input id="hw-inp-deadline" type="date" style="flex:1.4;" />
+          <input id="hw-inp-deadline-time" type="time" style="flex:1;" />
+        </div>
         <div class="date-quick-row">
           <button type="button" class="date-quick-btn" onclick="setQuickHwDate(1)">Завтра</button>
           <button type="button" class="date-quick-btn" onclick="setQuickHwDate(2)">Послезавтра</button>
@@ -785,6 +788,6 @@
     <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
   </nav>
 
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

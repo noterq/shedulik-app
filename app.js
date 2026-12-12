@@ -11,6 +11,30 @@ const DAYS_FULL = ["Воскресенье", "Понедельник", "Втор
 const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const LESSON_MINUTES = 90;
 
+const BELL_SLOTS = {
+  "09:00": { num: 1, end: "10:30" },
+  "10:40": { num: 2, end: "12:10" },
+  "12:20": { num: 3, end: "13:50" },
+  "14:00": { num: 4, end: "15:30" },
+  "15:40": { num: 5, end: "17:10" },
+  "17:20": { num: 6, end: "18:50" }
+};
+
+const SCENE_THEMES = new Set(["newyear", "cosmos", "sakura", "cyberpunk", "session", "matrix"]);
+let forceExamListMode = localStorage.getItem("study_exam_list_mode") === "1";
+
+function formatLessonTimeRange(startTime) {
+  const slot = BELL_SLOTS[startTime];
+  if (slot) return `${slot.num} пара · ${startTime}–${slot.end}`;
+  const endMins = parseTimeToMinutes(startTime) + LESSON_MINUTES;
+  return `${startTime}–${formatMinutesToHHMM(endMins)}`;
+}
+
+function pickBellSlot(t) {
+  const inp = document.getElementById("se-inp-time");
+  if (inp) inp.value = t;
+}
+
 const NOTE_TAGS = {
   test: { icon: "🔥", label: "Контрольная", cls: "note-tag-test" },
   deadline: { icon: "⏰", label: "Сдача", cls: "note-tag-deadline" },
@@ -481,13 +505,32 @@ function applyTheme(theme, persistCloud = true) {
 
   const examTitles = {
     newyear: "🎄 Зачёты",
-    cosmos: "🪐 Зачёты",
-    session: "🔥 Сессия и зачёты"
+    cosmos: "🪐 Орбита зачётов",
+    sakura: "🌸 Фонарики зачётов",
+    cyberpunk: "🌆 Кибер-зачёты",
+    session: "🔥 Костёр сессии",
+    matrix: ">_ Узлы зачётов",
+    minimal: "🎓 Зачёты и экзамены"
+  };
+  const examSubs = {
+    newyear: "Нажми на шарик, чтобы разбить и открыть зачёт",
+    cosmos: "Нажми на планету, чтобы открыть орбиту зачёта",
+    sakura: "Нажми на фонарик на ветке сакуры",
+    cyberpunk: "Нажми на голо-чип для дешифровки зачёта",
+    session: "Нажми на огненную сферу над костром сессии",
+    matrix: "Выбери сетевой узел для взлома зачёта",
+    minimal: "Нажми на предмет, чтобы открыть список тем, заметки и файлы"
   };
   document.getElementById("exams-heading").textContent = examTitles[theme] || "🎓 Зачёты и экзамены";
-  document.getElementById("exams-subtitle").textContent = theme === "newyear"
-    ? "Нажми на шарик, чтобы разбить и открыть зачёт"
-    : "Нажми на предмет, чтобы открыть список тем и файлы";
+  const hasScene = SCENE_THEMES.has(theme);
+  const toggleViewBtn = document.getElementById("btn-toggle-exam-view");
+  if (toggleViewBtn) {
+    toggleViewBtn.classList.toggle("hidden", !hasScene);
+    toggleViewBtn.textContent = forceExamListMode ? "✨ Сцена" : "☰ Список";
+  }
+  document.getElementById("exams-subtitle").textContent = (hasScene && !forceExamListMode)
+    ? (examSubs[theme] || examSubs.minimal)
+    : examSubs.minimal;
 
   document.querySelectorAll(".theme-option").forEach(btn => {
     const active = btn.dataset.themeOpt === theme;
@@ -495,9 +538,20 @@ function applyTheme(theme, persistCloud = true) {
     btn.querySelector(".theme-check").textContent = active ? "✓" : "";
   });
 
-  document.body.classList.toggle("tree-mode", theme === "newyear" && currentTab === "exams");
+  syncSceneModeClass();
   renderPomodoroBtn();
   renderExams();
+}
+
+function syncSceneModeClass() {
+  const showScene = SCENE_THEMES.has(currentTheme) && !forceExamListMode && currentTab === "exams";
+  document.body.classList.toggle("scene-mode", showScene);
+}
+
+function toggleExamListView() {
+  forceExamListMode = !forceExamListMode;
+  localStorage.setItem("study_exam_list_mode", forceExamListMode ? "1" : "0");
+  applyTheme(currentTheme, false);
 }
 
 function setAppTheme(theme) {
@@ -990,7 +1044,7 @@ function renderSchedule() {
            onclick="openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', false)">
         <div style="flex:1; min-width:0;">
           <div class="time">
-            ${isCancelled ? "❌ " : (isLive ? "▶️ " : "✨ ")}${t}
+            ${isCancelled ? "❌ " : (isLive ? "▶️ " : "✨ ")}${formatLessonTimeRange(t)}
             ${isLive ? `<span class="live-pill-badge">LIVE · ещё ${liveState.left} мин</span>` : ""}
           </div>
           <div class="title ${isCancelled ? "done-text" : ""}">${escapeHtml(name)}</div>
@@ -1946,9 +2000,178 @@ function openAttachedFile(stored, name) {
   else window.open(url, "_blank");
 }
 
+function getSceneCoordinates(theme, count) {
+  if (theme === "newyear") return getTreeCoordinates(count);
+  if (theme === "cosmos") {
+    // Расставляем планеты по 2 орбитам вокруг Солнца (центр 50%, 50%)
+    const coords = [];
+    for (let i = 0; i < count; i++) {
+      const ring = count <= 5 ? 0 : (i % 2);
+      const idxInRing = count <= 5 ? i : Math.floor(i / 2);
+      const totalInRing = count <= 5 ? count : Math.ceil((count - ring) / 2);
+      const angle = (Math.PI * 2 * idxInRing) / Math.max(1, totalInRing) - Math.PI / 2 + ring * 0.45;
+      const rx = ring === 0 ? 33 : 22;
+      const ry = ring === 0 ? 31 : 19;
+      coords.push({
+        x: Math.round(50 + Math.cos(angle) * rx),
+        y: Math.round(50 + Math.sin(angle) * ry)
+      });
+    }
+    return coords;
+  }
+  if (theme === "sakura") {
+    const spots = [
+      { x: 26, y: 27 }, { x: 64, y: 24 },
+      { x: 45, y: 39 }, { x: 76, y: 42 },
+      { x: 24, y: 52 }, { x: 56, y: 56 },
+      { x: 35, y: 70 }, { x: 70, y: 69 },
+      { x: 50, y: 80 }
+    ];
+    while (spots.length < count) {
+      const k = spots.length;
+      spots.push({ x: 22 + (k % 3) * 28, y: Math.min(82, 26 + Math.floor(k / 3) * 16) });
+    }
+    return spots;
+  }
+  if (theme === "session") {
+    // Полукругом над пылающим костром (костёр внизу на y=78%)
+    const spots = [
+      { x: 50, y: 20 },
+      { x: 26, y: 31 }, { x: 74, y: 31 },
+      { x: 40, y: 44 }, { x: 62, y: 44 },
+      { x: 22, y: 55 }, { x: 78, y: 55 },
+      { x: 50, y: 57 }
+    ];
+    while (spots.length < count) {
+      const k = spots.length;
+      spots.push({ x: 22 + (k % 3) * 28, y: Math.min(62, 22 + Math.floor(k / 3) * 14) });
+    }
+    return spots;
+  }
+  // Для cyberpunk и matrix — аккуратная сетка узлов
+  const cols = count <= 2 ? count : (count <= 4 ? 2 : 3);
+  const rows = Math.ceil(count / cols);
+  const coords = [];
+  for (let i = 0; i < count; i++) {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    const itemsInRow = (r === rows - 1 && count % cols !== 0) ? (count % cols) : cols;
+    const xStep = 100 / (itemsInRow + 1);
+    const yStart = theme === "matrix" ? 28 : 24;
+    const ySpan = theme === "matrix" ? 54 : 56;
+    const y = rows === 1 ? 50 : yStart + (r / Math.max(1, rows - 1)) * ySpan;
+    coords.push({ x: Math.round(xStep * (c + 1)), y: Math.round(y) });
+  }
+  return coords;
+}
+
+function getSceneBgSvg(theme, coords) {
+  if (theme === "newyear") {
+    return `
+      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></linearGradient>
+          <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient>
+          <linearGradient id="treeGrad3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/></linearGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#451a03"/><stop offset="50%" stop-color="#78350f"/><stop offset="100%" stop-color="#451a03"/></linearGradient>
+        </defs>
+        <ellipse cx="200" cy="528" rx="145" ry="20" fill="rgba(226, 232, 240, 0.14)" />
+        <rect x="178" y="472" width="44" height="54" rx="6" fill="url(#trunkGrad)" />
+        <path d="M200 225 L42 478 Q200 502 358 478 Z" fill="url(#treeGrad3)" />
+        <path d="M200 135 L72 365 Q200 388 328 365 Z" fill="url(#treeGrad2)" />
+        <path d="M200 54 L106 238 Q200 258 294 238 Z" fill="url(#treeGrad1)" />
+        <path d="M138 188 Q200 212 262 188" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round" />
+        <path d="M104 298 Q200 330 296 298" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3.5" stroke-dasharray="4 8" stroke-linecap="round" />
+        <path d="M72 415 Q200 452 328 415" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="4" stroke-dasharray="5 9" stroke-linecap="round" />
+        <polygon class="tree-star" points="200,16 208,35 228,37 213,50 218,70 200,59 182,70 187,50 172,37 192,35" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5" />
+      </svg>`;
+  }
+  if (theme === "cosmos") {
+    return `
+      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="rgba(245,158,11,0)"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="200" cy="280" rx="158" ry="205" fill="none" stroke="rgba(129,140,248,0.22)" stroke-width="1.5" stroke-dasharray="5 6" />
+        <ellipse cx="200" cy="280" rx="115" ry="150" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="1.5" stroke-dasharray="4 6" />
+        <ellipse cx="200" cy="280" rx="68" ry="88" fill="none" stroke="rgba(192,132,252,0.25)" stroke-width="1.2" />
+        <circle cx="200" cy="280" r="46" fill="url(#sunCore)" style="animation: orbitSun 3.5s infinite ease-in-out;" />
+        <circle cx="200" cy="280" r="22" fill="#fde047" />
+      </svg>`;
+  }
+  if (theme === "sakura") {
+    return `
+      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+        <path d="M-10 115 Q120 95 210 165 T395 140" fill="none" stroke="#5b2333" stroke-width="16" stroke-linecap="round" />
+        <path d="M90 110 Q145 190 250 235 T390 295" fill="none" stroke="#4a1d2a" stroke-width="11" stroke-linecap="round" />
+        <path d="M165 185 Q120 280 55 340" fill="none" stroke="#4a1d2a" stroke-width="8" stroke-linecap="round" />
+        <path d="M235 230 Q265 340 345 405" fill="none" stroke="#4a1d2a" stroke-width="7" stroke-linecap="round" />
+        <g fill="#f9a8d4" opacity="0.45">
+          <circle cx="60" cy="95" r="28"/><circle cx="140" cy="82" r="34"/><circle cx="230" cy="130" r="30"/>
+          <circle cx="320" cy="118" r="36"/><circle cx="370" cy="155" r="26"/><circle cx="115" cy="185" r="24"/>
+          <circle cx="290" cy="225" r="32"/><circle cx="65" cy="315" r="26"/><circle cx="330" cy="375" r="28"/>
+        </g>
+        <g fill="#fbcfe8" opacity="0.55">
+          <circle cx="85" cy="105" r="14"/><circle cx="185" cy="115" r="16"/><circle cx="275" cy="145" r="18"/>
+          <circle cx="345" cy="260" r="15"/><circle cx="195" cy="220" r="14"/>
+        </g>
+      </svg>`;
+  }
+  if (theme === "cyberpunk") {
+    return `
+      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="cyberSun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde047"/><stop offset="48%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9333ea"/>
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="285" r="118" fill="url(#cyberSun)" opacity="0.42" />
+        <g fill="#090312" opacity="0.85">
+          <rect x="70" y="295" width="260" height="6"/><rect x="70" y="314" width="260" height="8"/>
+          <rect x="70" y="336" width="260" height="10"/><rect x="70" y="360" width="260" height="14"/>
+        </g>
+        <line x1="0" y1="385" x2="400" y2="385" stroke="#22d3ee" stroke-width="2" opacity="0.6" />
+        <polygon points="10,385 75,325 130,385" fill="rgba(34,211,238,0.12)" stroke="rgba(34,211,238,0.45)" stroke-width="1.5"/>
+        <polygon points="260,385 335,310 395,385" fill="rgba(217,70,239,0.12)" stroke="rgba(217,70,239,0.45)" stroke-width="1.5"/>
+      </svg>`;
+  }
+  if (theme === "session") {
+    return `
+      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="fireGlow" cx="50%" cy="75%" r="55%">
+            <stop offset="0%" stop-color="rgba(251,146,60,0.45)"/><stop offset="100%" stop-color="rgba(251,146,60,0)"/>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="430" r="175" fill="url(#fireGlow)" />
+        <path d="M200 325 C240 385 268 410 245 475 C225 505 175 505 155 475 C132 410 160 385 200 325 Z" fill="#ea580c" opacity="0.82" />
+        <path d="M200 365 C226 405 240 432 224 475 C212 492 188 492 176 475 C160 432 174 405 200 365 Z" fill="#facc15" opacity="0.9" />
+        <rect x="132" y="480" width="136" height="16" rx="7" fill="#5c2810" transform="rotate(-9 200 488)" />
+        <rect x="132" y="480" width="136" height="16" rx="7" fill="#7c3615" transform="rotate(9 200 488)" />
+      </svg>`;
+  }
+  if (theme === "matrix") {
+    const lines = (coords || []).map(p => {
+      const tx = (p.x / 100) * 400;
+      const ty = (p.y / 100) * 560;
+      return `<line x1="200" y1="62" x2="${tx.toFixed(0)}" y2="${ty.toFixed(0)}" stroke="rgba(34,197,94,0.4)" stroke-width="1.5" stroke-dasharray="4 4" />`;
+    }).join("");
+    return `
+      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+        ${lines}
+        <rect x="145" y="34" width="110" height="34" rx="6" fill="rgba(2,24,10,0.92)" stroke="#22c55e" stroke-width="1.5" />
+        <text x="200" y="56" text-anchor="middle" fill="#4ade80" font-size="13" font-family="monospace" font-weight="700">[ ROOT_SRV ]</text>
+      </svg>`;
+  }
+  return "";
+}
+
 function renderExams() {
   document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin());
   const layer = document.getElementById("baubles-layer");
+  const bgWrap = document.getElementById("scene-bg-wrap");
   const emptyCard = document.getElementById("tree-empty");
   const cardsWrap = document.getElementById("exams-cards-wrap");
 
@@ -1960,6 +2183,7 @@ function renderExams() {
     cardsWrap.innerHTML = sorted.map(ex => {
       const topics = ex.topics || [];
       const filesCount = (ex.files || []).length;
+      const notesCount = (ex.notes || []).length + (ex.note ? 1 : 0);
       const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
       const d = formatIsoDate(ex.date);
       return `
@@ -1969,13 +2193,17 @@ function renderExams() {
             <span class="badge">${daysLeftLabel(ex.date)}</span>
           </div>
           <div class="meta">${escapeHtml(ex.type || "Зачёт")} · ${d}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""}</div>
+          ${ex.note ? `<div class="meta" style="color:#fde68a;">📌 ${escapeHtml(ex.note)}</div>` : ""}
           <div class="meta" style="color: var(--gold);">
-            Выучено тем: ${doneCount} из ${topics.length}${filesCount ? ` · 📎 Файлов: ${filesCount}` : ""}
+            Выучено тем: ${doneCount} из ${topics.length}${filesCount ? ` · 📎 ${filesCount}` : ""}${notesCount ? ` · 📝 ${notesCount}` : ""}
           </div>
         </div>
       `;
     }).join("");
   }
+
+  const coords = getSceneCoordinates(currentTheme, sorted.length);
+  if (bgWrap) bgWrap.innerHTML = getSceneBgSvg(currentTheme, coords);
 
   if (!sorted.length) {
     layer.innerHTML = "";
@@ -1984,33 +2212,142 @@ function renderExams() {
   }
   emptyCard.classList.add("hidden");
 
-  const coords = getTreeCoordinates(sorted.length);
+  const planetGrads = [
+    "radial-gradient(circle at 30% 30%, #93c5fd, #2563eb 62%, #1e1b4b 100%)",
+    "radial-gradient(circle at 30% 30%, #f9a8d4, #9333ea 62%, #2e1065 100%)",
+    "radial-gradient(circle at 30% 30%, #fde68a, #ea580c 62%, #431407 100%)",
+    "radial-gradient(circle at 30% 30%, #67e8f9, #0891b2 62%, #083344 100%)",
+    "radial-gradient(circle at 30% 30%, #fca5a5, #dc2626 62%, #450a0a 100%)"
+  ];
+
   layer.innerHTML = sorted.map((ex, i) => {
     const topics = ex.topics || [];
     const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
     const allDone = topics.length > 0 && doneCount === topics.length;
     const diff = daysUntil(ex.date);
     const isUrgent = diff !== null && diff >= 0 && diff <= 1 && !allDone;
-    const theme = allDone ? BAUBLE_THEMES[5] : BAUBLE_THEMES[i % (BAUBLE_THEMES.length - 1)];
     const dShort = formatIsoDate(ex.date);
     const pos = coords[i];
-    const swayDelay = ((i * 0.45) % 2.5).toFixed(2);
-    const filesMark = (ex.files || []).length ? " 📎" : "";
+    const delay = ((i * 0.45) % 2.5).toFixed(2);
+    const hasNotes = Boolean(ex.note || (ex.notes || []).length);
+    const marks = `${(ex.files || []).length ? "📎" : ""}${hasNotes ? "📝" : ""}`;
+    const shortName = escapeHtml(shortSubjectName(ex.subject));
 
+    if (currentTheme === "cosmos") {
+      const grad = allDone
+        ? "radial-gradient(circle at 30% 30%, #6ee7b7, #059669 62%, #064e3b 100%)"
+        : planetGrads[i % planetGrads.length];
+      return `
+        <div class="scene-item scene-planet ${isUrgent ? "urgent" : ""}"
+             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
+             data-color="#38bdf8"
+             onclick="triggerSceneExam('${ex.id}', this, 'cosmos')">
+          <div class="planet-body" style="background:${grad};">
+            ${i % 2 === 0 ? `<div class="planet-ring"></div>` : ""}
+            <div class="bauble-date">${dShort}</div>
+            <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
+          </div>
+          <div class="bauble-tag">${shortName}</div>
+        </div>`;
+    }
+
+    if (currentTheme === "sakura") {
+      return `
+        <div class="scene-item scene-lantern ${isUrgent ? "urgent" : ""}"
+             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
+             data-color="#f472b6"
+             onclick="triggerSceneExam('${ex.id}', this, 'sakura')">
+          <div class="lantern-string"></div>
+          <div class="lantern-cap"></div>
+          <div class="lantern-body ${allDone ? "done" : ""}">
+            <div class="bauble-date">${dShort}</div>
+            <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
+          </div>
+          <div class="lantern-cap"></div>
+          <div class="lantern-tassel"></div>
+          <div class="bauble-tag">${shortName}</div>
+        </div>`;
+    }
+
+    if (currentTheme === "cyberpunk") {
+      return `
+        <div class="scene-item scene-cyberchip ${allDone ? "done" : ""} ${isUrgent ? "urgent" : ""}"
+             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
+             data-color="#22d3ee"
+             onclick="triggerSceneExam('${ex.id}', this, 'cyberpunk')">
+          <div class="cyber-hex">
+            <div class="cyber-hex-inner">
+              <div class="bauble-date">${dShort}</div>
+              <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
+            </div>
+          </div>
+          <div class="bauble-tag" style="margin-top:3px; border-color:rgba(34,211,238,0.55);">${shortName}</div>
+        </div>`;
+    }
+
+    if (currentTheme === "session") {
+      return `
+        <div class="scene-item scene-flameorb ${allDone ? "done" : ""} ${isUrgent ? "urgent" : ""}"
+             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
+             data-color="#fb923c"
+             onclick="triggerSceneExam('${ex.id}', this, 'session')">
+          <div class="flame-sphere">
+            <div class="bauble-date">${dShort}</div>
+            <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
+          </div>
+          <div class="bauble-tag">${shortName}</div>
+        </div>`;
+    }
+
+    if (currentTheme === "matrix") {
+      const statusTxt = allDone ? "PWNED ✓" : (isUrgent ? "ALERT!" : `NODE_0${i + 1}`);
+      return `
+        <div class="scene-item scene-node ${allDone ? "done" : ""} ${isUrgent ? "urgent" : ""}"
+             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
+             data-color="#22c55e"
+             onclick="triggerSceneExam('${ex.id}', this, 'matrix')">
+          <div class="node-box">
+            <div class="node-status">[${statusTxt}]</div>
+            <div class="bauble-date" style="margin-top:2px;">${shortName}</div>
+            <div class="bauble-prog">${dShort} · ${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
+          </div>
+        </div>`;
+    }
+
+    // По умолчанию: Новогодняя ёлка с шариками
+    const bTheme = allDone ? BAUBLE_THEMES[5] : BAUBLE_THEMES[i % (BAUBLE_THEMES.length - 1)];
     return `
       <div class="bauble ${isUrgent ? "urgent" : ""}"
-           style="left: ${pos.x}%; top: ${pos.y}%; animation-delay: -${swayDelay}s;"
-           data-color="${theme.shard}"
+           style="left: ${pos.x}%; top: ${pos.y}%; animation-delay: -${delay}s;"
+           data-color="${bTheme.shard}"
            onclick="triggerBauble('${ex.id}', this)">
         <div class="bauble-cap"></div>
-        <div class="bauble-sphere" style="background: ${theme.grad};">
+        <div class="bauble-sphere" style="background: ${bTheme.grad};">
           <div class="bauble-date">${dShort}</div>
-          <div class="bauble-prog">${doneCount}/${topics.length}${filesMark}</div>
+          <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
         </div>
-        <div class="bauble-tag">${escapeHtml(shortSubjectName(ex.subject))}</div>
-      </div>
-    `;
+        <div class="bauble-tag">${shortName}</div>
+      </div>`;
   }).join("");
+}
+
+function triggerSceneExam(examId, el, theme) {
+  if (isShattering) return;
+  isShattering = true;
+  try { tg?.HapticFeedback?.impactOccurred("medium"); } catch (_) {}
+
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const color = el.dataset.color || "#38bdf8";
+
+  el.classList.add("shattered-hidden");
+  spawnShatterFX(cx, cy, color);
+  setTimeout(() => {
+    try { tg?.HapticFeedback?.notificationOccurred("success"); } catch (_) {}
+    openExam(examId, true);
+    isShattering = false;
+  }, 190);
 }
 
 function spawnShatterFX(x, y, color) {
@@ -2109,6 +2446,14 @@ function openExam(id, withPop = false) {
   document.getElementById("modal-meta").textContent = `${ex.type || "Зачёт"} · ${d}${ex.room ? ` · ауд. ${ex.room}` : ""}`;
   document.getElementById("exam-admin-bar").classList.toggle("hidden", !isAdmin());
 
+  const exNoteEl = document.getElementById("modal-exam-note");
+  if (ex.note) {
+    exNoteEl.textContent = `📌 ${ex.note}`;
+    exNoteEl.classList.remove("hidden");
+  } else {
+    exNoteEl.classList.add("hidden");
+  }
+
   const files = ex.files || [];
   document.getElementById("modal-files-wrap").classList.toggle("hidden", files.length === 0);
   document.getElementById("modal-files").innerHTML = files.map(f => `
@@ -2133,10 +2478,64 @@ function openExam(id, withPop = false) {
       }).join("")
     : `<div class="meta">Список тем пока пуст.</div>`;
 
+  renderExamNotesList(ex);
+  document.getElementById("exam-note-input").value = "";
+
   const card = document.getElementById("exam-modal-card");
   card.classList.remove("pop-out");
   if (withPop) { void card.offsetWidth; card.classList.add("pop-out"); }
   document.getElementById("exam-modal").classList.add("open");
+}
+
+function renderExamNotesList(ex) {
+  const box = document.getElementById("exam-notes-list");
+  const notes = ex.notes || [];
+  if (!notes.length) {
+    box.innerHTML = `<div class="meta" style="margin-top:0;">Заметок от группы пока нет — добавь первую ниже.</div>`;
+    return;
+  }
+  const admin = isAdmin();
+  box.innerHTML = notes.map(nt => {
+    const canDel = admin || (CURRENT_USER_ID && Number(nt.author_id) === Number(CURRENT_USER_ID));
+    return `
+      <div class="ld-note-row">
+        <div class="row" style="align-items:flex-start;">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:13px;">${escapeHtml(nt.text)}</div>
+            <div style="font-size:11px; color:var(--hint); margin-top:2px;">
+              👤 ${escapeHtml(nt.author_name || "Студент")}${nt.created_at ? ` · ${escapeHtml(nt.created_at)}` : ""}
+            </div>
+          </div>
+          ${canDel ? `<button class="del-mini" onclick="deleteExamNote('${ex.id}', '${nt.id}')">🗑</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function addExamNote() {
+  if (!openedExamId) return;
+  const inp = document.getElementById("exam-note-input");
+  const text = inp.value.trim();
+  if (!text) { showToast("Напиши текст заметки"); return; }
+  showToast("Добавляю заметку...");
+  const data = await api("/api/exams", { action: "add_note", exam_id: openedExamId, text });
+  if (!data) return;
+  EXAMS = data.exams || [];
+  inp.value = "";
+  openExam(openedExamId, false);
+  renderExams();
+  showToast("Заметка к зачёту добавлена ✓");
+}
+
+async function deleteExamNote(examId, noteId) {
+  if (!(await confirmAction("Точно удалить эту заметку к зачёту?"))) return;
+  const data = await api("/api/exams", { action: "delete_note", exam_id: examId, note_id: noteId });
+  if (!data) return;
+  EXAMS = data.exams || [];
+  openExam(examId, false);
+  renderExams();
+  showToast("Заметка удалена");
 }
 
 function toggleTopic(key, examId, val) {
@@ -2196,6 +2595,7 @@ function openExamEditor(examId) {
     document.getElementById("ex-inp-type").value = ex.type || "Зачёт";
     document.getElementById("ex-inp-date").value = ex.date || "";
     document.getElementById("ex-inp-room").value = ex.room || "";
+    document.getElementById("ex-inp-note").value = ex.note || "";
     document.getElementById("ex-inp-topics").value = (ex.topics || []).join("\n");
     editingExamFiles = [...(ex.files || [])];
   } else {
@@ -2203,6 +2603,7 @@ function openExamEditor(examId) {
     document.getElementById("ex-inp-type").value = "Зачёт";
     document.getElementById("ex-inp-date").value = toLocalISO(new Date());
     document.getElementById("ex-inp-room").value = "";
+    document.getElementById("ex-inp-note").value = "";
     document.getElementById("ex-inp-topics").value = "";
     editingExamFiles = [];
   }
@@ -2220,6 +2621,7 @@ async function saveExamForm() {
   const type = document.getElementById("ex-inp-type").value;
   const dateVal = document.getElementById("ex-inp-date").value;
   const room = document.getElementById("ex-inp-room").value.trim();
+  const note = document.getElementById("ex-inp-note").value.trim();
   const topics = document.getElementById("ex-inp-topics").value.split("\n").map(x => x.trim()).filter(Boolean);
   if (!subject || !dateVal) { showToast("Укажи предмет и дату"); return; }
 
@@ -2228,7 +2630,7 @@ async function saveExamForm() {
   const data = await api("/api/exams", {
     action: editingExamId ? "edit" : "add",
     id: editingExamId,
-    subject, type, date: dateVal, room, topics,
+    subject, type, date: dateVal, room, note, topics,
     files: editingExamFiles
   });
   if (!data) return;
@@ -2283,9 +2685,9 @@ function renderHW() {
     const doneA = storage[a.id] ? 1 : 0;
     const doneB = storage[b.id] ? 1 : 0;
     if (doneA !== doneB) return doneA - doneB;
-    const isoA = parseHwIso(a) || "9999-99-99";
-    const isoB = parseHwIso(b) || "9999-99-99";
-    return isoA.localeCompare(isoB);
+    const keyA = `${parseHwIso(a) || "9999-99-99"} ${a.deadline_time || "23:59"}`;
+    const keyB = `${parseHwIso(b) || "9999-99-99"} ${b.deadline_time || "23:59"}`;
+    return keyA.localeCompare(keyB);
   });
 
   const visible = hideDoneHw ? sorted.filter(x => !storage[x.id]) : sorted;
@@ -2294,16 +2696,39 @@ function renderHW() {
     return;
   }
 
+  const now = new Date();
   list.innerHTML = visible.map(item => {
     const checked = !!storage[item.id];
     const iso = parseHwIso(item);
     const diff = iso ? daysUntil(iso) : null;
+    const dTime = item.deadline_time || "";
     let urgencyHtml = "";
     if (!checked && diff !== null) {
-      if (diff < 0) urgencyHtml = `<span class="badge urgent">Просрочено</span>`;
-      else if (diff === 0) urgencyHtml = `<span class="badge urgent">Сегодня!</span>`;
-      else if (diff === 1) urgencyHtml = `<span class="badge warn">Завтра</span>`;
+      if (diff < 0) {
+        urgencyHtml = `<span class="badge urgent">Просрочено</span>`;
+      } else if (diff === 0) {
+        if (dTime) {
+          const [hh, mm] = dTime.split(":").map(Number);
+          const dueDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+          const leftMin = Math.round((dueDt - now) / 60000);
+          if (leftMin < 0) urgencyHtml = `<span class="badge urgent">Просрочено</span>`;
+          else if (leftMin < 180) {
+            const lh = Math.floor(leftMin / 60);
+            const lm = leftMin % 60;
+            urgencyHtml = `<span class="badge urgent">Ещё ${lh ? `${lh} ч ` : ""}${lm} мин</span>`;
+          } else {
+            urgencyHtml = `<span class="badge urgent">Сегодня до ${dTime}</span>`;
+          }
+        } else {
+          urgencyHtml = `<span class="badge urgent">Сегодня!</span>`;
+        }
+      } else if (diff === 1) {
+        urgencyHtml = `<span class="badge warn">Завтра${dTime ? ` до ${dTime}` : ""}</span>`;
+      }
     }
+    const moodleBadge = item.source === "moodle"
+      ? `<span class="slots-pill" style="margin-left:0;">Moodle</span>`
+      : "";
     return `
       <div class="card row" style="align-items:flex-start;">
         <label class="check-item" style="border-bottom:none; padding:0; flex:1; min-width:0;">
@@ -2314,6 +2739,7 @@ function renderHW() {
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <span class="time" style="margin:0;">Сдать до ${escapeHtml(item.deadline)}</span>
               ${urgencyHtml}
+              ${moodleBadge}
             </div>
           </div>
         </label>
@@ -2344,10 +2770,12 @@ function openHwEditor(hwId) {
     if (!item) return;
     populateSubjectSelect("hw", item.subject, false);
     document.getElementById("hw-inp-deadline").value = parseHwIso(item) || toLocalISO(new Date(Date.now() + 86400000));
+    document.getElementById("hw-inp-deadline-time").value = item.deadline_time || "";
     document.getElementById("hw-inp-text").value = item.text || "";
   } else {
     populateSubjectSelect("hw", null, false);
     setQuickHwDate(1);
+    document.getElementById("hw-inp-deadline-time").value = "";
     document.getElementById("hw-inp-text").value = "";
   }
   document.getElementById("hw-modal").classList.add("open");
@@ -2356,6 +2784,7 @@ function openHwEditor(hwId) {
 async function saveHwForm() {
   const subject = getSelectedSubject("hw");
   const deadline = document.getElementById("hw-inp-deadline").value.trim();
+  const deadlineTime = document.getElementById("hw-inp-deadline-time").value.trim();
   const text = document.getElementById("hw-inp-text").value.trim();
   if (!subject || !text) { showToast("Заполни предмет и текст ДЗ"); return; }
 
@@ -2366,6 +2795,7 @@ async function saveHwForm() {
     id: editingHwId,
     subject,
     deadline: deadline || "скоро",
+    deadline_time: deadlineTime,
     text
   });
   if (!data) return;
@@ -2787,7 +3217,7 @@ async function deleteTeam(id) {
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");
   if (id === "exam-modal") {
-    document.querySelectorAll(".bauble.shattered-hidden").forEach(b => b.classList.remove("shattered-hidden"));
+    document.querySelectorAll(".shattered-hidden").forEach(b => b.classList.remove("shattered-hidden"));
   }
 }
 
@@ -2797,7 +3227,7 @@ function switchTab(name, btn) {
   document.getElementById(`view-${name}`).classList.add("active");
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
-  document.body.classList.toggle("tree-mode", currentTheme === "newyear" && name === "exams");
+  syncSceneModeClass();
   if (name === "settings") renderSettings();
   else if (name === "lectures") renderLectures();
   else if (name === "schedule") renderLiveLessonBanner();
