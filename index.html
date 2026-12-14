@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -43,6 +43,7 @@
         <button class="date-quick-btn" onclick="exportCalendarIcs()" title="Добавить пары в календарь телефона">.ics</button>
       </div>
 
+      <div id="unread-ann-banner" class="ann-banner hidden"></div>
       <div id="live-lesson-banner" class="live-banner hidden"></div>
 
       <div id="week-info" class="sub">Загрузка...</div>
@@ -56,6 +57,7 @@
       <div id="sched-admin-bar" class="sched-admin-bar hidden">
         <button id="btn-toggle-sched-edit" class="secondary-btn" onclick="toggleScheduleEditMode()">Редактировать</button>
         <button id="btn-add-sched-lesson" class="secondary-btn hidden" onclick="openScheduleEditor(null)">+ Пара</button>
+        <button class="secondary-btn" onclick="openExtraLessonModal(null)">+ Разовая / перенос</button>
         <button class="secondary-btn" onclick="openEventAddModal()">+ Событие</button>
       </div>
 
@@ -124,7 +126,8 @@
         <h1>Группа</h1>
       </div>
       <div class="pills segmented">
-        <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">Преподаватели</button>
+        <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">Преподы</button>
+        <button class="pill" id="subtab-ann" onclick="switchGroupSub('ann', this)">Объявления<span id="ann-unread-badge" class="unread-count-pill hidden"></span></button>
         <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">Доклады</button>
         <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">Бригады</button>
       </div>
@@ -132,6 +135,11 @@
       <div id="group-teachers">
         <button id="btn-add-teacher" class="add-btn hidden" onclick="openTeacherEditor(null)">+ Добавить преподавателя</button>
         <div id="teachers-list"></div>
+      </div>
+
+      <div id="group-ann" class="hidden">
+        <button id="btn-add-ann" class="add-btn hidden" onclick="openAnnouncementModal()">+ Новое объявление</button>
+        <div id="ann-list"></div>
       </div>
 
       <div id="group-topics" class="hidden">
@@ -268,12 +276,35 @@
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="theme-swatch" style="background:linear-gradient(135deg,#161b22,#2f81f7);"></span>
             <div>
-              <div class="title">Минимализм</div>
+              <div class="title">Тёмный минимализм</div>
               <div class="meta">Строгий нативный интерфейс без фоновых анимаций</div>
             </div>
           </div>
           <span class="theme-check"></span>
         </button>
+
+        <button class="theme-option" data-theme-opt="light" onclick="setAppTheme('light')">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff,#2563eb); border-color:rgba(15,23,42,0.2);"></span>
+            <div>
+              <div class="title">Светлая</div>
+              <div class="meta">Дневная контрастная тема для яркого света</div>
+            </div>
+          </div>
+          <span class="theme-check"></span>
+        </button>
+      </div>
+
+      <!-- Панель активности (ТОЛЬКО ДЛЯ АДМИНОВ) -->
+      <div id="admin-activity-section" class="card hidden">
+        <div class="row" style="margin-bottom: 10px;">
+          <div>
+            <div class="time" style="margin-bottom: 0;">Панель активности</div>
+            <div class="meta">Посещаемость, популярные материалы и вклад участников</div>
+          </div>
+          <button class="edit-mini" onclick="refreshActivityStats()" title="Обновить">↻</button>
+        </div>
+        <div id="activity-dashboard-body"></div>
       </div>
 
       <!-- Логи изменения ДЗ (ТОЛЬКО ДЛЯ АДМИНОВ) -->
@@ -472,6 +503,17 @@
       </div>
       <div id="lec-det-photos" class="photo-grid"></div>
       <div id="lec-det-docs" class="material-files-list"></div>
+
+      <!-- Личная заметка к материалу (видна только текущему пользователю) -->
+      <div class="personal-note-box">
+        <div class="row" style="margin-bottom: 6px;">
+          <div class="time" style="margin-bottom: 0;">Личная заметка (видна только тебе)</div>
+          <button type="button" class="secondary-btn" style="padding:4px 10px; font-size:12px;" onclick="saveMaterialPersonalNote()">Сохранить</button>
+        </div>
+        <textarea id="lec-personal-note-inp" rows="2"
+                  placeholder="Например: тут ошибка в формуле на 2-м фото, повторить перед КР..."
+                  style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; font-family:inherit; resize:vertical;"></textarea>
+      </div>
     </div>
   </div>
 
@@ -716,7 +758,7 @@
         <div class="row" style="margin-top: 10px;">
           <input id="exam-note-input" type="text" maxlength="400"
                  placeholder="Написать заметку (автомат, шпоры, вопросы)..."
-                 style="flex:1; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:rgba(10,16,26,0.92); color:var(--text); font-size:13px;" />
+                 style="flex:1; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px;" />
           <button class="secondary-btn" style="padding:9px 12px;" onclick="addExamNote()">+</button>
         </div>
       </div>
@@ -845,6 +887,86 @@
     </button>
   </nav>
 
-  <script src="./app.js?v=9"></script>
+  <!-- МОДАЛКА: РАЗОВАЯ ПАРА / ПЕРЕНОС (АДМИН) -->
+  <div id="extra-lesson-modal" class="modal-bg" onclick="closeModal('extra-lesson-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 12px;">
+        <div id="exl-modal-heading" class="title" style="font-size: 18px;">Разовая пара или перенос</div>
+        <button class="modal-close" onclick="closeModal('extra-lesson-modal')">Отмена</button>
+      </div>
+      <div id="exl-move-context" class="exam-note-banner hidden"></div>
+      <div class="row">
+        <div class="field" style="flex:1;">
+          <label>Тип</label>
+          <select id="exl-inp-kind">
+            <option value="extra">Разовая пара / консультация</option>
+            <option value="move">Перенос пары</option>
+          </select>
+        </div>
+        <div class="field" style="flex:1;">
+          <label>Дата</label>
+          <input id="exl-inp-date" type="date" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Время начала</label>
+        <div class="bell-slot-grid">
+          <button type="button" class="bell-slot-btn" onclick="pickExtraBellSlot('09:00')">1 · 09:00–10:30</button>
+          <button type="button" class="bell-slot-btn" onclick="pickExtraBellSlot('10:40')">2 · 10:40–12:10</button>
+          <button type="button" class="bell-slot-btn" onclick="pickExtraBellSlot('12:20')">3 · 12:20–13:50</button>
+          <button type="button" class="bell-slot-btn" onclick="pickExtraBellSlot('14:00')">4 · 14:00–15:30</button>
+          <button type="button" class="bell-slot-btn" onclick="pickExtraBellSlot('15:40')">5 · 15:40–17:10</button>
+          <button type="button" class="bell-slot-btn" onclick="pickExtraBellSlot('17:20')">6 · 17:20–18:50</button>
+        </div>
+        <input id="exl-inp-time" type="time" value="10:40" />
+      </div>
+      <div class="field">
+        <label>Предмет</label>
+        <select id="exl-inp-subject-sel" onchange="toggleCustomSubject('exl')"></select>
+      </div>
+      <div id="exl-custom-subj-wrap" class="field hidden">
+        <label>Название предмета</label>
+        <input id="exl-inp-subject-custom" type="text" />
+      </div>
+      <div class="field">
+        <label>Аудитория (необязательно)</label>
+        <input id="exl-inp-room" type="text" placeholder="Например: 418" />
+      </div>
+      <div class="field">
+        <label>Комментарий (необязательно)</label>
+        <input id="exl-inp-note" type="text" maxlength="200" placeholder="Например: Отработка пропущенной лабы" />
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--hint); margin-bottom:12px; cursor:pointer;">
+        <input id="exl-inp-notify" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--pine);" />
+        <span>Отправить уведомление в чат группы</span>
+      </label>
+      <button class="primary-btn" onclick="saveExtraLessonForm()">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ОБЪЯВЛЕНИЕ СТАРОСТЫ (АДМИН) -->
+  <div id="ann-add-modal" class="modal-bg" onclick="closeModal('ann-add-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom: 12px;">
+        <div class="title" style="font-size: 18px;">Новое объявление</div>
+        <button class="modal-close" onclick="closeModal('ann-add-modal')">Отмена</button>
+      </div>
+      <div class="field">
+        <label>Заголовок</label>
+        <input id="ann-inp-title" type="text" maxlength="120" placeholder="Например: Собрать зачётки до пятницы" />
+      </div>
+      <div class="field">
+        <label>Текст объявления</label>
+        <textarea id="ann-inp-text" rows="4" maxlength="1200" placeholder="Подробности..."></textarea>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--hint); margin-bottom:12px; cursor:pointer;">
+        <input id="ann-inp-notify" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--pine);" />
+        <span>Опубликовать в чате группы с кнопкой «Прочитал»</span>
+      </label>
+      <button class="primary-btn" onclick="saveAnnouncementForm()">Опубликовать</button>
+    </div>
+  </div>
+
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

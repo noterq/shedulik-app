@@ -104,6 +104,7 @@ function updateCloudStatusText() {
 // ───────── Состояние приложения ─────────
 let ANCHOR = { monday: "2026-11-16", even: true };
 let SCHEDULE = { even: {}, odd: {} };
+let EXTRA_LESSONS = [];
 let CANCELS = {};
 let EVENTS = [];
 let LESSON_NOTES = {};
@@ -114,6 +115,8 @@ let TEACHERS = [];
 let TOPIC_LISTS = [];
 let TEAMS = [];
 let LECTURES = [];
+let ANNOUNCEMENTS = [];
+let ACTIVITY_STATS = null;
 let ADMINS = [];
 let SERVER_IS_ADMIN = false;
 let SERVER_IS_MEMBER = true;
@@ -121,6 +124,18 @@ let HAS_BACKUP_CHAT = false;
 let MOODLE_CONNECTED = false;
 let MOODLE_LAST_SYNC = 0;
 let CURRENT_USER_ID = tg?.initDataUnsafe?.user?.id || null;
+
+let movingFromLesson = null;
+
+function haptic(kind = "light") {
+  const hf = tg?.HapticFeedback;
+  if (!hf) return;
+  try {
+    if (kind === "select") hf.selectionChanged();
+    else if (kind === "success" || kind === "warning" || kind === "error") hf.notificationOccurred(kind);
+    else hf.impactOccurred(kind);
+  } catch (_) {}
+}
 
 let currentTheme = localStorage.getItem("study_app_theme") || "newyear";
 let currentTab = "schedule";
@@ -488,7 +503,8 @@ function applyTheme(theme, persistCloud = true) {
     cyberpunk: "#090810",
     session: "#110d0c",
     matrix: "#050a06",
-    minimal: "#0e1116"
+    minimal: "#0e1116",
+    light: "#f2f4f7"
   };
   const c = bgMap[theme] || "#0c1118";
   if (tg?.setHeaderColor) tg.setHeaderColor(c);
@@ -501,7 +517,8 @@ function applyTheme(theme, persistCloud = true) {
     cyberpunk: "Расписание",
     session: "Расписание",
     matrix: ">_ Расписание",
-    minimal: "Расписание"
+    minimal: "Расписание",
+    light: "Расписание"
   };
   document.getElementById("sched-heading").textContent = schedTitles[theme] || "Расписание";
 
@@ -512,7 +529,8 @@ function applyTheme(theme, persistCloud = true) {
     cyberpunk: "Зачёты // HUD",
     session: "Сессия",
     matrix: ">_ Зачёты",
-    minimal: "Зачёты и экзамены"
+    minimal: "Зачёты и экзамены",
+    light: "Зачёты и экзамены"
   };
   const examSubs = {
     newyear: "Нажми на шарик, чтобы разбить и открыть зачёт",
@@ -521,7 +539,8 @@ function applyTheme(theme, persistCloud = true) {
     cyberpunk: "Тактическая сводка · нажми на блок для открытия тем и заметок",
     session: "Трекер готовности к сдаче · отмечай выученные темы внутри карточек",
     matrix: "ls -la ~/session/exams — выбери цель для просмотра тем",
-    minimal: "Нажми на предмет, чтобы открыть список тем, заметки и файлы"
+    minimal: "Нажми на предмет, чтобы открыть список тем, заметки и файлы",
+    light: "Нажми на предмет, чтобы открыть список тем, заметки и файлы"
   };
   document.getElementById("exams-heading").textContent = examTitles[theme] || "Зачёты";
   const hasScene = SCENE_THEMES.has(theme);
@@ -557,8 +576,73 @@ function toggleExamListView() {
 }
 
 function setAppTheme(theme) {
+  haptic("select");
   applyTheme(theme, true);
   showToast("Тема обновлена ✓");
+}
+
+function renderActivityDashboard() {
+  const box = document.getElementById("activity-dashboard-body");
+  if (!box) return;
+  const st = ACTIVITY_STATS;
+  if (!st) {
+    box.innerHTML = `<div class="meta">Нажми ↻, чтобы загрузить статистику.</div>`;
+    return;
+  }
+  const daily = st.daily || [];
+  const maxDay = Math.max(1, ...daily.map(d => d.count || 0));
+  const barsHtml = daily.map(d => {
+    const h = Math.max(6, Math.round(((d.count || 0) / maxDay) * 44));
+    return `
+      <div class="act-bar-col">
+        <span class="act-bar-num">${d.count || 0}</span>
+        <div class="act-bar-fill" style="height:${h}px; opacity:${d.count ? 1 : 0.25};"></div>
+        <span class="act-bar-day">${escapeHtml(d.day)}</span>
+      </div>`;
+  }).join("");
+
+  const topMatHtml = (st.top_materials || []).length
+    ? `<div class="act-list-head">Популярные материалы</div>` + st.top_materials.map(m => `
+        <div class="act-row">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.title)} <span style="color:var(--hint);">(${escapeHtml(shortSubjectName(m.subject))})</span></span>
+          <span style="font-weight:700; flex-shrink:0;">${m.views} просм.</span>
+        </div>`).join("")
+    : "";
+
+  const topConHtml = (st.top_contributors || []).length
+    ? `<div class="act-list-head">Активные участники</div>` + st.top_contributors.map(c => {
+        const parts = [];
+        if (c.materials) parts.push(`мат: ${c.materials}`);
+        if (c.hw) parts.push(`ДЗ: ${c.hw}`);
+        if (c.notes) parts.push(`зам: ${c.notes}`);
+        return `
+          <div class="act-row">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(c.name)}</span>
+            <span style="color:var(--hint); flex-shrink:0;">${parts.join(" · ")}</span>
+          </div>`;
+      }).join("")
+    : "";
+
+  box.innerHTML = `
+    <div class="act-stats-grid">
+      <div class="act-stat-box"><div class="act-stat-val">${st.dau || 0}</div><div class="act-stat-lbl">Сегодня</div></div>
+      <div class="act-stat-box"><div class="act-stat-val">${st.wau || 0}</div><div class="act-stat-lbl">За 7 дней</div></div>
+      <div class="act-stat-box"><div class="act-stat-val">${st.total_views || 0}</div><div class="act-stat-lbl">Просмотров</div></div>
+    </div>
+    <div class="act-bars">${barsHtml}</div>
+    ${topMatHtml}
+    ${topConHtml}
+  `;
+}
+
+async function refreshActivityStats() {
+  if (!isAdmin()) return;
+  haptic("light");
+  const data = await api("/api/activity", { action: "stats" });
+  if (!data) return;
+  ACTIVITY_STATS = data.activity_stats || null;
+  renderActivityDashboard();
+  showToast("Статистика обновлена");
 }
 
 function renderSettings() {
@@ -594,6 +678,8 @@ function renderSettings() {
     }
   }
 
+  document.getElementById("admin-activity-section").classList.toggle("hidden", !admin);
+  if (admin) renderActivityDashboard();
   document.getElementById("admin-hw-logs-section").classList.toggle("hidden", !admin);
   if (admin) renderHwLogs();
   updateCloudStatusText();
@@ -832,32 +918,64 @@ function formatMinutesToHHMM(mins) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+function getLessonsForDate(isoDate, weekType, dayIdx) {
+  const regular = ((SCHEDULE[weekType] && SCHEDULE[weekType][String(dayIdx)]) || []).map(([t, name, room], idx) => ({
+    time: t, name, room: room || "", isExtra: false, schedIdx: idx
+  }));
+  const extras = (EXTRA_LESSONS || [])
+    .filter(x => x.date === isoDate)
+    .map(x => ({
+      time: x.time, name: x.subject, room: x.room || "", isExtra: true,
+      extraId: x.id, kind: x.kind || "extra", extraNote: x.note || ""
+    }));
+  return [...regular, ...extras].sort((a, b) => a.time.localeCompare(b.time));
+}
+
 function getLiveLessonState() {
   const now = new Date();
   const todayISO = toLocalISO(now);
   const wd = (now.getDay() + 6) % 7; // 0=Пн..6=Вс
   const weekType = getCurrentWeekType(now);
-  const raw = (SCHEDULE[weekType] && SCHEDULE[weekType][String(wd)]) || [];
-  const active = raw.filter(([t]) => !(`${todayISO}|${t}` in CANCELS));
+  const allToday = getLessonsForDate(todayISO, weekType, wd);
+  const active = allToday.filter(item => !(`${todayISO}|${item.time}` in CANCELS));
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
-  for (const [t, name, room] of active) {
-    const start = parseTimeToMinutes(t);
+  let current = null;
+  let next = null;
+  for (const item of active) {
+    const start = parseTimeToMinutes(item.time);
     const end = start + LESSON_MINUTES;
-    if (nowMin >= start && nowMin < end) {
+    if (nowMin >= start && nowMin < end && !current) {
       const elapsed = nowMin - start;
       const left = end - nowMin;
       const pct = Math.min(100, Math.max(4, Math.round((elapsed / LESSON_MINUTES) * 100)));
-      return { status: "live", time: t, endStr: formatMinutesToHHMM(end), name, room, left, pct, todayISO };
+      current = {
+        time: item.time,
+        endStr: BELL_SLOTS[item.time]?.end || formatMinutesToHHMM(end),
+        endMin: end,
+        name: item.name,
+        room: item.room,
+        left, pct
+      };
+    } else if (start > nowMin && !next) {
+      next = {
+        time: item.time,
+        name: item.name,
+        room: item.room,
+        inMin: start - nowMin,
+        startMin: start
+      };
     }
   }
-  for (const [t, name, room] of active) {
-    const start = parseTimeToMinutes(t);
-    if (start > nowMin) {
-      return { status: "upcoming", time: t, name, room, inMin: start - nowMin, todayISO };
-    }
+
+  if (current) {
+    const breakMin = next ? Math.max(0, next.startMin - current.endMin) : null;
+    return { status: "live", ...current, current, next, breakMin, todayISO };
   }
-  return { status: "none", todayISO };
+  if (next) {
+    return { status: "upcoming", ...next, current: null, next, breakMin: null, todayISO };
+  }
+  return { status: "none", current: null, next: null, breakMin: null, todayISO };
 }
 
 function renderLiveLessonBanner() {
@@ -866,25 +984,43 @@ function renderLiveLessonBanner() {
   const st = getLiveLessonState();
   if (st.status === "live") {
     box.classList.remove("hidden");
+    const nextHtml = st.next ? `
+      <div class="live-next-strip" onclick="openLessonDetail('${st.todayISO}', '${st.next.time}', '${escapeAttr(st.next.name)}', '${escapeAttr(st.next.room)}', false)">
+        <div style="min-width:0; flex:1;">
+          <span class="live-next-label">Дальше в ${st.next.time}${st.breakMin !== null ? ` (перемена ${st.breakMin} мин)` : ""}</span>
+          <div class="live-next-title">${escapeHtml(st.next.name)}${st.next.room ? ` · ${escapeHtml(st.next.room)}` : ""}</div>
+        </div>
+        <span style="color:var(--hint); flex-shrink:0;">→</span>
+      </div>` : "";
     box.innerHTML = `
       <div class="live-head">
-        <span><span class="live-dot"></span>Идёт пара · до ${st.endStr}</span>
+        <span><span class="live-dot"></span>Сейчас · до ${st.endStr}</span>
         <span>Осталось ${st.left} мин</span>
       </div>
-      <div class="title">${escapeHtml(st.name)}${st.room ? ` · ауд. ${escapeHtml(st.room)}` : ""}</div>
+      <div class="title" style="cursor:pointer;" onclick="openLessonDetail('${st.todayISO}', '${st.time}', '${escapeAttr(st.name)}', '${escapeAttr(st.room)}', false)">
+        ${escapeHtml(st.name)}${st.room ? ` · ауд. ${escapeHtml(st.room)}` : ""}
+      </div>
       <div class="live-progress-track"><div class="live-progress-fill" style="width:${st.pct}%;"></div></div>
+      ${nextHtml}
     `;
   } else if (st.status === "upcoming") {
     const waitStr = st.inMin >= 60
       ? `${Math.floor(st.inMin / 60)} ч ${st.inMin % 60} мин`
       : `${st.inMin} мин`;
+    const notes = getNotesForLesson(st.todayISO, st.time);
+    const noteLine = notes.length
+      ? `<div class="meta" style="color:var(--gold); margin-top:4px;">${(NOTE_TAGS[notes[0].tag]?.icon || "📝")} ${escapeHtml(notes[0].text)}</div>`
+      : "";
     box.classList.remove("hidden");
     box.innerHTML = `
       <div class="live-head">
-        <span>⏭ Следующая пара в ${st.time}</span>
+        <span>Дальше в ${st.time}</span>
         <span>Через ${waitStr}</span>
       </div>
-      <div class="title">${escapeHtml(st.name)}${st.room ? ` · ауд. ${escapeHtml(st.room)}` : ""}</div>
+      <div class="title" style="cursor:pointer;" onclick="openLessonDetail('${st.todayISO}', '${st.time}', '${escapeAttr(st.name)}', '${escapeAttr(st.room)}', false)">
+        ${escapeHtml(st.name)}${st.room ? ` · ауд. ${escapeHtml(st.room)}` : ""}
+      </div>
+      ${noteLine}
     `;
   } else {
     box.classList.add("hidden");
@@ -898,7 +1034,7 @@ setInterval(() => {
 }, 30000);
 
 // ───────── Расписание, события дня, заметки к парам и редактор расписания ─────────
-function setWeek(w) { activeWeek = w; renderSchedule(); }
+function setWeek(w) { haptic("select"); activeWeek = w; renderSchedule(); }
 
 function getDisplayedTargetDate() {
   const realWeek = getCurrentWeekType();
@@ -916,7 +1052,7 @@ function getNotesForLesson(isoDate, timeStr) {
 }
 
 function getDayNotesStatus(isoDate) {
-  let hasAny = EVENTS.some(e => e.date === isoDate);
+  let hasAny = EVENTS.some(e => e.date === isoDate) || (EXTRA_LESSONS || []).some(x => x.date === isoDate);
   let hasTest = EVENTS.some(e => e.date === isoDate && e.kind === "deadline");
   const prefix = `${isoDate}|`;
   for (const [k, arr] of Object.entries(LESSON_NOTES || {})) {
@@ -965,7 +1101,7 @@ function renderSchedule() {
     const dotHtml = st.hasAny ? `<span class="day-dot ${st.hasTest ? "has-test" : ""}"></span>` : "";
     return `
       <button class="pill day-pill ${i === activeDay ? "active" : ""} ${isToday ? "is-today" : ""}"
-              onclick="activeDay=${i};renderSchedule()">
+              onclick="haptic('select');activeDay=${i};renderSchedule()">
         ${dotHtml}
         <span class="day-pill-date">${formatShortDate(pillDateObj)}</span>
         <span>${d}</span>
@@ -1002,16 +1138,19 @@ function renderSchedule() {
     evWrap.innerHTML = "";
   }
 
-  const lessons = (SCHEDULE[activeWeek] && SCHEDULE[activeWeek][String(activeDay)]) || [];
+  const lessons = getLessonsForDate(isoDate, activeWeek, activeDay);
   const list = document.getElementById("schedule-list");
   if (!lessons.length) {
-    list.innerHTML = `<div class="card">Пар нет 🎉</div>`;
+    list.innerHTML = `<div class="card">Пар нет</div>`;
     return;
   }
 
-  list.innerHTML = lessons.map(([t, name, room], idx) => {
+  list.innerHTML = lessons.map(item => {
+    const t = item.time;
+    const name = item.name;
+    const room = item.room;
     const cancelKey = `${isoDate}|${t}`;
-    const isCancelled = cancelKey in CANCELS;
+    const isCancelled = !item.isExtra && (cancelKey in CANCELS);
     const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
     const subjTeachers = TEACHERS.filter(tc => tc.subject === name);
     const teacherNames = subjTeachers.map(tc => tc.name).join(", ");
@@ -1027,11 +1166,20 @@ function renderSchedule() {
       }).join("") + `</div>`;
     }
 
+    const extraBadge = item.isExtra
+      ? `<span class="extra-pill ${item.kind === "move" ? "move" : ""}">${item.kind === "move" ? "Перенос" : "Разовая"}</span>`
+      : "";
+
     let rightBtns = "";
-    if (scheduleEditMode && admin) {
+    if (item.isExtra) {
+      rightBtns = `<button class="edit-mini" title="Заметка к паре" onclick="event.stopPropagation();openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', true)">📝</button>`;
+      if (admin) {
+        rightBtns += `<button class="del-mini" title="Удалить разовую пару" onclick="event.stopPropagation();deleteExtraLesson('${item.extraId}')">🗑</button>`;
+      }
+    } else if (scheduleEditMode && admin) {
       rightBtns = `
-        <button class="edit-mini" onclick="event.stopPropagation();openScheduleEditor(${idx})">✏️</button>
-        <button class="del-mini" onclick="event.stopPropagation();deleteScheduleLesson(${idx})">🗑</button>
+        <button class="edit-mini" onclick="event.stopPropagation();openScheduleEditor(${item.schedIdx})">✏️</button>
+        <button class="del-mini" onclick="event.stopPropagation();deleteScheduleLesson(${item.schedIdx})">🗑</button>
       `;
     } else {
       rightBtns = `<button class="edit-mini" title="Заметка к паре" onclick="event.stopPropagation();openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', true)">📝</button>`;
@@ -1049,11 +1197,13 @@ function renderSchedule() {
           <div class="time">
             ${isCancelled ? "Отменена · " : ""}${formatLessonTimeRange(t)}
             ${isLive ? `<span class="live-pill-badge">Идёт · ещё ${liveState.left} мин</span>` : ""}
+            ${extraBadge}
           </div>
           <div class="title ${isCancelled ? "done-text" : ""}">${escapeHtml(name)}</div>
           ${room ? `<div class="meta">Ауд. ${escapeHtml(room)}</div>` : ""}
-          ${teacherNames ? `<div class="meta" style="color:var(--gold);">👤 ${escapeHtml(teacherNames)}</div>` : ""}
-          ${isCancelled ? `<div class="meta" style="color:#fb7185;">Отменена: ${escapeHtml(reason)}</div>` : ""}
+          ${item.extraNote ? `<div class="meta" style="color:var(--gold);">${escapeHtml(item.extraNote)}</div>` : ""}
+          ${teacherNames ? `<div class="meta" style="color:var(--gold);">${escapeHtml(teacherNames)}</div>` : ""}
+          ${isCancelled ? `<div class="meta" style="color:var(--danger);">Отменена: ${escapeHtml(reason)}</div>` : ""}
           ${notesHtml}
         </div>
         <div class="mini-actions">${rightBtns}</div>
@@ -1308,13 +1458,91 @@ function openLessonDetail(isoDate, timeStr, subject, room, startAddNote = false)
     const isCancelled = cancelKey in CANCELS;
     adminActions.classList.remove("hidden");
     adminActions.innerHTML = isCancelled
-      ? `<button class="primary-btn" onclick="closeModal('lesson-detail-modal');restoreLesson('${isoDate}', '${timeStr}', '${escapeAttr(subject)}', '${escapeAttr(room)}')">✅ Вернуть пару</button>`
-      : `<button class="primary-btn" style="background:linear-gradient(135deg,#e11d48,#be123c);" onclick="closeModal('lesson-detail-modal');openCancelModal('${isoDate}', '${timeStr}', '${escapeAttr(subject)}', '${escapeAttr(room)}')">❌ Отменить эту пару</button>`;
+      ? `<button class="primary-btn" onclick="closeModal('lesson-detail-modal');restoreLesson('${isoDate}', '${timeStr}', '${escapeAttr(subject)}', '${escapeAttr(room)}')">Вернуть пару</button>`
+      : `<div class="btn-row" style="margin-bottom:0;">
+           <button class="secondary-btn" style="flex:1;" onclick="closeModal('lesson-detail-modal');openExtraLessonModal({date:'${isoDate}', time:'${timeStr}', subject:'${escapeAttr(subject)}', room:'${escapeAttr(room)}'})">Перенести пару</button>
+           <button class="primary-btn" style="flex:1; margin-top:0; background:var(--danger);" onclick="closeModal('lesson-detail-modal');openCancelModal('${isoDate}', '${timeStr}', '${escapeAttr(subject)}', '${escapeAttr(room)}')">Отменить пару</button>
+         </div>`;
   } else {
     adminActions.classList.add("hidden");
   }
 
   document.getElementById("lesson-detail-modal").classList.add("open");
+}
+
+function pickExtraBellSlot(t) {
+  haptic("select");
+  const inp = document.getElementById("exl-inp-time");
+  if (inp) inp.value = t;
+}
+
+function openExtraLessonModal(moveInfo) {
+  if (!isAdmin()) return;
+  haptic("light");
+  movingFromLesson = moveInfo || null;
+  const ctx = document.getElementById("exl-move-context");
+  if (movingFromLesson) {
+    document.getElementById("exl-modal-heading").textContent = "Перенести пару";
+    document.getElementById("exl-inp-kind").value = "move";
+    document.getElementById("exl-inp-date").value = movingFromLesson.date;
+    document.getElementById("exl-inp-time").value = movingFromLesson.time || "10:40";
+    populateSubjectSelect("exl", movingFromLesson.subject || "", true);
+    document.getElementById("exl-inp-room").value = movingFromLesson.room || "";
+    document.getElementById("exl-inp-note").value = `Перенос с ${formatIsoDate(movingFromLesson.date)} ${movingFromLesson.time}`;
+    ctx.textContent = `Исходная пара (${formatIsoDate(movingFromLesson.date)} ${movingFromLesson.time}) будет автоматически отменена с пометкой о переносе.`;
+    ctx.classList.remove("hidden");
+  } else {
+    document.getElementById("exl-modal-heading").textContent = "Разовая пара или перенос";
+    document.getElementById("exl-inp-kind").value = "extra";
+    document.getElementById("exl-inp-date").value = toLocalISO(getDisplayedTargetDate());
+    document.getElementById("exl-inp-time").value = "10:40";
+    populateSubjectSelect("exl", null, true);
+    document.getElementById("exl-inp-room").value = "";
+    document.getElementById("exl-inp-note").value = "";
+    ctx.classList.add("hidden");
+  }
+  document.getElementById("exl-inp-notify").checked = true;
+  document.getElementById("extra-lesson-modal").classList.add("open");
+}
+
+async function saveExtraLessonForm() {
+  const kind = document.getElementById("exl-inp-kind").value;
+  const dateVal = document.getElementById("exl-inp-date").value;
+  const timeVal = document.getElementById("exl-inp-time").value.trim();
+  const subject = getSelectedSubject("exl");
+  const room = document.getElementById("exl-inp-room").value.trim();
+  const note = document.getElementById("exl-inp-note").value.trim();
+  const notify = document.getElementById("exl-inp-notify").checked;
+  if (!dateVal || !timeVal || !subject) {
+    haptic("warning");
+    showToast("Укажи дату, время и предмет");
+    return;
+  }
+  closeModal("extra-lesson-modal");
+  showToast("Сохраняю...");
+  const payload = { action: "add", kind, date: dateVal, time: timeVal, subject, room, note, notify };
+  if (movingFromLesson && kind === "move") {
+    payload.cancel_from_date = movingFromLesson.date;
+    payload.cancel_from_time = movingFromLesson.time;
+  }
+  const data = await api("/api/extra_lessons", payload);
+  if (!data) return;
+  EXTRA_LESSONS = data.extra_lessons || [];
+  if (data.cancellations) CANCELS = data.cancellations;
+  renderSchedule();
+  haptic("success");
+  showToast(kind === "move" ? "Пара перенесена ✓" : "Разовая пара добавлена ✓");
+}
+
+async function deleteExtraLesson(id) {
+  if (!isAdmin()) return;
+  if (!(await confirmAction("Удалить эту разовую пару?"))) return;
+  const data = await api("/api/extra_lessons", { action: "delete", id });
+  if (!data) return;
+  EXTRA_LESSONS = data.extra_lessons || [];
+  renderSchedule();
+  haptic("light");
+  showToast("Удалено");
 }
 
 function renderLessonNotesBox() {
@@ -1619,6 +1847,7 @@ function renderLectureCard(lec, showSubject = false) {
     ? `${files.length} фото`
     : `${files.length} ${pluralize(files.length, "файл", "файла", "файлов")}`;
 
+  const personalNote = (storage[`mat_note_${lec.id}`] || "").trim();
   return `
     <div class="card clickable lec-row-card" onclick="openLectureDetail('${lec.id}')">
       <div class="lec-thumb">
@@ -1626,12 +1855,13 @@ function renderLectureCard(lec, showSubject = false) {
         <span class="lec-thumb-count">${badgeIcon} ${files.length}</span>
       </div>
       <div style="flex:1; min-width:0;">
-        ${showSubject ? `<div class="time" style="margin-bottom:2px;">📁 ${escapeHtml(shortSubjectName(lec.subject))}</div>` : ""}
+        ${showSubject ? `<div class="time" style="margin-bottom:2px;">${escapeHtml(shortSubjectName(lec.subject))}</div>` : ""}
         <div class="title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(lec.title)}</div>
         <div class="meta" style="margin-top:2px;">
           ${dateLabel ? `${dateLabel} · ` : ""}${countText}${lec.author_name ? ` · ${escapeHtml(lec.author_name.split(" (")[0])}` : ""}
         </div>
         ${lec.note ? `<div class="meta" style="color:var(--text); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(lec.note)}</div>` : ""}
+        ${personalNote ? `<div class="personal-note-tag" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;">Моя заметка: ${escapeHtml(personalNote)}</div>` : ""}
       </div>
     </div>
   `;
@@ -1720,7 +1950,20 @@ function renderLectures() {
 function openLectureDetail(lectureId) {
   const lec = LECTURES.find(x => x.id === lectureId);
   if (!lec) return;
+  haptic("light");
   openedLectureId = lectureId;
+
+  // Учитываем просмотр материала для панели активности (тихо в фоне)
+  if (API_URL && tg?.initData) {
+    fetch(`${API_URL}/api/activity`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData },
+      body: JSON.stringify({ action: "view_material", id: lectureId })
+    }).catch(() => {});
+  }
+
+  const pNoteInp = document.getElementById("lec-personal-note-inp");
+  if (pNoteInp) pNoteInp.value = storage[`mat_note_${lectureId}`] || "";
 
   const files = getMaterialFiles(lec);
   const images = files.filter(isImageFile);
@@ -2627,12 +2870,13 @@ async function deleteExamNote(examId, noteId) {
 }
 
 function toggleTopic(key, examId, val) {
+  haptic(val ? "success" : "light");
   storage[key] = val; saveState(); openExam(examId, false); renderExams();
 }
 
 function renderEditorFiles() {
   document.getElementById("ex-edit-files-list").innerHTML = editingExamFiles.map((f, idx) => `
-    <div class="row" style="background:rgba(15,23,34,0.8); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
+    <div class="row" style="background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
       <span style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${fileTypeIcon(f.name)} ${escapeHtml(f.name)}</span>
       <button type="button" class="del-mini" onclick="removeEditorFile(${idx})">✕</button>
     </div>
@@ -2864,7 +3108,21 @@ function renderHW() {
   }).join("");
 }
 
-function toggleHW(id, val) { storage[id] = val; saveState(); renderHW(); }
+function toggleHW(id, val) { haptic(val ? "success" : "light"); storage[id] = val; saveState(); renderHW(); }
+
+function saveMaterialPersonalNote() {
+  if (!openedLectureId) return;
+  const inp = document.getElementById("lec-personal-note-inp");
+  if (!inp) return;
+  const val = inp.value.trim();
+  const key = `mat_note_${openedLectureId}`;
+  if (val) storage[key] = val;
+  else delete storage[key];
+  saveState();
+  renderLectures();
+  haptic("success");
+  showToast(val ? "Личная заметка сохранена ✓" : "Личная заметка очищена");
+}
 
 function setQuickHwDate(daysAhead) {
   const d = new Date();
@@ -2983,15 +3241,15 @@ function addBatchHwRow() {
   div.className = "batch-row";
   div.innerHTML = `
     <div class="row" style="margin-bottom:6px;">
-      <select class="b-subj" style="flex:2; padding:8px; border-radius:8px; border:1px solid var(--border); background:rgba(10,16,26,0.9); color:var(--text); font-size:13px;">
+      <select class="b-subj" style="flex:2; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px;">
         ${options}
       </select>
       <input class="b-date" type="date" value="${tomorrow}"
-             style="flex:1.2; padding:7px; border-radius:8px; border:1px solid var(--border); background:rgba(10,16,26,0.9); color:var(--text); font-size:12px;" />
+             style="flex:1.2; padding:7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" />
       <button type="button" class="del-mini" onclick="this.closest('.batch-row').remove()">✕</button>
     </div>
     <input class="b-text" type="text" placeholder="Текст задания..."
-           style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:rgba(10,16,26,0.9); color:var(--text); font-size:13px;" />
+           style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px;" />
   `;
   box.appendChild(div);
 }
@@ -3036,13 +3294,153 @@ async function deleteHW(id) {
   showToast("ДЗ удалено");
 }
 
-// ───────── Вкладка ГРУППА: Преподаватели, Доклады, Бригады ─────────
+// ───────── Вкладка ГРУППА: Преподаватели, Объявления, Доклады, Бригады ─────────
 function switchGroupSub(sub, btn) {
-  ["teachers", "topics", "teams"].forEach(s => {
-    document.getElementById(`group-${s}`).classList.toggle("hidden", s !== sub);
+  haptic("select");
+  ["teachers", "ann", "topics", "teams"].forEach(s => {
+    const el = document.getElementById(`group-${s}`);
+    if (el) el.classList.toggle("hidden", s !== sub);
   });
   document.querySelectorAll("#view-group .pill").forEach(p => p.classList.remove("active"));
-  btn.classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+function isAnnReadByMe(ann) {
+  const uid = Number(CURRENT_USER_ID || 0);
+  const localKey = `ann_read_${ann.id}`;
+  if (storage[localKey]) return true;
+  if (!uid) return false;
+  return (ann.readers || []).some(r => Number(r.id) === uid);
+}
+
+function renderAnnouncements() {
+  const admin = isAdmin();
+  const addBtn = document.getElementById("btn-add-ann");
+  if (addBtn) addBtn.classList.toggle("hidden", !admin);
+
+  const unreadList = ANNOUNCEMENTS.filter(a => !isAnnReadByMe(a));
+  const badge = document.getElementById("ann-unread-badge");
+  if (badge) {
+    badge.classList.toggle("hidden", !unreadList.length);
+    badge.textContent = String(unreadList.length);
+  }
+
+  // Компактный баннер на вкладке «Пары» для самого свежего непрочитанного объявления
+  const banner = document.getElementById("unread-ann-banner");
+  if (banner) {
+    const latest = unreadList[0];
+    if (latest) {
+      banner.classList.remove("hidden");
+      banner.innerHTML = `
+        <div class="row" style="align-items:flex-start;">
+          <div style="flex:1; min-width:0;">
+            <div class="time" style="margin-bottom:3px; color:var(--accent);">Объявление · ${escapeHtml(latest.created_at || "")}</div>
+            <div class="title">${escapeHtml(latest.title)}</div>
+            ${latest.text ? `<div class="meta" style="color:var(--text);">${escapeHtml(latest.text)}</div>` : ""}
+          </div>
+          <button class="secondary-btn" style="flex-shrink:0;" onclick="markAnnouncementRead('${latest.id}')">Прочитал</button>
+        </div>
+      `;
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  const box = document.getElementById("ann-list");
+  if (!box) return;
+  if (!ANNOUNCEMENTS.length) {
+    box.innerHTML = `<div class="card">Объявлений пока нет.</div>`;
+    return;
+  }
+
+  box.innerHTML = ANNOUNCEMENTS.map(ann => {
+    const read = isAnnReadByMe(ann);
+    const readers = ann.readers || [];
+    const readersHtml = readers.length
+      ? readers.map(r => `<span class="ann-reader-chip">${escapeHtml(r.name)}${r.at ? ` · ${escapeHtml(r.at)}` : ""}</span>`).join("")
+      : `<span class="meta">Пока никто не отметился</span>`;
+    return `
+      <div class="ann-card ${read ? "" : "unread"}">
+        <div class="row" style="align-items:flex-start;">
+          <div style="flex:1; min-width:0;">
+            <div class="time">${escapeHtml(ann.created_at || "")}${ann.author_name ? ` · ${escapeHtml(ann.author_name.split(" (")[0])}` : ""}</div>
+            <div class="title">${escapeHtml(ann.title)}</div>
+          </div>
+          <div class="mini-actions">
+            ${read
+              ? `<span class="badge">Прочитано ✓</span>`
+              : `<button class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="markAnnouncementRead('${ann.id}')">Прочитал</button>`}
+            ${admin ? `<button class="del-mini" onclick="deleteAnnouncement('${ann.id}')">🗑</button>` : ""}
+          </div>
+        </div>
+        ${ann.text ? `<div class="meta" style="color:var(--text); margin-top:6px;">${escapeHtml(ann.text)}</div>` : ""}
+        <div class="ann-readers-box">
+          <div class="row">
+            <span>Прочитали: <strong>${readers.length}</strong></span>
+            ${admin ? `<button type="button" class="date-quick-btn" onclick="toggleAnnReaders('${ann.id}')">Кто прочитал</button>` : ""}
+          </div>
+          ${admin ? `<div id="ann-readers-${ann.id}" class="hidden" style="margin-top:6px;">${readersHtml}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleAnnReaders(id) {
+  haptic("select");
+  const el = document.getElementById(`ann-readers-${id}`);
+  if (el) el.classList.toggle("hidden");
+}
+
+async function markAnnouncementRead(id) {
+  haptic("success");
+  storage[`ann_read_${id}`] = true;
+  saveState();
+  renderAnnouncements();
+  const data = await api("/api/announcements", { action: "read", id });
+  if (data && data.announcements) {
+    ANNOUNCEMENTS = data.announcements;
+    renderAnnouncements();
+  }
+}
+
+function openAnnouncementModal() {
+  if (!isAdmin()) return;
+  haptic("light");
+  document.getElementById("ann-inp-title").value = "";
+  document.getElementById("ann-inp-text").value = "";
+  document.getElementById("ann-inp-notify").checked = true;
+  document.getElementById("ann-add-modal").classList.add("open");
+}
+
+async function saveAnnouncementForm() {
+  const title = document.getElementById("ann-inp-title").value.trim();
+  const text = document.getElementById("ann-inp-text").value.trim();
+  const notify = document.getElementById("ann-inp-notify").checked;
+  if (!title && !text) {
+    haptic("warning");
+    showToast("Напиши заголовок или текст");
+    return;
+  }
+  closeModal("ann-add-modal");
+  showToast("Публикую объявление...");
+  const data = await api("/api/announcements", { action: "add", title, text, notify });
+  if (!data) return;
+  ANNOUNCEMENTS = data.announcements || [];
+  renderAnnouncements();
+  haptic("success");
+  showToast("Объявление опубликовано ✓");
+}
+
+async function deleteAnnouncement(id) {
+  if (!isAdmin()) return;
+  if (!(await confirmAction("Удалить это объявление?"))) return;
+  const data = await api("/api/announcements", { action: "delete", id });
+  if (!data) return;
+  ANNOUNCEMENTS = data.announcements || [];
+  renderAnnouncements();
+  haptic("light");
+  showToast("Объявление удалено");
 }
 
 function renderTeachers() {
@@ -3389,6 +3787,7 @@ function closeModal(id) {
 }
 
 function switchTab(name, btn) {
+  if (currentTab !== name) haptic("select");
   currentTab = name;
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${name}`).classList.add("active");
@@ -3398,11 +3797,13 @@ function switchTab(name, btn) {
   if (name === "settings") renderSettings();
   else if (name === "lectures") renderLectures();
   else if (name === "schedule") renderLiveLessonBanner();
+  else if (name === "group") renderAnnouncements();
 }
 
 function applyData(data) {
   if (data.anchor) ANCHOR = data.anchor;
   if (data.schedule) SCHEDULE = data.schedule;
+  if (data.extra_lessons) EXTRA_LESSONS = data.extra_lessons;
   if (data.cancellations) CANCELS = data.cancellations;
   if (data.events) EVENTS = data.events;
   if (data.lesson_notes) LESSON_NOTES = data.lesson_notes;
@@ -3413,6 +3814,8 @@ function applyData(data) {
   if (data.topic_lists) TOPIC_LISTS = data.topic_lists;
   if (data.teams) TEAMS = data.teams;
   if (data.lectures) LECTURES = data.lectures;
+  if (data.announcements) ANNOUNCEMENTS = data.announcements;
+  if (data.activity_stats !== undefined) ACTIVITY_STATS = data.activity_stats;
   if (data.admins) ADMINS = data.admins;
   if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
   if (typeof data.is_member === "boolean") SERVER_IS_MEMBER = data.is_member;
@@ -3459,6 +3862,7 @@ async function init() {
   renderExams();
   renderHW();
   renderTeachers();
+  renderAnnouncements();
   renderTopicLists();
   renderTeams();
   renderSettings();
