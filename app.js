@@ -116,7 +116,11 @@ let TOPIC_LISTS = [];
 let TEAMS = [];
 let LECTURES = [];
 let ANNOUNCEMENTS = [];
+let SCHEDULED_ANN = [];
 let ACTIVITY_STATS = null;
+let ADMIN_PANEL = null;
+let PROTECT_DELETE = false;
+let selectedAlertKind = "late";
 let ADMINS = [];
 let SERVER_IS_ADMIN = false;
 let SERVER_IS_MEMBER = true;
@@ -645,6 +649,179 @@ async function refreshActivityStats() {
   showToast("Статистика обновлена");
 }
 
+function renderAdminPanels() {
+  const ap = ADMIN_PANEL;
+  if (!ap) return;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+  setChk("bc-morning-en", ap.morning?.enabled);
+  setVal("bc-morning-time", ap.morning?.time || "08:00");
+  setChk("bc-rem-en", ap.reminders?.enabled);
+  setVal("bc-rem-time", ap.reminders?.time || "20:00");
+  setChk("bc-dig-en", ap.weekly_digest?.enabled);
+  setVal("bc-dig-time", ap.weekly_digest?.time || "19:00");
+  setChk("adm-protect-del", ap.protect_delete);
+
+  const listBox = document.getElementById("admin-users-list");
+  if (listBox) {
+    const owners = (ap.owner_admins || []).map(a => `
+      <div class="admin-user-row">
+        <div style="min-width:0;">
+          <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.name)}</div>
+          <div class="meta" style="margin-top:0; font-size:11px;">ID: ${a.id}</div>
+        </div>
+        <span class="badge">Создатель</span>
+      </div>`).join("");
+    const extras = (ap.extra_admins || []).map(a => `
+      <div class="admin-user-row">
+        <div style="min-width:0;">
+          <div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.name)}</div>
+          <div class="meta" style="margin-top:0; font-size:11px;">ID: ${a.id}</div>
+        </div>
+        <button type="button" class="del-mini" onclick="removeAdminFromApp(${a.id})">Удалить</button>
+      </div>`).join("");
+    listBox.innerHTML = owners + extras;
+  }
+}
+
+async function saveBroadcastSettings() {
+  if (!isAdmin()) return;
+  haptic("light");
+  const data = await api("/api/admin", {
+    action: "update_broadcasts",
+    morning_enabled: document.getElementById("bc-morning-en").checked,
+    morning_time: document.getElementById("bc-morning-time").value,
+    reminders_enabled: document.getElementById("bc-rem-en").checked,
+    reminders_time: document.getElementById("bc-rem-time").value,
+    digest_enabled: document.getElementById("bc-dig-en").checked,
+    digest_time: document.getElementById("bc-dig-time").value
+  });
+  if (!data) return;
+  if (data.admin_panel) ADMIN_PANEL = data.admin_panel;
+  renderAdminPanels();
+  haptic("success");
+  showToast("Расписание рассылок сохранено ✓");
+}
+
+async function sendBroadcastNow(kind) {
+  if (!isAdmin()) return;
+  const labels = { morning: "утреннюю сводку", reminders: "вечерние напоминания", digest: "дайджест недели" };
+  if (!(await confirmAction(`Отправить ${labels[kind] || "рассылку"} в группу прямо сейчас?`))) return;
+  haptic("medium");
+  showToast("Отправляю в чат...");
+  const data = await api("/api/admin", { action: "send_broadcast_now", kind });
+  if (!data) return;
+  haptic("success");
+  showToast(data.message || "Отправлено ✓");
+}
+
+function selectAlertKind(kind) {
+  haptic("select");
+  selectedAlertKind = kind;
+  document.querySelectorAll("#alert-preset-grid .alert-preset-btn").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.alertKind === kind);
+  });
+}
+
+async function sendQuickAlert() {
+  if (!isAdmin()) return;
+  const inp = document.getElementById("alert-detail-inp");
+  const text = (inp?.value || "").trim();
+  haptic("medium");
+  showToast("Отправляю алерт...");
+  const data = await api("/api/admin", { action: "send_alert", kind: selectedAlertKind, text });
+  if (!data) return;
+  if (inp) inp.value = "";
+  haptic("success");
+  showToast(data.message || "Алерт отправлен ✓");
+}
+
+async function toggleProtectDelete(enabled) {
+  if (!isAdmin()) return;
+  haptic("select");
+  const data = await api("/api/admin", { action: "set_protect_delete", enabled: Boolean(enabled) });
+  if (!data) return;
+  PROTECT_DELETE = Boolean(data.protect_delete);
+  if (data.admin_panel) ADMIN_PANEL = data.admin_panel;
+  renderHW();
+  showToast(PROTECT_DELETE ? "Защита чужих ДЗ включена" : "Защита отключена");
+}
+
+async function addAdminFromApp() {
+  if (!isAdmin()) return;
+  const idInp = document.getElementById("adm-add-id");
+  const nameInp = document.getElementById("adm-add-name");
+  const uidStr = (idInp?.value || "").trim();
+  if (!uidStr || !/^\d+$/.test(uidStr)) {
+    haptic("warning");
+    showToast("Введи числовой Telegram ID (можно узнать через /myid)");
+    return;
+  }
+  const data = await api("/api/admin", {
+    action: "add_admin",
+    user_id: uidStr,
+    name: (nameInp?.value || "").trim()
+  });
+  if (!data) return;
+  if (data.admins) ADMINS = data.admins;
+  if (data.admin_panel) ADMIN_PANEL = data.admin_panel;
+  if (idInp) idInp.value = "";
+  if (nameInp) nameInp.value = "";
+  renderAdminPanels();
+  haptic("success");
+  showToast("Админ добавлен ✓");
+}
+
+async function removeAdminFromApp(uid) {
+  if (!isAdmin()) return;
+  if (!(await confirmAction(`Убрать пользователя ID ${uid} из админов?`))) return;
+  const data = await api("/api/admin", { action: "del_admin", user_id: uid });
+  if (!data) return;
+  if (data.admins) ADMINS = data.admins;
+  if (data.admin_panel) ADMIN_PANEL = data.admin_panel;
+  renderAdminPanels();
+  haptic("light");
+  showToast("Админ удалён");
+}
+
+async function copyScheduleWeek(fromWeek, toWeek) {
+  if (!isAdmin()) return;
+  const fromLbl = fromWeek === "even" ? "чётную" : "нечётную";
+  const toLbl = toWeek === "even" ? "чётную" : "нечётную";
+  if (!(await confirmAction(`Скопировать ${fromLbl} неделю в ${toLbl}? Текущие пары ${toLbl === "чётную" ? "чётной" : "нечётной"} недели будут заменены.`))) return;
+  haptic("medium");
+  showToast("Копирую расписание...");
+  const data = await api("/api/admin", { action: "copy_week", from_week: fromWeek, to_week: toWeek });
+  if (!data) return;
+  if (data.schedule) SCHEDULE = data.schedule;
+  renderSchedule();
+  haptic("success");
+  showToast("Неделя скопирована ✓");
+}
+
+async function massReplaceRoom() {
+  if (!isAdmin()) return;
+  const oldInp = document.getElementById("sem-old-room");
+  const newInp = document.getElementById("sem-new-room");
+  const oldRoom = (oldInp?.value || "").trim();
+  const newRoom = (newInp?.value || "").trim();
+  if (!oldRoom || !newRoom) {
+    haptic("warning");
+    showToast("Укажи старую и новую аудиторию");
+    return;
+  }
+  if (!(await confirmAction(`Заменить аудиторию «${oldRoom}» на «${newRoom}» во всём расписании?`))) return;
+  const data = await api("/api/admin", { action: "replace_room", old_room: oldRoom, new_room: newRoom });
+  if (!data) return;
+  if (data.schedule) SCHEDULE = data.schedule;
+  if (oldInp) oldInp.value = "";
+  if (newInp) newInp.value = "";
+  renderSchedule();
+  haptic("success");
+  showToast(data.replaced ? `Обновлено пар: ${data.replaced} ✓` : "Совпадений по этой аудитории не найдено");
+}
+
 function renderSettings() {
   const admin = isAdmin();
   document.getElementById("role-badge").textContent = admin
@@ -655,8 +832,13 @@ function renderSettings() {
     : "Персональные параметры приложения";
 
   document.getElementById("admin-week-section").classList.toggle("hidden", !admin);
+  document.getElementById("admin-broadcasts-section").classList.toggle("hidden", !admin);
+  document.getElementById("admin-alerts-section").classList.toggle("hidden", !admin);
+  document.getElementById("admin-access-section").classList.toggle("hidden", !admin);
+  document.getElementById("admin-semester-section").classList.toggle("hidden", !admin);
   document.getElementById("admin-moodle-section").classList.toggle("hidden", !admin);
   if (admin) {
+    renderAdminPanels();
     document.getElementById("admin-backup-status").textContent = HAS_BACKUP_CHAT
       ? "📦 Бэкап файлов в Telegram-канал: включён ✅"
       : "⚠️ Бэкап файлов не настроен — отправь /setbackup в закрытом канале с ботом";
@@ -3082,6 +3264,7 @@ function renderHW() {
       filesHtml = `<div class="hw-files-wrap">${thumbsHtml}${docsHtml}</div>`;
     }
 
+    const canEditHw = admin || !PROTECT_DELETE || (CURRENT_USER_ID && Number(item.author_id) === Number(CURRENT_USER_ID));
     return `
       <div class="card">
         <div class="row" style="align-items:flex-start;">
@@ -3097,10 +3280,11 @@ function renderHW() {
               </div>
             </div>
           </label>
-          <div class="mini-actions">
-            <button class="edit-mini" onclick="openHwEditor('${item.id}')" title="Редактировать">✏️</button>
-            <button class="del-mini" onclick="deleteHW('${item.id}')" title="Удалить">🗑</button>
-          </div>
+          ${canEditHw ? `
+            <div class="mini-actions">
+              <button class="edit-mini" onclick="openHwEditor('${item.id}')" title="Редактировать">✏️</button>
+              <button class="del-mini" onclick="deleteHW('${item.id}')" title="Удалить">🗑</button>
+            </div>` : ""}
         </div>
         ${filesHtml}
       </div>
@@ -3346,6 +3530,30 @@ function renderAnnouncements() {
     }
   }
 
+  // Отложенные объявления (видны только админам)
+  const schedWrap = document.getElementById("scheduled-ann-wrap");
+  if (schedWrap) {
+    if (admin && SCHEDULED_ANN.length) {
+      schedWrap.innerHTML = SCHEDULED_ANN.map(sa => `
+        <div class="sched-ann-card">
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1; min-width:0;">
+              <div class="time" style="color:var(--accent);">Запланировано на ${escapeHtml(sa.send_at_disp || sa.send_at)}</div>
+              <div class="title">${escapeHtml(sa.title)}</div>
+              ${sa.text ? `<div class="meta">${escapeHtml(sa.text)}</div>` : ""}
+            </div>
+            <div class="mini-actions">
+              <button class="secondary-btn" style="padding:4px 8px; font-size:11px;" onclick="publishScheduledAnnNow('${sa.id}')">Сейчас</button>
+              <button class="del-mini" onclick="deleteScheduledAnn('${sa.id}')">✕</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    } else {
+      schedWrap.innerHTML = "";
+    }
+  }
+
   const box = document.getElementById("ann-list");
   if (!box) return;
   if (!ANNOUNCEMENTS.length) {
@@ -3404,12 +3612,25 @@ async function markAnnouncementRead(id) {
   }
 }
 
+function toggleAnnScheduleFields() {
+  const isSched = document.getElementById("ann-inp-is-sched")?.checked;
+  const wrap = document.getElementById("ann-sched-fields");
+  const btn = document.getElementById("ann-submit-btn");
+  if (wrap) wrap.classList.toggle("hidden", !isSched);
+  if (btn) btn.textContent = isSched ? "Запланировать" : "Опубликовать";
+}
+
 function openAnnouncementModal() {
   if (!isAdmin()) return;
   haptic("light");
   document.getElementById("ann-inp-title").value = "";
   document.getElementById("ann-inp-text").value = "";
   document.getElementById("ann-inp-notify").checked = true;
+  document.getElementById("ann-inp-is-sched").checked = false;
+  const tmr = new Date(Date.now() + 86400000);
+  document.getElementById("ann-inp-sched-date").value = toLocalISO(tmr);
+  document.getElementById("ann-inp-sched-time").value = "08:30";
+  toggleAnnScheduleFields();
   document.getElementById("ann-add-modal").classList.add("open");
 }
 
@@ -3417,19 +3638,55 @@ async function saveAnnouncementForm() {
   const title = document.getElementById("ann-inp-title").value.trim();
   const text = document.getElementById("ann-inp-text").value.trim();
   const notify = document.getElementById("ann-inp-notify").checked;
+  const isSched = document.getElementById("ann-inp-is-sched").checked;
+  let sendAt = "";
+  if (isSched) {
+    const d = document.getElementById("ann-inp-sched-date").value;
+    const t = document.getElementById("ann-inp-sched-time").value;
+    if (!d || !t) {
+      haptic("warning");
+      showToast("Укажи дату и время отложенной отправки");
+      return;
+    }
+    sendAt = `${d} ${t}`;
+  }
   if (!title && !text) {
     haptic("warning");
     showToast("Напиши заголовок или текст");
     return;
   }
   closeModal("ann-add-modal");
-  showToast("Публикую объявление...");
-  const data = await api("/api/announcements", { action: "add", title, text, notify });
+  showToast(sendAt ? "Планирую объявление..." : "Публикую объявление...");
+  const data = await api("/api/announcements", { action: "add", title, text, notify, send_at: sendAt });
   if (!data) return;
   ANNOUNCEMENTS = data.announcements || [];
+  if (data.scheduled_announcements) SCHEDULED_ANN = data.scheduled_announcements;
   renderAnnouncements();
   haptic("success");
-  showToast("Объявление опубликовано ✓");
+  showToast(data.scheduled ? "Объявление запланировано ✓" : "Объявление опубликовано ✓");
+}
+
+async function publishScheduledAnnNow(id) {
+  if (!isAdmin()) return;
+  if (!(await confirmAction("Опубликовать это объявление прямо сейчас?"))) return;
+  const data = await api("/api/announcements", { action: "publish_scheduled_now", id });
+  if (!data) return;
+  ANNOUNCEMENTS = data.announcements || [];
+  SCHEDULED_ANN = data.scheduled_announcements || [];
+  renderAnnouncements();
+  haptic("success");
+  showToast("Опубликовано ✓");
+}
+
+async function deleteScheduledAnn(id) {
+  if (!isAdmin()) return;
+  if (!(await confirmAction("Отменить это отложенное объявление?"))) return;
+  const data = await api("/api/announcements", { action: "delete_scheduled", id });
+  if (!data) return;
+  SCHEDULED_ANN = data.scheduled_announcements || [];
+  renderAnnouncements();
+  haptic("light");
+  showToast("Отменено");
 }
 
 async function deleteAnnouncement(id) {
@@ -3815,7 +4072,10 @@ function applyData(data) {
   if (data.teams) TEAMS = data.teams;
   if (data.lectures) LECTURES = data.lectures;
   if (data.announcements) ANNOUNCEMENTS = data.announcements;
+  if (data.scheduled_announcements) SCHEDULED_ANN = data.scheduled_announcements;
   if (data.activity_stats !== undefined) ACTIVITY_STATS = data.activity_stats;
+  if (data.admin_panel !== undefined) ADMIN_PANEL = data.admin_panel;
+  if (typeof data.protect_delete === "boolean") PROTECT_DELETE = data.protect_delete;
   if (data.admins) ADMINS = data.admins;
   if (typeof data.is_admin === "boolean") SERVER_IS_ADMIN = data.is_admin;
   if (typeof data.is_member === "boolean") SERVER_IS_MEMBER = data.is_member;

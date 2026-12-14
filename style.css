@@ -1129,6 +1129,38 @@ body:not(.scene-mode) #view-exams .tree-topbar { padding: 0; margin-bottom: 12px
 }
 .act-row:last-child { border-bottom: none; padding-bottom: 0; }
 
+/* Админ-панель: рассылки, алерты, права, отложенные объявления */
+.broadcast-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.broadcast-row:last-of-type { border-bottom: none; }
+.broadcast-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; font-size: 13px; font-weight: 600; }
+.broadcast-left input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--pine); flex-shrink: 0; }
+.broadcast-time {
+  width: 82px; padding: 5px 7px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); font-size: 13px; font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.alert-preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+.alert-preset-btn {
+  padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+  font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.alert-preset-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.admin-user-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.admin-user-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sched-ann-card {
+  background: var(--surface-2); border: 1px dashed var(--border-strong);
+  border-radius: var(--radius); padding: 11px 13px; margin-bottom: 9px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .view.active, .modal-bg.open .modal { animation: none !important; }
 }
