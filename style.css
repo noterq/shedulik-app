@@ -172,6 +172,8 @@ body[data-theme="light"] .pills.segmented .pill.active { background: #ffffff; bo
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
+html { overflow-x: hidden; max-width: 100%; }
+
 body {
   font-family: var(--font-main);
   background: var(--bg);
@@ -179,6 +181,7 @@ body {
   padding: 16px 14px 86px;
   line-height: 1.42;
   min-height: 100vh;
+  max-width: 100vw;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -415,11 +418,22 @@ body[data-theme="session"] .pomodoro-chip { display: inline-flex; }
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 13px 14px; margin-bottom: 9px;
+  max-width: 100%; overflow: hidden;
 }
 .card.clickable { cursor: pointer; transition: transform 0.12s, border-color 0.15s, background-color 0.15s; }
 .card.clickable:active { transform: scale(0.99); background: var(--surface-2); }
 
-.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; }
+.row > * { min-width: 0; }
+.row input:not([type="checkbox"]), .row select { min-width: 0; max-width: 100%; }
+.inline-inp {
+  width: 100%; min-width: 0; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+}
+.inline-inp:focus { border-color: var(--border-strong); }
+.inline-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.inline-grid-admin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 .time {
   font-size: 12px; font-weight: 600; color: var(--hint);
   margin-bottom: 4px; font-variant-numeric: tabular-nums; letter-spacing: 0.1px;
@@ -952,12 +966,13 @@ body:not(.scene-mode) #view-exams .tree-topbar { padding: 0; margin-bottom: 12px
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
   display: flex; justify-content: space-around; align-items: center; gap: 0;
-  padding: 6px 4px max(8px, env(safe-area-inset-bottom)); z-index: 12;
+  padding: 6px 2px max(8px, env(safe-area-inset-bottom)); z-index: 12;
 }
 .tab-btn {
-  background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 600;
+  background: none; border: none; color: var(--hint); font-size: 9px; font-weight: 600;
+  letter-spacing: -0.1px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; cursor: pointer; flex: 1; min-width: 0; padding: 3px 0;
+  gap: 3px; cursor: pointer; flex: 1; min-width: 0; padding: 3px 1px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color 0.15s;
 }
