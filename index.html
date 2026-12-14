@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -22,29 +22,31 @@
     <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
     <section id="view-schedule" class="view active">
       <div class="header-row">
-        <h1 id="sched-heading">❄️ Расписание</h1>
+        <h1 id="sched-heading">Расписание</h1>
         <div class="top-tools">
           <button id="pomodoro-btn" class="pomodoro-chip" onclick="togglePomodoro()" title="Помодоро-таймер (25/5 мин)">
-            <span>🍅</span><span id="pomodoro-time">25:00</span>
+            <span>25/5</span><span id="pomodoro-time">25:00</span>
           </button>
-          <div id="ny-countdown" class="ny-chip">🎄 ...</div>
-          <button class="icon-chip" onclick="openGlobalSearch()" title="Общий поиск">🔍</button>
+          <div id="ny-countdown" class="ny-chip">...</div>
+          <button class="icon-chip" onclick="openGlobalSearch()" title="Поиск" aria-label="Поиск">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
         </div>
       </div>
 
       <div id="guest-banner" class="guest-banner hidden">
-        🔒 Режим просмотра: добавлять и редактировать данные могут только участники учебной группы.
+        Режим просмотра: добавлять и редактировать данные могут только участники учебной группы.
       </div>
 
       <div class="today-banner">
         <span id="today-banner">Сегодня: ...</span>
-        <button class="date-quick-btn" onclick="exportCalendarIcs()" title="Добавить пары в календарь телефона">📆 .ics</button>
+        <button class="date-quick-btn" onclick="exportCalendarIcs()" title="Добавить пары в календарь телефона">.ics</button>
       </div>
 
       <div id="live-lesson-banner" class="live-banner hidden"></div>
 
       <div id="week-info" class="sub">Загрузка...</div>
-      <div class="pills">
+      <div class="pills segmented">
         <button class="pill" id="btn-even" onclick="setWeek('even')">Знаменатель (чёт.)</button>
         <button class="pill" id="btn-odd" onclick="setWeek('odd')">Числитель (нечёт.)</button>
       </div>
@@ -52,9 +54,9 @@
 
       <!-- Панель редактирования расписания (только админы) -->
       <div id="sched-admin-bar" class="sched-admin-bar hidden">
-        <button id="btn-toggle-sched-edit" class="secondary-btn" onclick="toggleScheduleEditMode()">✏️ Ред. расписание</button>
-        <button id="btn-add-sched-lesson" class="secondary-btn hidden" onclick="openScheduleEditor(null)">+ Добавить пару</button>
-        <button class="secondary-btn" onclick="openEventAddModal()">+ Событие дня</button>
+        <button id="btn-toggle-sched-edit" class="secondary-btn" onclick="toggleScheduleEditMode()">Редактировать</button>
+        <button id="btn-add-sched-lesson" class="secondary-btn hidden" onclick="openScheduleEditor(null)">+ Пара</button>
+        <button class="secondary-btn" onclick="openEventAddModal()">+ Событие</button>
       </div>
 
       <div id="day-events-wrap"></div>
@@ -64,26 +66,28 @@
     <!-- ВКЛАДКА 2: МАТЕРИАЛЫ (ПАПКИ С ФОТО И ЛЮБЫМИ ФАЙЛАМИ) -->
     <section id="view-lectures" class="view">
       <div class="header-row">
-        <h1>🗂 Материалы</h1>
+        <h1>Материалы</h1>
         <div class="top-tools">
-          <button class="icon-chip" onclick="openGlobalSearch()" title="Общий поиск">🔍</button>
-          <button class="tree-add-pill" onclick="openLectureEditor(null)">+ Материал</button>
+          <button class="icon-chip" onclick="openGlobalSearch()" title="Поиск" aria-label="Поиск">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+          <button class="tree-add-pill" onclick="openLectureEditor(null)">+ Добавить</button>
         </div>
       </div>
-      <div class="sub">Фото лекций, PDF, презентации и любые файлы по папкам предметов</div>
+      <div class="sub">Конспекты, фото, PDF и презентации по предметам</div>
       <input id="lec-search" class="search-box" type="search"
-             placeholder="🔍 Поиск: например «лекция 8 матан» или имя файла..."
+             placeholder="Поиск: например «лекция 8 матан» или имя файла..."
              oninput="renderLectures()" />
       <div id="lectures-content"></div>
     </section>
 
-    <!-- ВКЛАДКА 3: ЗАЧЁТЫ (СВОЯ ИНТЕРАКТИВНАЯ СЦЕНА ДЛЯ КАЖДОЙ ТЕМЫ) -->
+    <!-- ВКЛАДКА 3: ЗАЧЁТЫ -->
     <section id="view-exams" class="view">
       <div class="tree-topbar">
         <div class="header-row" style="margin-bottom: 2px;">
-          <h1 id="exams-heading">🎄 Зачёты</h1>
+          <h1 id="exams-heading">Зачёты</h1>
           <div class="top-tools">
-            <button id="btn-toggle-exam-view" class="icon-chip" onclick="toggleExamListView()">☰ Список</button>
+            <button id="btn-toggle-exam-view" class="icon-chip" onclick="toggleExamListView()">Список</button>
             <button id="btn-add-exam" class="tree-add-pill hidden" onclick="openExamEditor(null)">+ Зачёт</button>
           </div>
         </div>
@@ -102,14 +106,14 @@
     <!-- ВКЛАДКА 4: ДЗ -->
     <section id="view-hw" class="view">
       <div class="header-row">
-        <h1>🎁 Домашние задания</h1>
-        <button id="btn-toggle-done-hw" class="icon-chip" onclick="toggleHideDoneHw()">Скрыть выполненные</button>
+        <h1>Домашние задания</h1>
+        <button id="btn-toggle-done-hw" class="icon-chip" onclick="toggleHideDoneHw()">Скрыть сделанные</button>
       </div>
-      <div class="sub">Сортировка по ближайшему сроку · галочки синхронизируются между устройствами</div>
+      <div class="sub">Сортировка по сроку сдачи · синхронизация с Moodle и топиком</div>
       <div class="btn-row">
         <button class="add-btn" onclick="openHwEditor(null)">+ Добавить ДЗ</button>
-        <button id="btn-batch-hw" class="add-btn hidden" onclick="openBatchHwModal()">📋 Лист ДЗ</button>
-        <button id="btn-sync-moodle-hw" class="add-btn hidden" onclick="syncMoodleFromMiniApp(false)">🔄 Moodle</button>
+        <button id="btn-batch-hw" class="add-btn hidden" onclick="openBatchHwModal()">Списком</button>
+        <button id="btn-sync-moodle-hw" class="add-btn hidden" onclick="syncMoodleFromMiniApp(false)">Moodle</button>
       </div>
       <div id="hw-list"></div>
     </section>
@@ -117,12 +121,12 @@
     <!-- ВКЛАДКА 5: ГРУППА -->
     <section id="view-group" class="view">
       <div class="header-row">
-        <h1>👥 Группа</h1>
+        <h1>Группа</h1>
       </div>
-      <div class="pills">
-        <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">📚 Преподаватели</button>
-        <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">📝 Доклады и презентации</button>
-        <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">🤝 Бригады на лабы</button>
+      <div class="pills segmented">
+        <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">Преподаватели</button>
+        <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">Доклады</button>
+        <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">Бригады</button>
       </div>
 
       <div id="group-teachers">
@@ -144,35 +148,35 @@
     <!-- ВКЛАДКА 6: НАСТРОЙКИ -->
     <section id="view-settings" class="view">
       <div class="header-row">
-        <h1>⚙️ Настройки</h1>
+        <h1>Настройки</h1>
         <span id="role-badge" class="badge">Студент</span>
       </div>
       <div id="user-id-label" class="sub">Персональные параметры приложения</div>
 
       <!-- Быстрые инструменты -->
       <div class="card">
-        <div class="time" style="margin-bottom: 8px;">🧰 Инструменты</div>
+        <div class="time" style="margin-bottom: 8px;">Инструменты</div>
         <div class="btn-row" style="margin-bottom: 0;">
-          <button class="secondary-btn" style="flex:1;" onclick="exportCalendarIcs()">📆 Экспорт пар (.ics)</button>
-          <button class="secondary-btn" style="flex:1;" onclick="openGlobalSearch()">🔍 Общий поиск</button>
+          <button class="secondary-btn" style="flex:1;" onclick="exportCalendarIcs()">Экспорт пар (.ics)</button>
+          <button class="secondary-btn" style="flex:1;" onclick="openGlobalSearch()">Общий поиск</button>
         </div>
-        <div id="cloud-sync-status" class="meta" style="margin-top: 8px;">☁️ Синхронизация галочек: проверка...</div>
+        <div id="cloud-sync-status" class="meta" style="margin-top: 8px;">Синхронизация галочек: проверка...</div>
       </div>
 
       <!-- Админ-управление неделей -->
       <div id="admin-week-section" class="card hidden">
-        <div class="time" style="margin-bottom: 6px;">👑 Управление неделей и бэкапом</div>
+        <div class="time" style="margin-bottom: 6px;">Управление неделей и бэкапом</div>
         <div id="admin-backup-status" class="meta" style="margin-bottom: 10px;"></div>
         <div class="btn-row" style="margin-bottom: 0;">
-          <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(true)">Сделать текущей: Чётная</button>
-          <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(false)">Сделать текущей: Нечётная</button>
+          <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(true)">Текущая: Чётная</button>
+          <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(false)">Текущая: Нечётная</button>
         </div>
       </div>
 
       <!-- Синхронизация ДЗ с Moodle (только админы) -->
       <div id="admin-moodle-section" class="card hidden">
         <div class="row" style="margin-bottom: 6px;">
-          <div class="time" style="margin-bottom: 0;">🎓 Синхронизация ДЗ с Moodle</div>
+          <div class="time" style="margin-bottom: 0;">Синхронизация ДЗ с Moodle</div>
           <span id="moodle-status-badge" class="badge">Не настроен</span>
         </div>
         <div id="moodle-last-sync-text" class="meta" style="margin-bottom: 10px;">Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)</div>
@@ -180,25 +184,25 @@
           <input id="moodle-url-input" type="url" placeholder="https://.../calendar/export_execute.php?..." />
         </div>
         <div class="btn-row" style="margin-bottom: 8px;">
-          <button class="secondary-btn" style="flex:1;" onclick="saveMoodleUrlFromMiniApp()">💾 Сохранить ссылку</button>
+          <button class="secondary-btn" style="flex:1;" onclick="saveMoodleUrlFromMiniApp()">Сохранить ссылку</button>
           <button id="btn-disable-moodle" class="del-mini hidden" style="padding:8px 12px;" onclick="disableMoodleFromMiniApp()">Откл.</button>
         </div>
-        <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0; margin-bottom:8px;" onclick="syncMoodleFromMiniApp(true)">🔄 Синхронизировать по ссылке</button>
+        <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0; margin-bottom:8px;" onclick="syncMoodleFromMiniApp(true)">Синхронизировать по ссылке</button>
         <label class="upload-drop" style="padding:10px; font-size:13px;">
-          <span>📂 Загрузить .ics файл из Moodle</span>
+          <span>Загрузить .ics файл из Moodle</span>
           <input type="file" accept=".ics,text/calendar" onchange="importMoodleIcsFile(this)" />
         </label>
       </div>
 
-      <!-- 7 тем оформления со своими фишками -->
+      <!-- 7 тем оформления -->
       <div class="card">
-        <div class="time" style="margin-bottom: 8px;">🎨 Тема оформления и эффекты</div>
+        <div class="time" style="margin-bottom: 8px;">Оформление</div>
 
         <button class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')">
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="theme-swatch" style="background:linear-gradient(135deg,#e11d48,#10b981);"></span>
             <div>
-              <div class="title">🎄 Новогодняя</div>
+              <div class="title">Новогодняя</div>
               <div class="meta">Гирлянда, снег и ёлка с разбивающимися шариками</div>
             </div>
           </div>
@@ -207,10 +211,10 @@
 
         <button class="theme-option" data-theme-opt="cosmos" onclick="setAppTheme('cosmos')">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#4f46e5,#38bdf8);"></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#1e1b4b,#60a5fa);"></span>
             <div>
-              <div class="title">🌌 Космос</div>
-              <div class="meta">Звёздное небо, кометы и Солнечная система планет-зачётов</div>
+              <div class="title">Космос</div>
+              <div class="meta">Звёздный фон и орбитальный таймлайн зачётов</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -218,10 +222,10 @@
 
         <button class="theme-option" data-theme-opt="sakura" onclick="setAppTheme('sakura')">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#ec4899,#fda4af);"></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#4a1533,#f472b6);"></span>
             <div>
-              <div class="title">🌸 Сакура</div>
-              <div class="meta">Лепестки на ветру и дерево сакуры с фонариками-зачётами</div>
+              <div class="title">Сакура</div>
+              <div class="meta">Лепестки и японские карточки зачётов с датой-печатью</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -231,8 +235,8 @@
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#22d3ee);"></span>
             <div>
-              <div class="title">🌆 Киберпанк Неон</div>
-              <div class="meta">Synthwave-сетка и неоновые голо-чипы зачётов</div>
+              <div class="title">Киберпанк</div>
+              <div class="meta">Тактические HUD-карточки со скошенным углом и шкалой</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -240,10 +244,10 @@
 
         <button class="theme-option" data-theme-opt="session" onclick="setAppTheme('session')">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#ea580c,#fbbf24);"></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#7c2d12,#fb923c);"></span>
             <div>
-              <div class="title">🔥 Режим сессии</div>
-              <div class="meta">Костёр выживания с огненными сферами + 🍅 Помодоро 25/5</div>
+              <div class="title">Режим сессии</div>
+              <div class="meta">Дашборд готовности к зачётам + Помодоро 25/5</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -253,8 +257,8 @@
           <div style="display:flex; align-items:center; gap:10px;">
             <span class="theme-swatch" style="background:linear-gradient(135deg,#052e16,#22c55e);"></span>
             <div>
-              <div class="title">💻 Матрица (ИБ)</div>
-              <div class="meta">Цифровой дождь и карта сетевых узлов-зачётов для взлома</div>
+              <div class="title">Матрица</div>
+              <div class="meta">Моноширинный терминал с ASCII-прогрессом зачётов</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -262,10 +266,10 @@
 
         <button class="theme-option" data-theme-opt="minimal" onclick="setAppTheme('minimal')">
           <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#1e293b,#3b82f6);"></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#161b22,#2f81f7);"></span>
             <div>
-              <div class="title">🌙 Тёмный минимализм</div>
-              <div class="meta">Строгий интерфейс без фоновых анимаций</div>
+              <div class="title">Минимализм</div>
+              <div class="meta">Строгий нативный интерфейс без фоновых анимаций</div>
             </div>
           </div>
           <span class="theme-check"></span>
@@ -276,12 +280,12 @@
       <div id="admin-hw-logs-section" class="card hidden">
         <div class="row" style="margin-bottom: 8px;">
           <div>
-            <div class="time" style="margin-bottom: 0;">📜 Логи изменения ДЗ</div>
+            <div class="time" style="margin-bottom: 0;">Логи изменения ДЗ</div>
             <div class="meta">История добавления, правки и удаления заданий</div>
           </div>
           <div class="mini-actions">
-            <button class="edit-mini" onclick="refreshHwLogs()" title="Обновить">🔄</button>
-            <button class="del-mini" onclick="clearHwLogs()" title="Очистить логи">🗑</button>
+            <button class="edit-mini" onclick="refreshHwLogs()" title="Обновить">↻</button>
+            <button class="del-mini" onclick="clearHwLogs()" title="Очистить логи">Очистить</button>
           </div>
         </div>
         <div id="hw-logs-list"></div>
@@ -801,20 +805,46 @@
         <label>Текст задания</label>
         <textarea id="hw-inp-text" rows="4"></textarea>
       </div>
+      <div class="field">
+        <label>Фото или файлы (необязательно, до 25 МБ)</label>
+        <label class="upload-drop" style="padding:10px;">
+          <span>Прикрепить фото / файл</span>
+          <input id="hw-inp-files" type="file" multiple onchange="handleHwFileUpload(this)" />
+        </label>
+        <div id="hw-edit-files-list" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
       <button class="primary-btn" onclick="saveHwForm()">Сохранить ДЗ</button>
     </div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ (6 КОМПАКТНЫХ ВКЛАДОК) -->
+  <!-- НИЖНЕЕ МЕНЮ (6 ВКЛАДОК С НАТИВНЫМИ SVG-ИКОНКАМИ) -->
   <nav class="tabbar">
-    <button class="tab-btn active" data-tab="schedule" onclick="switchTab('schedule', this)"><span>📅</span>Пары</button>
-    <button class="tab-btn" data-tab="lectures" onclick="switchTab('lectures', this)"><span>🗂</span>Материалы</button>
-    <button class="tab-btn" data-tab="exams" onclick="switchTab('exams', this)"><span>🎓</span>Зачёты</button>
-    <button class="tab-btn" data-tab="hw" onclick="switchTab('hw', this)"><span>📚</span>ДЗ</button>
-    <button class="tab-btn" data-tab="group" onclick="switchTab('group', this)"><span>👥</span>Группа</button>
-    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span>Настройки</button>
+    <button class="tab-btn active" data-tab="schedule" onclick="switchTab('schedule', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Пары</span>
+    </button>
+    <button class="tab-btn" data-tab="lectures" onclick="switchTab('lectures', this)">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+      <span>Материалы</span>
+    </button>
+    <button class="tab-btn" data-tab="exams" onclick="switchTab('exams', this)">
+      <svg viewBox="0 0 24 24"><path d="m22 10-10-5L2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+      <span>Зачёты</span>
+    </button>
+    <button class="tab-btn" data-tab="hw" onclick="switchTab('hw', this)">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>ДЗ</span>
+    </button>
+    <button class="tab-btn" data-tab="group" onclick="switchTab('group', this)">
+      <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Группа</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings', this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>Настройки</span>
+    </button>
   </nav>
 
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

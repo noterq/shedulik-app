@@ -9,6 +9,7 @@ if (tg) {
 const DAYS_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 const DAYS_FULL = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
 const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 const LESSON_MINUTES = 90;
 
 const BELL_SLOTS = {
@@ -20,7 +21,7 @@ const BELL_SLOTS = {
   "17:20": { num: 6, end: "18:50" }
 };
 
-const SCENE_THEMES = new Set(["newyear", "cosmos", "sakura", "cyberpunk", "session", "matrix"]);
+const SCENE_THEMES = new Set(["newyear"]);
 let forceExamListMode = localStorage.getItem("study_exam_list_mode") === "1";
 
 function formatLessonTimeRange(startTime) {
@@ -134,6 +135,7 @@ let openedExamId = null;
 let editingExamId = null;
 let editingExamFiles = [];
 let editingHwId = null;
+let editingHwFiles = [];
 let editingTeacherId = null;
 let editingTopicLimitListId = null;
 let pendingCancel = null;
@@ -480,57 +482,57 @@ function applyTheme(theme, persistCloud = true) {
   bgEngine.resetCanvas();
 
   const bgMap = {
-    newyear: "#0f1722",
-    cosmos: "#050714",
-    sakura: "#180d16",
-    cyberpunk: "#090312",
-    session: "#12090a",
-    matrix: "#020804",
-    minimal: "#0b0f17"
+    newyear: "#0c1118",
+    cosmos: "#070911",
+    sakura: "#130d12",
+    cyberpunk: "#090810",
+    session: "#110d0c",
+    matrix: "#050a06",
+    minimal: "#0e1116"
   };
-  const c = bgMap[theme] || "#0f1722";
+  const c = bgMap[theme] || "#0c1118";
   if (tg?.setHeaderColor) tg.setHeaderColor(c);
   if (tg?.setBackgroundColor) tg.setBackgroundColor(c);
 
   const schedTitles = {
-    newyear: "❄️ Расписание",
-    cosmos: "🌌 Расписание",
-    sakura: "🌸 Расписание",
-    cyberpunk: "🌆 Расписание",
-    session: "🔥 Расписание",
+    newyear: "Расписание",
+    cosmos: "Расписание",
+    sakura: "Расписание",
+    cyberpunk: "Расписание",
+    session: "Расписание",
     matrix: ">_ Расписание",
-    minimal: "📅 Расписание"
+    minimal: "Расписание"
   };
-  document.getElementById("sched-heading").textContent = schedTitles[theme] || "📅 Расписание";
+  document.getElementById("sched-heading").textContent = schedTitles[theme] || "Расписание";
 
   const examTitles = {
     newyear: "🎄 Зачёты",
-    cosmos: "🪐 Орбита зачётов",
-    sakura: "🌸 Фонарики зачётов",
-    cyberpunk: "🌆 Кибер-зачёты",
-    session: "🔥 Костёр сессии",
-    matrix: ">_ Узлы зачётов",
-    minimal: "🎓 Зачёты и экзамены"
+    cosmos: "Зачёты",
+    sakura: "Зачёты",
+    cyberpunk: "Зачёты // HUD",
+    session: "Сессия",
+    matrix: ">_ Зачёты",
+    minimal: "Зачёты и экзамены"
   };
   const examSubs = {
     newyear: "Нажми на шарик, чтобы разбить и открыть зачёт",
-    cosmos: "Нажми на планету, чтобы открыть орбиту зачёта",
-    sakura: "Нажми на фонарик на ветке сакуры",
-    cyberpunk: "Нажми на голо-чип для дешифровки зачёта",
-    session: "Нажми на огненную сферу над костром сессии",
-    matrix: "Выбери сетевой узел для взлома зачёта",
+    cosmos: "Орбитальный таймлайн · нажми на карточку, чтобы открыть темы и заметки",
+    sakura: "Нажми на карточку, чтобы открыть темы, заметки и файлы",
+    cyberpunk: "Тактическая сводка · нажми на блок для открытия тем и заметок",
+    session: "Трекер готовности к сдаче · отмечай выученные темы внутри карточек",
+    matrix: "ls -la ~/session/exams — выбери цель для просмотра тем",
     minimal: "Нажми на предмет, чтобы открыть список тем, заметки и файлы"
   };
-  document.getElementById("exams-heading").textContent = examTitles[theme] || "🎓 Зачёты и экзамены";
+  document.getElementById("exams-heading").textContent = examTitles[theme] || "Зачёты";
   const hasScene = SCENE_THEMES.has(theme);
   const toggleViewBtn = document.getElementById("btn-toggle-exam-view");
   if (toggleViewBtn) {
     toggleViewBtn.classList.toggle("hidden", !hasScene);
-    toggleViewBtn.textContent = forceExamListMode ? "✨ Сцена" : "☰ Список";
+    toggleViewBtn.textContent = forceExamListMode ? "Ёлка" : "Список";
   }
   document.getElementById("exams-subtitle").textContent = (hasScene && !forceExamListMode)
     ? (examSubs[theme] || examSubs.minimal)
-    : examSubs.minimal;
+    : (examSubs[theme] || examSubs.minimal);
 
   document.querySelectorAll(".theme-option").forEach(btn => {
     const active = btn.dataset.themeOpt === theme;
@@ -942,7 +944,7 @@ function renderSchedule() {
 
   const admin = isAdmin();
   document.getElementById("sched-admin-bar").classList.toggle("hidden", !admin);
-  document.getElementById("btn-toggle-sched-edit").textContent = scheduleEditMode ? "✅ Готово" : "✏️ Ред. расписание";
+  document.getElementById("btn-toggle-sched-edit").textContent = scheduleEditMode ? "Готово" : "Редактировать";
   document.getElementById("btn-add-sched-lesson").classList.toggle("hidden", !scheduleEditMode);
 
   const now = new Date();
@@ -1045,8 +1047,8 @@ function renderSchedule() {
            onclick="openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', false)">
         <div style="flex:1; min-width:0;">
           <div class="time">
-            ${isCancelled ? "❌ " : (isLive ? "▶️ " : "✨ ")}${formatLessonTimeRange(t)}
-            ${isLive ? `<span class="live-pill-badge">LIVE · ещё ${liveState.left} мин</span>` : ""}
+            ${isCancelled ? "Отменена · " : ""}${formatLessonTimeRange(t)}
+            ${isLive ? `<span class="live-pill-badge">Идёт · ещё ${liveState.left} мин</span>` : ""}
           </div>
           <div class="title ${isCancelled ? "done-text" : ""}">${escapeHtml(name)}</div>
           ${room ? `<div class="meta">Ауд. ${escapeHtml(room)}</div>` : ""}
@@ -1998,6 +2000,17 @@ function openLightbox(lectureId, startIdx) {
   document.getElementById("photo-lightbox").classList.add("open");
 }
 
+function openHwLightbox(hwId, startIdx) {
+  const item = HOMEWORK.find(x => x.id === hwId);
+  const images = (item?.files || []).filter(isImageFile);
+  if (!item || !images.length) return;
+  lightboxPhotos = images;
+  lightboxTitle = `ДЗ · ${shortSubjectName(item.subject)}`;
+  lightboxIndex = Math.max(0, Math.min(lightboxPhotos.length - 1, startIdx));
+  updateLightboxView();
+  document.getElementById("photo-lightbox").classList.add("open");
+}
+
 function updateLightboxView() {
   const p = lightboxPhotos[lightboxIndex];
   if (!p) return;
@@ -2105,171 +2118,254 @@ function openAttachedFile(stored, name) {
 }
 
 function getSceneCoordinates(theme, count) {
-  if (theme === "newyear") return getTreeCoordinates(count);
-  if (theme === "cosmos") {
-    // Расставляем планеты по 2 орбитам вокруг Солнца (центр 50%, 50%)
-    const coords = [];
-    for (let i = 0; i < count; i++) {
-      const ring = count <= 5 ? 0 : (i % 2);
-      const idxInRing = count <= 5 ? i : Math.floor(i / 2);
-      const totalInRing = count <= 5 ? count : Math.ceil((count - ring) / 2);
-      const angle = (Math.PI * 2 * idxInRing) / Math.max(1, totalInRing) - Math.PI / 2 + ring * 0.45;
-      const rx = ring === 0 ? 33 : 22;
-      const ry = ring === 0 ? 31 : 19;
-      coords.push({
-        x: Math.round(50 + Math.cos(angle) * rx),
-        y: Math.round(50 + Math.sin(angle) * ry)
-      });
-    }
-    return coords;
-  }
-  if (theme === "sakura") {
-    const spots = [
-      { x: 26, y: 27 }, { x: 64, y: 24 },
-      { x: 45, y: 39 }, { x: 76, y: 42 },
-      { x: 24, y: 52 }, { x: 56, y: 56 },
-      { x: 35, y: 70 }, { x: 70, y: 69 },
-      { x: 50, y: 80 }
-    ];
-    while (spots.length < count) {
-      const k = spots.length;
-      spots.push({ x: 22 + (k % 3) * 28, y: Math.min(82, 26 + Math.floor(k / 3) * 16) });
-    }
-    return spots;
-  }
-  if (theme === "session") {
-    // Полукругом над пылающим костром (костёр внизу на y=78%)
-    const spots = [
-      { x: 50, y: 20 },
-      { x: 26, y: 31 }, { x: 74, y: 31 },
-      { x: 40, y: 44 }, { x: 62, y: 44 },
-      { x: 22, y: 55 }, { x: 78, y: 55 },
-      { x: 50, y: 57 }
-    ];
-    while (spots.length < count) {
-      const k = spots.length;
-      spots.push({ x: 22 + (k % 3) * 28, y: Math.min(62, 22 + Math.floor(k / 3) * 14) });
-    }
-    return spots;
-  }
-  // Для cyberpunk и matrix — аккуратная сетка узлов
-  const cols = count <= 2 ? count : (count <= 4 ? 2 : 3);
-  const rows = Math.ceil(count / cols);
-  const coords = [];
-  for (let i = 0; i < count; i++) {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
-    const itemsInRow = (r === rows - 1 && count % cols !== 0) ? (count % cols) : cols;
-    const xStep = 100 / (itemsInRow + 1);
-    const yStart = theme === "matrix" ? 28 : 24;
-    const ySpan = theme === "matrix" ? 54 : 56;
-    const y = rows === 1 ? 50 : yStart + (r / Math.max(1, rows - 1)) * ySpan;
-    coords.push({ x: Math.round(xStep * (c + 1)), y: Math.round(y) });
-  }
-  return coords;
+  return getTreeCoordinates(count);
 }
 
-function getSceneBgSvg(theme, coords) {
-  if (theme === "newyear") {
-    return `
-      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></linearGradient>
-          <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient>
-          <linearGradient id="treeGrad3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/></linearGradient>
-          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#451a03"/><stop offset="50%" stop-color="#78350f"/><stop offset="100%" stop-color="#451a03"/></linearGradient>
-        </defs>
-        <ellipse cx="200" cy="528" rx="145" ry="20" fill="rgba(226, 232, 240, 0.14)" />
-        <rect x="178" y="472" width="44" height="54" rx="6" fill="url(#trunkGrad)" />
-        <path d="M200 225 L42 478 Q200 502 358 478 Z" fill="url(#treeGrad3)" />
-        <path d="M200 135 L72 365 Q200 388 328 365 Z" fill="url(#treeGrad2)" />
-        <path d="M200 54 L106 238 Q200 258 294 238 Z" fill="url(#treeGrad1)" />
-        <path d="M138 188 Q200 212 262 188" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round" />
-        <path d="M104 298 Q200 330 296 298" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3.5" stroke-dasharray="4 8" stroke-linecap="round" />
-        <path d="M72 415 Q200 452 328 415" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="4" stroke-dasharray="5 9" stroke-linecap="round" />
-        <polygon class="tree-star" points="200,16 208,35 228,37 213,50 218,70 200,59 182,70 187,50 172,37 192,35" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5" />
-      </svg>`;
+function getSceneBgSvg(theme) {
+  if (theme !== "newyear") return "";
+  return `
+    <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></linearGradient>
+        <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></linearGradient>
+        <linearGradient id="treeGrad3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/></linearGradient>
+        <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#451a03"/><stop offset="50%" stop-color="#78350f"/><stop offset="100%" stop-color="#451a03"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="528" rx="145" ry="20" fill="rgba(226, 232, 240, 0.14)" />
+      <rect x="178" y="472" width="44" height="54" rx="6" fill="url(#trunkGrad)" />
+      <path d="M200 225 L42 478 Q200 502 358 478 Z" fill="url(#treeGrad3)" />
+      <path d="M200 135 L72 365 Q200 388 328 365 Z" fill="url(#treeGrad2)" />
+      <path d="M200 54 L106 238 Q200 258 294 238 Z" fill="url(#treeGrad1)" />
+      <path d="M138 188 Q200 212 262 188" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round" />
+      <path d="M104 298 Q200 330 296 298" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="3.5" stroke-dasharray="4 8" stroke-linecap="round" />
+      <path d="M72 415 Q200 452 328 415" fill="none" stroke="rgba(253, 224, 71, 0.45)" stroke-width="4" stroke-dasharray="5 9" stroke-linecap="round" />
+      <polygon class="tree-star" points="200,16 208,35 228,37 213,50 218,70 200,59 182,70 187,50 172,37 192,35" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5" />
+    </svg>`;
+}
+
+function _examStats(ex) {
+  const topics = ex.topics || [];
+  const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
+  const pct = topics.length ? Math.round((doneCount / topics.length) * 100) : 0;
+  const allDone = topics.length > 0 && doneCount === topics.length;
+  const diff = daysUntil(ex.date);
+  const isUrgent = diff !== null && diff >= 0 && diff <= 2 && !allDone;
+  const filesCount = (ex.files || []).length;
+  const notesCount = (ex.notes || []).length + (ex.note ? 1 : 0);
+  return { topics, doneCount, pct, allDone, diff, isUrgent, filesCount, notesCount };
+}
+
+function _examDateParts(iso) {
+  if (!iso || !iso.includes("-")) return { day: "—", mon: "" };
+  const [, mm, dd] = iso.split("-");
+  return { day: String(Number(dd)), mon: MONTHS_SHORT[Number(mm) - 1] || "" };
+}
+
+function renderThemedExamsList(sorted) {
+  if (!sorted.length) {
+    return `<div class="card">Зачётов пока нет.</div>`;
   }
-  if (theme === "cosmos") {
-    return `
-      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="rgba(245,158,11,0)"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="200" cy="280" rx="158" ry="205" fill="none" stroke="rgba(129,140,248,0.22)" stroke-width="1.5" stroke-dasharray="5 6" />
-        <ellipse cx="200" cy="280" rx="115" ry="150" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="1.5" stroke-dasharray="4 6" />
-        <ellipse cx="200" cy="280" rx="68" ry="88" fill="none" stroke="rgba(192,132,252,0.25)" stroke-width="1.2" />
-        <circle cx="200" cy="280" r="46" fill="url(#sunCore)" style="animation: orbitSun 3.5s infinite ease-in-out;" />
-        <circle cx="200" cy="280" r="22" fill="#fde047" />
-      </svg>`;
+
+  // 1. КОСМОС — Звёздная карта / Орбитальный таймлайн
+  if (currentTheme === "cosmos") {
+    let totalT = 0, doneT = 0;
+    sorted.forEach(ex => {
+      const st = _examStats(ex);
+      totalT += st.topics.length;
+      doneT += st.doneCount;
+    });
+    const nearest = sorted.find(ex => { const d = daysUntil(ex.date); return d !== null && d >= 0; });
+    const summaryHtml = `
+      <div class="cosmos-summary">
+        <span>Всего: <strong>${sorted.length}</strong> · Выучено тем: <strong>${doneT}/${totalT}</strong></span>
+        <span>${nearest ? `Ближайший: <strong>${daysLeftLabel(nearest.date)}</strong>` : "Все позади"}</span>
+      </div>`;
+    const itemsHtml = sorted.map((ex, i) => {
+      const st = _examStats(ex);
+      const d = formatIsoDate(ex.date);
+      const cls = st.allDone ? "done" : (st.isUrgent ? "urgent" : "");
+      const tCode = st.diff === null ? d : (st.diff > 0 ? `T-${st.diff}д` : (st.diff === 0 ? "T-0" : "ПРОШЁЛ"));
+      const extras = [st.filesCount ? `Файлов: ${st.filesCount}` : "", st.notesCount ? `Заметок: ${st.notesCount}` : ""].filter(Boolean).join(" · ");
+      return `
+        <div class="cosmos-item ${cls}">
+          <div class="cosmos-node"></div>
+          <div class="cosmos-card" onclick="openExam('${ex.id}', false)">
+            <div class="row" style="margin-bottom:4px;">
+              <span class="cosmos-code">ORB-0${i + 1} · ${d}</span>
+              <span class="badge ${st.isUrgent ? "urgent" : ""}">${tCode}</span>
+            </div>
+            <div class="title">${escapeHtml(ex.subject)}</div>
+            <div class="meta">${escapeHtml(ex.type || "Зачёт")}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""}</div>
+            ${ex.note ? `<div class="ex-note-inline">${escapeHtml(ex.note)}</div>` : ""}
+            <div class="ex-prog-bar"><div class="ex-prog-fill ${st.allDone ? "done" : ""}" style="width:${st.pct}%;"></div></div>
+            <div class="ex-meta-row">
+              <span>Тем: ${st.doneCount} из ${st.topics.length} (${st.pct}%)</span>
+              <span>${extras}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    return `${summaryHtml}<div class="cosmos-timeline">${itemsHtml}</div>`;
   }
-  if (theme === "sakura") {
-    return `
-      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-        <path d="M-10 115 Q120 95 210 165 T395 140" fill="none" stroke="#5b2333" stroke-width="16" stroke-linecap="round" />
-        <path d="M90 110 Q145 190 250 235 T390 295" fill="none" stroke="#4a1d2a" stroke-width="11" stroke-linecap="round" />
-        <path d="M165 185 Q120 280 55 340" fill="none" stroke="#4a1d2a" stroke-width="8" stroke-linecap="round" />
-        <path d="M235 230 Q265 340 345 405" fill="none" stroke="#4a1d2a" stroke-width="7" stroke-linecap="round" />
-        <g fill="#f9a8d4" opacity="0.45">
-          <circle cx="60" cy="95" r="28"/><circle cx="140" cy="82" r="34"/><circle cx="230" cy="130" r="30"/>
-          <circle cx="320" cy="118" r="36"/><circle cx="370" cy="155" r="26"/><circle cx="115" cy="185" r="24"/>
-          <circle cx="290" cy="225" r="32"/><circle cx="65" cy="315" r="26"/><circle cx="330" cy="375" r="28"/>
-        </g>
-        <g fill="#fbcfe8" opacity="0.55">
-          <circle cx="85" cy="105" r="14"/><circle cx="185" cy="115" r="16"/><circle cx="275" cy="145" r="18"/>
-          <circle cx="345" cy="260" r="15"/><circle cx="195" cy="220" r="14"/>
-        </g>
-      </svg>`;
+
+  // 2. САКУРА — Японские карточки-эма с датой-печатью
+  if (currentTheme === "sakura") {
+    return sorted.map(ex => {
+      const st = _examStats(ex);
+      const dp = _examDateParts(ex.date);
+      const extras = [st.filesCount ? `Файлов: ${st.filesCount}` : "", st.notesCount ? `Заметок: ${st.notesCount}` : ""].filter(Boolean).join(" · ");
+      return `
+        <div class="sakura-card ${st.allDone ? "done" : ""}" onclick="openExam('${ex.id}', false)">
+          <div class="sakura-main">
+            <div class="row" style="margin-bottom:2px;">
+              <div class="title">${escapeHtml(ex.subject)}</div>
+            </div>
+            <div class="meta">${escapeHtml(ex.type || "Зачёт")}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""} · ${daysLeftLabel(ex.date)}</div>
+            ${ex.note ? `<div class="ex-note-inline">${escapeHtml(ex.note)}</div>` : ""}
+            <div class="ex-prog-bar"><div class="ex-prog-fill ${st.allDone ? "done" : ""}" style="width:${st.pct}%;"></div></div>
+            <div class="ex-meta-row">
+              <span>Готово: ${st.doneCount}/${st.topics.length}</span>
+              <span>${extras}</span>
+            </div>
+          </div>
+          <div class="sakura-stamp">
+            <div class="sakura-stamp-day">${dp.day}</div>
+            <div class="sakura-stamp-mon">${dp.mon}</div>
+          </div>
+        </div>`;
+    }).join("");
   }
-  if (theme === "cyberpunk") {
-    return `
-      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="cyberSun" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fde047"/><stop offset="48%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9333ea"/>
-          </linearGradient>
-        </defs>
-        <circle cx="200" cy="285" r="118" fill="url(#cyberSun)" opacity="0.42" />
-        <g fill="#090312" opacity="0.85">
-          <rect x="70" y="295" width="260" height="6"/><rect x="70" y="314" width="260" height="8"/>
-          <rect x="70" y="336" width="260" height="10"/><rect x="70" y="360" width="260" height="14"/>
-        </g>
-        <line x1="0" y1="385" x2="400" y2="385" stroke="#22d3ee" stroke-width="2" opacity="0.6" />
-        <polygon points="10,385 75,325 130,385" fill="rgba(34,211,238,0.12)" stroke="rgba(34,211,238,0.45)" stroke-width="1.5"/>
-        <polygon points="260,385 335,310 395,385" fill="rgba(217,70,239,0.12)" stroke="rgba(217,70,239,0.45)" stroke-width="1.5"/>
-      </svg>`;
+
+  // 3. КИБЕРПАНК — Тактический HUD со скошенным углом
+  if (currentTheme === "cyberpunk") {
+    return sorted.map((ex, i) => {
+      const st = _examStats(ex);
+      const d = formatIsoDate(ex.date);
+      const cls = st.allDone ? "done" : (st.isUrgent ? "urgent" : "");
+      const statusTxt = st.allDone ? "READY" : (st.isUrgent ? "URGENT" : "ACTIVE");
+      const filledSegs = Math.round(st.pct / 10);
+      const segs = Array.from({ length: 10 }, (_, k) => `<div class="cyber-seg ${k < filledSegs ? "on" : ""}"></div>`).join("");
+      const extras = [st.filesCount ? `FILE:${st.filesCount}` : "", st.notesCount ? `NOTE:${st.notesCount}` : ""].filter(Boolean).join(" ");
+      return `
+        <div class="cyber-card ${cls}" onclick="openExam('${ex.id}', false)">
+          <div class="cyber-head">
+            <span class="cyber-id">EX-0${i + 1} // ${d}${ex.room ? ` // RM ${escapeHtml(ex.room)}` : ""}</span>
+            <span class="cyber-status">${statusTxt}</span>
+          </div>
+          <div class="title">${escapeHtml(ex.subject)}</div>
+          <div class="meta">${escapeHtml(ex.type || "Зачёт")} · ${daysLeftLabel(ex.date)}</div>
+          ${ex.note ? `<div class="ex-note-inline">${escapeHtml(ex.note)}</div>` : ""}
+          <div class="cyber-segs">${segs}</div>
+          <div class="ex-meta-row" style="font-family:var(--font-mono); font-size:11px;">
+            <span>PROGRESS ${st.doneCount}/${st.topics.length} (${st.pct}%)</span>
+            <span>${extras}</span>
+          </div>
+        </div>`;
+    }).join("");
   }
-  if (theme === "session") {
-    return `
-      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <radialGradient id="fireGlow" cx="50%" cy="75%" r="55%">
-            <stop offset="0%" stop-color="rgba(251,146,60,0.45)"/><stop offset="100%" stop-color="rgba(251,146,60,0)"/>
-          </radialGradient>
-        </defs>
-        <circle cx="200" cy="430" r="175" fill="url(#fireGlow)" />
-        <path d="M200 325 C240 385 268 410 245 475 C225 505 175 505 155 475 C132 410 160 385 200 325 Z" fill="#ea580c" opacity="0.82" />
-        <path d="M200 365 C226 405 240 432 224 475 C212 492 188 492 176 475 C160 432 174 405 200 365 Z" fill="#facc15" opacity="0.9" />
-        <rect x="132" y="480" width="136" height="16" rx="7" fill="#5c2810" transform="rotate(-9 200 488)" />
-        <rect x="132" y="480" width="136" height="16" rx="7" fill="#7c3615" transform="rotate(9 200 488)" />
-      </svg>`;
+
+  // 4. РЕЖИМ СЕССИИ — Дашборд выживания
+  if (currentTheme === "session") {
+    let totalT = 0, doneT = 0, readyExams = 0;
+    sorted.forEach(ex => {
+      const st = _examStats(ex);
+      totalT += st.topics.length;
+      doneT += st.doneCount;
+      if (st.allDone) readyExams++;
+    });
+    const totalPct = totalT ? Math.round((doneT / totalT) * 100) : 0;
+    const summaryHtml = `
+      <div class="session-summary">
+        <div class="session-summary-grid">
+          <div><div class="session-stat-val">${totalPct}%</div><div class="session-stat-lbl">Готовность</div></div>
+          <div><div class="session-stat-val">${doneT}/${totalT}</div><div class="session-stat-lbl">Тем выучено</div></div>
+          <div><div class="session-stat-val">${readyExams}/${sorted.length}</div><div class="session-stat-lbl">Закрыто</div></div>
+        </div>
+        <div class="ex-prog-bar" style="margin-top:11px;"><div class="ex-prog-fill ${totalPct === 100 ? "done" : ""}" style="width:${totalPct}%;"></div></div>
+      </div>`;
+    const listHtml = sorted.map(ex => {
+      const st = _examStats(ex);
+      const d = formatIsoDate(ex.date);
+      const cls = st.allDone ? "done" : (st.isUrgent ? "urgent" : "");
+      let numStr = "—", unitStr = d;
+      if (st.allDone) { numStr = "OK"; unitStr = "готово"; }
+      else if (st.diff !== null) {
+        if (st.diff < 0) { numStr = "—"; unitStr = "прошёл"; }
+        else if (st.diff === 0) { numStr = "0"; unitStr = "сегодня"; }
+        else { numStr = String(st.diff); unitStr = st.diff === 1 ? "день" : (st.diff < 5 ? "дня" : "дней"); }
+      }
+      const extras = [st.filesCount ? `Файлов: ${st.filesCount}` : "", st.notesCount ? `Заметок: ${st.notesCount}` : ""].filter(Boolean).join(" · ");
+      return `
+        <div class="session-card ${cls}" onclick="openExam('${ex.id}', false)">
+          <div class="session-days-box">
+            <div class="session-days-num">${numStr}</div>
+            <div class="session-days-unit">${unitStr}</div>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div class="title">${escapeHtml(ex.subject)}</div>
+            <div class="meta">${escapeHtml(ex.type || "Зачёт")} · ${d}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""}</div>
+            ${ex.note ? `<div class="ex-note-inline">${escapeHtml(ex.note)}</div>` : ""}
+            <div class="ex-prog-bar"><div class="ex-prog-fill ${st.allDone ? "done" : ""}" style="width:${st.pct}%;"></div></div>
+            <div class="ex-meta-row">
+              <span>Тем: ${st.doneCount}/${st.topics.length}</span>
+              <span>${extras}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    return summaryHtml + listHtml;
   }
-  if (theme === "matrix") {
-    const lines = (coords || []).map(p => {
-      const tx = (p.x / 100) * 400;
-      const ty = (p.y / 100) * 560;
-      return `<line x1="200" y1="62" x2="${tx.toFixed(0)}" y2="${ty.toFixed(0)}" stroke="rgba(34,197,94,0.4)" stroke-width="1.5" stroke-dasharray="4 4" />`;
+
+  // 5. МАТРИЦА — Чистый терминал
+  if (currentTheme === "matrix") {
+    const rows = sorted.map(ex => {
+      const st = _examStats(ex);
+      const d = formatIsoDate(ex.date);
+      const tag = st.allDone ? "[OK]" : (st.isUrgent ? "[!!]" : "[..]");
+      const filled = Math.round(st.pct / 10);
+      const bar = "█".repeat(filled) + "░".repeat(10 - filled);
+      const extras = [st.filesCount ? `files=${st.filesCount}` : "", st.notesCount ? `notes=${st.notesCount}` : ""].filter(Boolean).join("  ");
+      return `
+        <div class="matrix-row ${st.isUrgent ? "urgent" : ""}" onclick="openExam('${ex.id}', false)">
+          <div class="row">
+            <div class="title" style="font-size:14px;"><span class="matrix-tag">${tag}</span>${escapeHtml(ex.subject)}</div>
+            <span class="time" style="margin:0; color:var(--gold);">${d}</span>
+          </div>
+          <div class="meta" style="font-size:12px;">type="${escapeHtml(ex.type || "Зачёт")}"${ex.room ? `  room=${escapeHtml(ex.room)}` : ""}  ${extras}</div>
+          ${ex.note ? `<div class="meta" style="color:var(--text); margin-top:4px;"># ${escapeHtml(ex.note)}</div>` : ""}
+          <div class="matrix-ascii">[${bar}] ${st.doneCount}/${st.topics.length} (${st.pct}%) · ${daysLeftLabel(ex.date)}</div>
+        </div>`;
     }).join("");
     return `
-      <svg class="scene-bg-svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet">
-        ${lines}
-        <rect x="145" y="34" width="110" height="34" rx="6" fill="rgba(2,24,10,0.92)" stroke="#22c55e" stroke-width="1.5" />
-        <text x="200" y="56" text-anchor="middle" fill="#4ade80" font-size="13" font-family="monospace" font-weight="700">[ ROOT_SRV ]</text>
-      </svg>`;
+      <div class="matrix-shell">
+        <div class="matrix-bar">
+          <span>~/session/exams</span>
+          <span>${sorted.length} targets</span>
+        </div>
+        ${rows}
+      </div>`;
   }
-  return "";
+
+  // 6. МИНИМАЛИЗМ (и режим списка для Новогодней)
+  return sorted.map(ex => {
+    const st = _examStats(ex);
+    const d = formatIsoDate(ex.date);
+    const extras = [st.filesCount ? `Файлов: ${st.filesCount}` : "", st.notesCount ? `Заметок: ${st.notesCount}` : ""].filter(Boolean).join(" · ");
+    return `
+      <div class="card clickable" onclick="openExam('${ex.id}', false)">
+        <div class="row">
+          <div class="title">${escapeHtml(ex.subject)}</div>
+          <span class="badge ${st.isUrgent ? "urgent" : ""}">${daysLeftLabel(ex.date)}</span>
+        </div>
+        <div class="meta">${escapeHtml(ex.type || "Зачёт")} · ${d}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""}</div>
+        ${ex.note ? `<div class="ex-note-inline">${escapeHtml(ex.note)}</div>` : ""}
+        <div class="ex-prog-bar"><div class="ex-prog-fill ${st.allDone ? "done" : ""}" style="width:${st.pct}%;"></div></div>
+        <div class="ex-meta-row">
+          <span>Выучено тем: ${st.doneCount} из ${st.topics.length}</span>
+          <span>${extras}</span>
+        </div>
+      </div>`;
+  }).join("");
 }
 
 function renderExams() {
@@ -2280,34 +2376,17 @@ function renderExams() {
   const cardsWrap = document.getElementById("exams-cards-wrap");
 
   const sorted = [...EXAMS].sort((a, b) => a.date.localeCompare(b.date));
+  cardsWrap.innerHTML = renderThemedExamsList(sorted);
 
-  if (!sorted.length) {
-    cardsWrap.innerHTML = `<div class="card">Зачётов пока нет.</div>`;
-  } else {
-    cardsWrap.innerHTML = sorted.map(ex => {
-      const topics = ex.topics || [];
-      const filesCount = (ex.files || []).length;
-      const notesCount = (ex.notes || []).length + (ex.note ? 1 : 0);
-      const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
-      const d = formatIsoDate(ex.date);
-      return `
-        <div class="card clickable" onclick="openExam('${ex.id}', false)">
-          <div class="row">
-            <div class="title">${escapeHtml(ex.subject)}</div>
-            <span class="badge">${daysLeftLabel(ex.date)}</span>
-          </div>
-          <div class="meta">${escapeHtml(ex.type || "Зачёт")} · ${d}${ex.room ? ` · ауд. ${escapeHtml(ex.room)}` : ""}</div>
-          ${ex.note ? `<div class="meta" style="color:#fde68a;">📌 ${escapeHtml(ex.note)}</div>` : ""}
-          <div class="meta" style="color: var(--gold);">
-            Выучено тем: ${doneCount} из ${topics.length}${filesCount ? ` · 📎 ${filesCount}` : ""}${notesCount ? ` · 📝 ${notesCount}` : ""}
-          </div>
-        </div>
-      `;
-    }).join("");
+  if (currentTheme !== "newyear") {
+    if (bgWrap) bgWrap.innerHTML = "";
+    layer.innerHTML = "";
+    emptyCard.classList.add("hidden");
+    return;
   }
 
-  const coords = getSceneCoordinates(currentTheme, sorted.length);
-  if (bgWrap) bgWrap.innerHTML = getSceneBgSvg(currentTheme, coords);
+  const coords = getSceneCoordinates("newyear", sorted.length);
+  if (bgWrap) bgWrap.innerHTML = getSceneBgSvg("newyear");
 
   if (!sorted.length) {
     layer.innerHTML = "";
@@ -2316,119 +2395,24 @@ function renderExams() {
   }
   emptyCard.classList.add("hidden");
 
-  const planetGrads = [
-    "radial-gradient(circle at 30% 30%, #93c5fd, #2563eb 62%, #1e1b4b 100%)",
-    "radial-gradient(circle at 30% 30%, #f9a8d4, #9333ea 62%, #2e1065 100%)",
-    "radial-gradient(circle at 30% 30%, #fde68a, #ea580c 62%, #431407 100%)",
-    "radial-gradient(circle at 30% 30%, #67e8f9, #0891b2 62%, #083344 100%)",
-    "radial-gradient(circle at 30% 30%, #fca5a5, #dc2626 62%, #450a0a 100%)"
-  ];
-
   layer.innerHTML = sorted.map((ex, i) => {
-    const topics = ex.topics || [];
-    const doneCount = topics.filter((_, idx) => storage[`ex_${ex.id}_${idx}`]).length;
-    const allDone = topics.length > 0 && doneCount === topics.length;
-    const diff = daysUntil(ex.date);
-    const isUrgent = diff !== null && diff >= 0 && diff <= 1 && !allDone;
+    const st = _examStats(ex);
     const dShort = formatIsoDate(ex.date);
     const pos = coords[i];
     const delay = ((i * 0.45) % 2.5).toFixed(2);
-    const hasNotes = Boolean(ex.note || (ex.notes || []).length);
-    const marks = `${(ex.files || []).length ? "📎" : ""}${hasNotes ? "📝" : ""}`;
+    const marks = `${st.filesCount ? "📎" : ""}${st.notesCount ? "📝" : ""}`;
     const shortName = escapeHtml(shortSubjectName(ex.subject));
+    const bTheme = st.allDone ? BAUBLE_THEMES[5] : BAUBLE_THEMES[i % (BAUBLE_THEMES.length - 1)];
 
-    if (currentTheme === "cosmos") {
-      const grad = allDone
-        ? "radial-gradient(circle at 30% 30%, #6ee7b7, #059669 62%, #064e3b 100%)"
-        : planetGrads[i % planetGrads.length];
-      return `
-        <div class="scene-item scene-planet ${isUrgent ? "urgent" : ""}"
-             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
-             data-color="#38bdf8"
-             onclick="triggerSceneExam('${ex.id}', this, 'cosmos')">
-          <div class="planet-body" style="background:${grad};">
-            ${i % 2 === 0 ? `<div class="planet-ring"></div>` : ""}
-            <div class="bauble-date">${dShort}</div>
-            <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
-          </div>
-          <div class="bauble-tag">${shortName}</div>
-        </div>`;
-    }
-
-    if (currentTheme === "sakura") {
-      return `
-        <div class="scene-item scene-lantern ${isUrgent ? "urgent" : ""}"
-             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
-             data-color="#f472b6"
-             onclick="triggerSceneExam('${ex.id}', this, 'sakura')">
-          <div class="lantern-string"></div>
-          <div class="lantern-cap"></div>
-          <div class="lantern-body ${allDone ? "done" : ""}">
-            <div class="bauble-date">${dShort}</div>
-            <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
-          </div>
-          <div class="lantern-cap"></div>
-          <div class="lantern-tassel"></div>
-          <div class="bauble-tag">${shortName}</div>
-        </div>`;
-    }
-
-    if (currentTheme === "cyberpunk") {
-      return `
-        <div class="scene-item scene-cyberchip ${allDone ? "done" : ""} ${isUrgent ? "urgent" : ""}"
-             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
-             data-color="#22d3ee"
-             onclick="triggerSceneExam('${ex.id}', this, 'cyberpunk')">
-          <div class="cyber-hex">
-            <div class="cyber-hex-inner">
-              <div class="bauble-date">${dShort}</div>
-              <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
-            </div>
-          </div>
-          <div class="bauble-tag" style="margin-top:3px; border-color:rgba(34,211,238,0.55);">${shortName}</div>
-        </div>`;
-    }
-
-    if (currentTheme === "session") {
-      return `
-        <div class="scene-item scene-flameorb ${allDone ? "done" : ""} ${isUrgent ? "urgent" : ""}"
-             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
-             data-color="#fb923c"
-             onclick="triggerSceneExam('${ex.id}', this, 'session')">
-          <div class="flame-sphere">
-            <div class="bauble-date">${dShort}</div>
-            <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
-          </div>
-          <div class="bauble-tag">${shortName}</div>
-        </div>`;
-    }
-
-    if (currentTheme === "matrix") {
-      const statusTxt = allDone ? "PWNED ✓" : (isUrgent ? "ALERT!" : `NODE_0${i + 1}`);
-      return `
-        <div class="scene-item scene-node ${allDone ? "done" : ""} ${isUrgent ? "urgent" : ""}"
-             style="left:${pos.x}%; top:${pos.y}%; animation-delay:-${delay}s;"
-             data-color="#22c55e"
-             onclick="triggerSceneExam('${ex.id}', this, 'matrix')">
-          <div class="node-box">
-            <div class="node-status">[${statusTxt}]</div>
-            <div class="bauble-date" style="margin-top:2px;">${shortName}</div>
-            <div class="bauble-prog">${dShort} · ${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
-          </div>
-        </div>`;
-    }
-
-    // По умолчанию: Новогодняя ёлка с шариками
-    const bTheme = allDone ? BAUBLE_THEMES[5] : BAUBLE_THEMES[i % (BAUBLE_THEMES.length - 1)];
     return `
-      <div class="bauble ${isUrgent ? "urgent" : ""}"
+      <div class="bauble ${st.isUrgent ? "urgent" : ""}"
            style="left: ${pos.x}%; top: ${pos.y}%; animation-delay: -${delay}s;"
            data-color="${bTheme.shard}"
            onclick="triggerBauble('${ex.id}', this)">
         <div class="bauble-cap"></div>
         <div class="bauble-sphere" style="background: ${bTheme.grad};">
           <div class="bauble-date">${dShort}</div>
-          <div class="bauble-prog">${doneCount}/${topics.length}${marks ? " " + marks : ""}</div>
+          <div class="bauble-prog">${st.doneCount}/${st.topics.length}${marks ? " " + marks : ""}</div>
         </div>
         <div class="bauble-tag">${shortName}</div>
       </div>`;
@@ -2832,25 +2816,49 @@ function renderHW() {
     }
     const sourceBadge = item.source === "moodle"
       ? `<span class="slots-pill" style="margin-left:0;">Moodle</span>`
-      : (item.source === "topic" ? `<span class="slots-pill" style="margin-left:0;">💬 Топик</span>` : "");
+      : (item.source === "topic" ? `<span class="slots-pill" style="margin-left:0;">Топик</span>` : "");
+
+    const files = Array.isArray(item.files) ? item.files : [];
+    const imgFiles = files.filter(isImageFile);
+    const docFiles = files.filter(f => !isImageFile(f));
+    let filesHtml = "";
+    if (files.length) {
+      const thumbsHtml = imgFiles.length
+        ? `<div class="hw-thumbs">${imgFiles.map((f, idx) => `
+            <button type="button" class="hw-thumb" onclick="event.preventDefault();event.stopPropagation();openHwLightbox('${item.id}', ${idx})">
+              <img src="${fileUrl(f.stored, f.name)}" loading="lazy" alt="" />
+            </button>`).join("")}</div>`
+        : "";
+      const docsHtml = docFiles.map(f => `
+        <button type="button" class="hw-file-chip" onclick="event.preventDefault();event.stopPropagation();openAttachedFile('${escapeAttr(f.stored)}', '${escapeAttr(f.name)}')">
+          <span>${fileTypeIcon(f.name)}</span>
+          <span class="hw-file-chip-name">${escapeHtml(f.name)}</span>
+          ${f.size ? `<span class="hw-file-chip-size">${formatBytes(f.size)}</span>` : ""}
+        </button>`).join("");
+      filesHtml = `<div class="hw-files-wrap">${thumbsHtml}${docsHtml}</div>`;
+    }
+
     return `
-      <div class="card row" style="align-items:flex-start;">
-        <label class="check-item" style="border-bottom:none; padding:0; flex:1; min-width:0;">
-          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
-          <div style="min-width:0;">
-            <div class="title ${checked ? "done-text" : ""}">${escapeHtml(item.subject)}</div>
-            <div class="meta ${checked ? "done-text" : ""}">${escapeHtml(item.text)}</div>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
-              <span class="time" style="margin:0;">Сдать до ${escapeHtml(item.deadline)}</span>
-              ${urgencyHtml}
-              ${sourceBadge}
+      <div class="card">
+        <div class="row" style="align-items:flex-start;">
+          <label class="check-item" style="border-bottom:none; padding:0; flex:1; min-width:0;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
+            <div style="min-width:0; flex:1;">
+              <div class="title ${checked ? "done-text" : ""}">${escapeHtml(item.subject)}</div>
+              <div class="meta ${checked ? "done-text" : ""}">${escapeHtml(item.text)}</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                <span class="time" style="margin:0;">Сдать до ${escapeHtml(item.deadline)}</span>
+                ${urgencyHtml}
+                ${sourceBadge}
+              </div>
             </div>
+          </label>
+          <div class="mini-actions">
+            <button class="edit-mini" onclick="openHwEditor('${item.id}')" title="Редактировать">✏️</button>
+            <button class="del-mini" onclick="deleteHW('${item.id}')" title="Удалить">🗑</button>
           </div>
-        </label>
-        <div class="mini-actions">
-          <button class="edit-mini" onclick="openHwEditor('${item.id}')" title="Редактировать">✏️</button>
-          <button class="del-mini" onclick="deleteHW('${item.id}')" title="Удалить">🗑</button>
         </div>
+        ${filesHtml}
       </div>
     `;
   }).join("");
@@ -2864,10 +2872,61 @@ function setQuickHwDate(daysAhead) {
   document.getElementById("hw-inp-deadline").value = toLocalISO(d);
 }
 
+function renderHwEditorFiles() {
+  const box = document.getElementById("hw-edit-files-list");
+  if (!box) return;
+  if (!editingHwFiles.length) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = editingHwFiles.map((f, idx) => `
+    <div class="material-file-row">
+      <div class="material-file-btn" style="cursor:default;">
+        <span class="material-file-name">${fileTypeIcon(f.name)} ${escapeHtml(f.name)}</span>
+        ${f.size ? `<span class="material-file-size">${formatBytes(f.size)}</span>` : ""}
+      </div>
+      <button type="button" class="del-mini" onclick="removeHwEditorFile(${idx})">✕</button>
+    </div>
+  `).join("");
+}
+
+function removeHwEditorFile(idx) {
+  editingHwFiles.splice(idx, 1);
+  renderHwEditorFiles();
+}
+
+async function handleHwFileUpload(input) {
+  const selected = Array.from(input.files || []);
+  if (!selected.length) return;
+  for (const file of selected) {
+    if (editingHwFiles.length >= 15) { showToast("Максимум 15 файлов на одно ДЗ"); break; }
+    showToast(`Загружаю ${file.name}...`);
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+      const res = await fetch(`${API_URL}/api/upload?scope=hw`, {
+        method: "POST",
+        headers: { "X-Telegram-Init-Data": tg?.initData || "" },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || "Ошибка загрузки файла"); continue; }
+      editingHwFiles.push(data.file);
+      renderHwEditorFiles();
+      showToast("Файл прикреплён ✓");
+    } catch (_) {
+      showToast("Ошибка сети при загрузке");
+    }
+  }
+  input.value = "";
+}
+
 function openHwEditor(hwId) {
   editingHwId = hwId;
   const isEdit = Boolean(hwId);
   document.getElementById("hw-modal-heading").textContent = isEdit ? "Редактировать ДЗ" : "Новое домашнее задание";
+  const fileInp = document.getElementById("hw-inp-files");
+  if (fileInp) fileInp.value = "";
 
   if (isEdit) {
     const item = HOMEWORK.find(h => h.id === hwId);
@@ -2876,12 +2935,15 @@ function openHwEditor(hwId) {
     document.getElementById("hw-inp-deadline").value = parseHwIso(item) || toLocalISO(new Date(Date.now() + 86400000));
     document.getElementById("hw-inp-deadline-time").value = item.deadline_time || "";
     document.getElementById("hw-inp-text").value = item.text || "";
+    editingHwFiles = [...(item.files || [])];
   } else {
     populateSubjectSelect("hw", null, false);
     setQuickHwDate(1);
     document.getElementById("hw-inp-deadline-time").value = "";
     document.getElementById("hw-inp-text").value = "";
+    editingHwFiles = [];
   }
+  renderHwEditorFiles();
   document.getElementById("hw-modal").classList.add("open");
 }
 
@@ -2890,7 +2952,7 @@ async function saveHwForm() {
   const deadline = document.getElementById("hw-inp-deadline").value.trim();
   const deadlineTime = document.getElementById("hw-inp-deadline-time").value.trim();
   const text = document.getElementById("hw-inp-text").value.trim();
-  if (!subject || !text) { showToast("Заполни предмет и текст ДЗ"); return; }
+  if (!subject || (!text && !editingHwFiles.length)) { showToast("Заполни предмет и текст (или прикрепи файл)"); return; }
 
   closeModal("hw-modal");
   showToast("Сохраняю ДЗ...");
@@ -2900,7 +2962,8 @@ async function saveHwForm() {
     subject,
     deadline: deadline || "скоро",
     deadline_time: deadlineTime,
-    text
+    text,
+    files: editingHwFiles
   });
   if (!data) return;
   HOMEWORK = data.homework || [];
