@@ -2830,9 +2830,9 @@ function renderHW() {
         urgencyHtml = `<span class="badge warn">Завтра${dTime ? ` до ${dTime}` : ""}</span>`;
       }
     }
-    const moodleBadge = item.source === "moodle"
+    const sourceBadge = item.source === "moodle"
       ? `<span class="slots-pill" style="margin-left:0;">Moodle</span>`
-      : "";
+      : (item.source === "topic" ? `<span class="slots-pill" style="margin-left:0;">💬 Топик</span>` : "");
     return `
       <div class="card row" style="align-items:flex-start;">
         <label class="check-item" style="border-bottom:none; padding:0; flex:1; min-width:0;">
@@ -2843,7 +2843,7 @@ function renderHW() {
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
               <span class="time" style="margin:0;">Сдать до ${escapeHtml(item.deadline)}</span>
               ${urgencyHtml}
-              ${moodleBadge}
+              ${sourceBadge}
             </div>
           </div>
         </label>
