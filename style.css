@@ -1176,6 +1176,52 @@ body:not(.scene-mode) #view-exams .tree-topbar { padding: 0; margin-bottom: 12px
   border-radius: var(--radius); padding: 11px 13px; margin-bottom: 9px;
 }
 
+/* Подвкладка «Сессия» (официальное расписание экзаменов) */
+.sess-header-card {
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 13px 14px; margin-bottom: 12px;
+}
+.sess-header-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 12px;
+  font-size: 12px; color: var(--hint); margin-top: 6px; font-variant-numeric: tabular-nums;
+}
+.sess-header-meta strong { color: var(--text); }
+.sess-exam-card {
+  display: flex; align-items: stretch; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 13px; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+}
+.sess-exam-card:active { transform: scale(0.99); background: var(--surface-2); }
+.sess-exam-card.urgent { border-color: rgba(244, 63, 94, 0.42); }
+.sess-exam-card.done { border-color: rgba(16, 185, 129, 0.4); }
+.sess-date-col {
+  width: 56px; flex-shrink: 0; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6px 4px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.sess-date-wd { font-size: 10px; font-weight: 600; color: var(--hint); text-transform: uppercase; }
+.sess-date-day { font-size: 20px; font-weight: 800; line-height: 1.05; color: var(--text); margin: 1px 0; }
+.sess-date-mon { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+.sess-exam-card.done .sess-date-mon { color: var(--pine); }
+.sess-exam-card.urgent .sess-date-mon { color: var(--danger); }
+.sess-teacher-line {
+  font-size: 12px; color: var(--gold); font-weight: 500; margin-top: 4px;
+}
+.sess-room-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 6px; font-size: 12px; color: var(--hint); font-variant-numeric: tabular-nums;
+}
+.sess-gap-line {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 14px; font-size: 11px; color: var(--hint); font-variant-numeric: tabular-nums;
+}
+.sess-gap-line::before, .sess-gap-line::after {
+  content: ""; flex: 1; height: 1px; background: var(--border);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .view.active, .modal-bg.open .modal { animation: none !important; }
 }

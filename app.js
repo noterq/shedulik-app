@@ -23,6 +23,70 @@ const BELL_SLOTS = {
 
 const SCENE_THEMES = new Set(["newyear"]);
 let forceExamListMode = localStorage.getItem("study_exam_list_mode") === "1";
+let activeExamSub = "credits";
+
+const FALLBACK_SESSION_EXAMS = [
+  {
+    id: "sess_preview_1",
+    subject: "Физические основы информационной безопасности",
+    type: "Экзамен",
+    date: "2027-01-13",
+    time: "",
+    room: "0317",
+    teacher: "Константинов О.Г., к.ф.-м.н.",
+    is_session: true,
+    note: "",
+    notes: [],
+    topics: [],
+    files: [],
+    _preview: true
+  },
+  {
+    id: "sess_preview_2",
+    subject: "Информационные технологии",
+    type: "Экзамен",
+    date: "2027-01-18",
+    time: "",
+    room: "403/8",
+    teacher: "Голосов А.М.",
+    is_session: true,
+    note: "",
+    notes: [],
+    topics: [],
+    files: [],
+    _preview: true
+  },
+  {
+    id: "sess_preview_3",
+    subject: "Математический анализ",
+    type: "Экзамен",
+    date: "2027-01-22",
+    time: "",
+    room: "0406",
+    teacher: "Кислова И.И., к.т.н., доц.",
+    is_session: true,
+    note: "",
+    notes: [],
+    topics: [],
+    files: [],
+    _preview: true
+  },
+  {
+    id: "sess_preview_4",
+    subject: "Введение в специальность",
+    type: "Экзамен",
+    date: "2027-01-27",
+    time: "",
+    room: "0201-02-07",
+    teacher: "Щербинина И.А., к.п.н., доц.",
+    is_session: true,
+    note: "",
+    notes: [],
+    topics: [],
+    files: [],
+    _preview: true
+  }
+];
 
 function formatLessonTimeRange(startTime) {
   const slot = BELL_SLOTS[startTime];
@@ -547,15 +611,15 @@ function applyTheme(theme, persistCloud = true) {
     light: "Нажми на предмет, чтобы открыть список тем, заметки и файлы"
   };
   document.getElementById("exams-heading").textContent = examTitles[theme] || "Зачёты";
-  const hasScene = SCENE_THEMES.has(theme);
+  const hasScene = SCENE_THEMES.has(theme) && activeExamSub === "credits";
   const toggleViewBtn = document.getElementById("btn-toggle-exam-view");
   if (toggleViewBtn) {
     toggleViewBtn.classList.toggle("hidden", !hasScene);
     toggleViewBtn.textContent = forceExamListMode ? "Ёлка" : "Список";
   }
-  document.getElementById("exams-subtitle").textContent = (hasScene && !forceExamListMode)
-    ? (examSubs[theme] || examSubs.minimal)
-    : (examSubs[theme] || examSubs.minimal);
+  document.getElementById("exams-subtitle").textContent = activeExamSub === "session"
+    ? "Расписание экзаменов · нажми на экзамен для билетов, заметок и файлов"
+    : ((hasScene && !forceExamListMode) ? (examSubs[theme] || examSubs.minimal) : (examSubs[theme] || examSubs.minimal));
 
   document.querySelectorAll(".theme-option").forEach(btn => {
     const active = btn.dataset.themeOpt === theme;
@@ -569,8 +633,16 @@ function applyTheme(theme, persistCloud = true) {
 }
 
 function syncSceneModeClass() {
-  const showScene = SCENE_THEMES.has(currentTheme) && !forceExamListMode && currentTab === "exams";
+  const showScene = SCENE_THEMES.has(currentTheme) && !forceExamListMode && currentTab === "exams" && activeExamSub === "credits";
   document.body.classList.toggle("scene-mode", showScene);
+}
+
+function switchExamSub(sub, btn) {
+  haptic("select");
+  activeExamSub = sub;
+  document.getElementById("exsub-credits")?.classList.toggle("active", sub === "credits");
+  document.getElementById("exsub-session")?.classList.toggle("active", sub === "session");
+  applyTheme(currentTheme, false);
 }
 
 function toggleExamListView() {
@@ -2793,6 +2865,94 @@ function renderThemedExamsList(sorted) {
   }).join("");
 }
 
+function _examWeekdayShort(iso) {
+  if (!iso || !iso.includes("-")) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const wd = (dt.getDay() + 6) % 7;
+  return ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"][wd] || "";
+}
+
+function _daysBetweenIso(isoA, isoB) {
+  if (!isoA || !isoB) return null;
+  const [y1, m1, d1] = isoA.split("-").map(Number);
+  const [y2, m2, d2] = isoB.split("-").map(Number);
+  return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+}
+
+function renderSessionSchedule(sorted) {
+  if (!sorted.length) {
+    return `<div class="card">Экзаменов в расписании сессии пока нет.</div>`;
+  }
+  const nearest = sorted.find(ex => { const d = daysUntil(ex.date); return d !== null && d >= 0; });
+  const firstD = formatIsoDate(sorted[0].date);
+  const lastD = formatIsoDate(sorted[sorted.length - 1].date);
+  let totalT = 0, doneT = 0;
+  sorted.forEach(ex => {
+    const st = _examStats(ex);
+    totalT += st.topics.length;
+    doneT += st.doneCount;
+  });
+
+  const headerHtml = `
+    <div class="sess-header-card">
+      <div class="row">
+        <div class="title">Зимняя сессия · 20ибф.11</div>
+        <span class="badge">${sorted.length} ${pluralize(sorted.length, "экзамен", "экзамена", "экзаменов")}</span>
+      </div>
+      <div class="sess-header-meta">
+        <span>Период: <strong>11.01 — 30.01.2027</strong></span>
+        ${nearest ? `<span>Ближайший: <strong>${daysLeftLabel(nearest.date)}</strong></span>` : `<span><strong>Сессия завершена</strong></span>`}
+        ${totalT ? `<span>Выучено тем: <strong>${doneT}/${totalT}</strong></span>` : ""}
+      </div>
+    </div>`;
+
+  const cardsHtml = sorted.map((ex, idx) => {
+    const st = _examStats(ex);
+    const dp = _examDateParts(ex.date);
+    const wd = _examWeekdayShort(ex.date);
+    const cls = st.allDone ? "done" : (st.isUrgent ? "urgent" : "");
+    const extras = [st.filesCount ? `Файлов: ${st.filesCount}` : "", st.notesCount ? `Заметок: ${st.notesCount}` : ""].filter(Boolean).join(" · ");
+
+    let gapHtml = "";
+    if (idx > 0) {
+      const gap = _daysBetweenIso(sorted[idx - 1].date, ex.date);
+      if (gap !== null && gap > 0) {
+        gapHtml = `<div class="sess-gap-line">${gap} ${pluralize(gap, "день", "дня", "дней")} на подготовку</div>`;
+      }
+    }
+
+    return `
+      ${gapHtml}
+      <div class="sess-exam-card ${cls}" onclick="openExam('${ex.id}', false)">
+        <div class="sess-date-col">
+          <div class="sess-date-wd">${wd}</div>
+          <div class="sess-date-day">${dp.day}</div>
+          <div class="sess-date-mon">${dp.mon}</div>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div class="row" style="align-items:flex-start;">
+            <div class="title" style="flex:1; min-width:0;">${escapeHtml(ex.subject)}</div>
+            <span class="badge ${st.isUrgent ? "urgent" : ""}">${daysLeftLabel(ex.date)}</span>
+          </div>
+          ${ex.teacher ? `<div class="sess-teacher-line">${escapeHtml(ex.teacher)}</div>` : ""}
+          <div class="sess-room-row">
+            ${ex.room ? `<span>Ауд. <strong>${escapeHtml(ex.room)}</strong></span>` : ""}
+            ${ex.time ? `<span>· ${escapeHtml(ex.time)}</span>` : ""}
+            ${extras ? `<span>· ${extras}</span>` : ""}
+          </div>
+          ${ex.note ? `<div class="ex-note-inline">${escapeHtml(ex.note)}</div>` : ""}
+          ${st.topics.length ? `
+            <div class="ex-prog-bar"><div class="ex-prog-fill ${st.allDone ? "done" : ""}" style="width:${st.pct}%;"></div></div>
+            <div class="ex-meta-row"><span>Тем выучено: ${st.doneCount} из ${st.topics.length} (${st.pct}%)</span><span></span></div>
+          ` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  return headerHtml + cardsHtml;
+}
+
 function renderExams() {
   document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin());
   const layer = document.getElementById("baubles-layer");
@@ -2800,7 +2960,24 @@ function renderExams() {
   const emptyCard = document.getElementById("tree-empty");
   const cardsWrap = document.getElementById("exams-cards-wrap");
 
-  const sorted = [...EXAMS].sort((a, b) => a.date.localeCompare(b.date));
+  const creditItems = EXAMS.filter(e => !e.is_session).sort((a, b) => a.date.localeCompare(b.date));
+  const realSessionItems = EXAMS.filter(e => e.is_session).sort((a, b) => a.date.localeCompare(b.date));
+  const sessionItems = realSessionItems.length ? realSessionItems : FALLBACK_SESSION_EXAMS;
+
+  const credBtn = document.getElementById("exsub-credits");
+  const sessBtn = document.getElementById("exsub-session");
+  if (credBtn) credBtn.textContent = creditItems.length ? `Зачёты (${creditItems.length})` : "Зачёты";
+  if (sessBtn) sessBtn.textContent = sessionItems.length ? `Сессия (${sessionItems.length})` : "Сессия";
+
+  if (activeExamSub === "session") {
+    cardsWrap.innerHTML = renderSessionSchedule(sessionItems);
+    if (bgWrap) bgWrap.innerHTML = "";
+    layer.innerHTML = "";
+    emptyCard.classList.add("hidden");
+    return;
+  }
+
+  const sorted = creditItems;
   cardsWrap.innerHTML = renderThemedExamsList(sorted);
 
   if (currentTheme !== "newyear") {
@@ -2951,13 +3128,16 @@ function triggerBauble(examId, el) {
 }
 
 function openExam(id, withPop = false) {
-  const ex = EXAMS.find(e => e.id === id);
+  const ex = EXAMS.find(e => e.id === id) || FALLBACK_SESSION_EXAMS.find(e => e.id === id);
   if (!ex) return;
   openedExamId = id;
   document.getElementById("modal-title").textContent = ex.subject;
   const d = ex.date.split("-").reverse().join(".");
-  document.getElementById("modal-meta").textContent = `${ex.type || "Зачёт"} · ${d}${ex.room ? ` · ауд. ${ex.room}` : ""}`;
-  document.getElementById("exam-admin-bar").classList.toggle("hidden", !isAdmin());
+  const metaParts = [ex.type || "Зачёт", `${d}${ex.time ? ` ${ex.time}` : ""}`];
+  if (ex.room) metaParts.push(`ауд. ${ex.room}`);
+  if (ex.teacher) metaParts.push(ex.teacher);
+  document.getElementById("modal-meta").textContent = metaParts.join(" · ");
+  document.getElementById("exam-admin-bar").classList.toggle("hidden", !isAdmin() || Boolean(ex._preview));
 
   const exNoteEl = document.getElementById("modal-exam-note");
   if (ex.note) {
@@ -3099,7 +3279,10 @@ function openExamEditor(examId) {
   if (!isAdmin()) return;
   editingExamId = examId;
   const isEdit = Boolean(examId);
-  document.getElementById("exam-edit-heading").textContent = isEdit ? "Редактировать зачёт" : "Новый зачёт";
+  const defaultSession = activeExamSub === "session";
+  document.getElementById("exam-edit-heading").textContent = isEdit
+    ? "Редактировать запись"
+    : (defaultSession ? "Новый экзамен в сессию" : "Новый зачёт");
   document.getElementById("ex-inp-files").value = "";
 
   if (isEdit) {
@@ -3109,14 +3292,20 @@ function openExamEditor(examId) {
     document.getElementById("ex-inp-type").value = ex.type || "Зачёт";
     document.getElementById("ex-inp-date").value = ex.date || "";
     document.getElementById("ex-inp-room").value = ex.room || "";
+    document.getElementById("ex-inp-time").value = ex.time || "";
+    document.getElementById("ex-inp-teacher").value = ex.teacher || "";
+    document.getElementById("ex-inp-is-session").checked = Boolean(ex.is_session);
     document.getElementById("ex-inp-note").value = ex.note || "";
     document.getElementById("ex-inp-topics").value = (ex.topics || []).join("\n");
     editingExamFiles = [...(ex.files || [])];
   } else {
     populateSubjectSelect("ex", null, true);
-    document.getElementById("ex-inp-type").value = "Зачёт";
-    document.getElementById("ex-inp-date").value = toLocalISO(new Date());
+    document.getElementById("ex-inp-type").value = defaultSession ? "Экзамен" : "Зачёт";
+    document.getElementById("ex-inp-date").value = defaultSession ? "2027-01-13" : toLocalISO(new Date());
     document.getElementById("ex-inp-room").value = "";
+    document.getElementById("ex-inp-time").value = "";
+    document.getElementById("ex-inp-teacher").value = "";
+    document.getElementById("ex-inp-is-session").checked = defaultSession;
     document.getElementById("ex-inp-note").value = "";
     document.getElementById("ex-inp-topics").value = "";
     editingExamFiles = [];
@@ -3135,22 +3324,26 @@ async function saveExamForm() {
   const type = document.getElementById("ex-inp-type").value;
   const dateVal = document.getElementById("ex-inp-date").value;
   const room = document.getElementById("ex-inp-room").value.trim();
+  const timeVal = document.getElementById("ex-inp-time").value.trim();
+  const teacher = document.getElementById("ex-inp-teacher").value.trim();
+  const isSession = document.getElementById("ex-inp-is-session").checked;
   const note = document.getElementById("ex-inp-note").value.trim();
   const topics = document.getElementById("ex-inp-topics").value.split("\n").map(x => x.trim()).filter(Boolean);
   if (!subject || !dateVal) { showToast("Укажи предмет и дату"); return; }
 
   closeModal("exam-edit-modal");
-  showToast("Сохраняю зачёт...");
+  showToast("Сохраняю...");
   const data = await api("/api/exams", {
     action: editingExamId ? "edit" : "add",
     id: editingExamId,
-    subject, type, date: dateVal, room, note, topics,
+    subject, type, date: dateVal, time: timeVal, room, teacher, is_session: isSession, note, topics,
     files: editingExamFiles
   });
   if (!data) return;
   EXAMS = data.exams || [];
   renderExams();
-  showToast("Зачёт сохранён ✓");
+  haptic("success");
+  showToast("Сохранено ✓");
 }
 
 async function deleteCurrentExam() {

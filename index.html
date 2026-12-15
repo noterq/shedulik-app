@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=10" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -83,15 +83,19 @@
       <div id="lectures-content"></div>
     </section>
 
-    <!-- ВКЛАДКА 3: ЗАЧЁТЫ -->
+    <!-- ВКЛАДКА 3: ЗАЧЁТЫ И СЕССИЯ -->
     <section id="view-exams" class="view">
       <div class="tree-topbar">
-        <div class="header-row" style="margin-bottom: 2px;">
+        <div class="header-row" style="margin-bottom: 4px;">
           <h1 id="exams-heading">Зачёты</h1>
           <div class="top-tools">
             <button id="btn-toggle-exam-view" class="icon-chip" onclick="toggleExamListView()">Список</button>
-            <button id="btn-add-exam" class="tree-add-pill hidden" onclick="openExamEditor(null)">+ Зачёт</button>
+            <button id="btn-add-exam" class="tree-add-pill hidden" onclick="openExamEditor(null)">+ Добавить</button>
           </div>
+        </div>
+        <div class="pills segmented" style="margin: 6px 0 8px;">
+          <button class="pill active" id="exsub-credits" onclick="switchExamSub('credits', this)">Зачёты</button>
+          <button class="pill" id="exsub-session" onclick="switchExamSub('session', this)">Сессия</button>
         </div>
         <div id="exams-subtitle" class="sub" style="margin-bottom: 0;">Нажми на шарик, чтобы разбить и открыть зачёт</div>
       </div>
@@ -880,10 +884,24 @@
           <input id="ex-inp-date" type="date" />
         </div>
       </div>
-      <div class="field">
-        <label>Аудитория</label>
-        <input id="ex-inp-room" type="text" />
+      <div class="row">
+        <div class="field" style="flex:1.2;">
+          <label>Аудитория</label>
+          <input id="ex-inp-room" type="text" placeholder="Например: 0317" />
+        </div>
+        <div class="field" style="flex:1;">
+          <label>Время (необяз.)</label>
+          <input id="ex-inp-time" type="time" />
+        </div>
       </div>
+      <div class="field">
+        <label>Преподаватель (необязательно)</label>
+        <input id="ex-inp-teacher" type="text" placeholder="Например: Кислова И.И., к.т.н., доц." />
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--hint); margin-bottom:12px; cursor:pointer;">
+        <input id="ex-inp-is-session" type="checkbox" style="width:16px; height:16px; accent-color:var(--accent);" />
+        <span>Отображать в подвкладке «Сессия» (экзамены)</span>
+      </label>
       <div class="field">
         <label>Общая заметка / условия сдачи (автомат, формат, что принести)</label>
         <textarea id="ex-inp-note" rows="3" placeholder="Например: Автомат от 60 баллов, принести все лабы"></textarea>
@@ -1066,6 +1084,6 @@
     </div>
   </div>
 
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>
