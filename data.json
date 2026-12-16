@@ -472,7 +472,13 @@
       "teacher": "Маликова",
       "is_session": true,
       "note": "",
-      "notes": [],
+      "notes": [
+        {
+          "id": "en_1797388633422_ce76",
+          "text": "Половину в этот день идет",
+          "created_at": "16.12 12:37"
+        }
+      ],
       "topics": [],
       "files": []
     }
