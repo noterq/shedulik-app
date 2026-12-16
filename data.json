@@ -460,6 +460,21 @@
       "notes": [],
       "topics": [],
       "files": []
+    },
+    {
+      "id": "ex_11",
+      "num": 11,
+      "subject": "Физические основы информационной безопасности",
+      "type": "Экзамен",
+      "date": "2027-01-12",
+      "time": "",
+      "room": "0317",
+      "teacher": "Маликова",
+      "is_session": true,
+      "note": "",
+      "notes": [],
+      "topics": [],
+      "files": []
     }
   ],
   "homework": [
