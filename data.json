@@ -536,17 +536,6 @@
       "source": "moodle"
     },
     {
-      "id": "hw_26",
-      "num": 26,
-      "deadline": "17.12 10:33",
-      "deadline_iso": "2026-12-17",
-      "deadline_time": "10:33",
-      "subject": "Информационные технологии",
-      "text": "Промежуточная аттестация закрывается",
-      "moodle_uid": "114149@course.msun.ru",
-      "source": "moodle"
-    },
-    {
       "id": "hw_27",
       "num": 27,
       "deadline": "19.12 22:00",
