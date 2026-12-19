@@ -405,7 +405,10 @@
           "created_at": "13.12 02:09"
         }
       ],
-      "note": ""
+      "note": "",
+      "time": "",
+      "teacher": "",
+      "is_session": false
     },
     {
       "id": "ex_7",
