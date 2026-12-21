@@ -390,7 +390,7 @@ const StudyPlan = (() => {
   }
 
   function rerender(keepFocus = false) {
-    const wrap = document.getElementById("exams-cards-wrap");
+    const wrap = document.getElementById("lectures-plan-pane");
     if (!wrap) return;
     let selStart = null;
     if (keepFocus) {

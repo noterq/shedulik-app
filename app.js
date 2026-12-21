@@ -24,6 +24,7 @@ const BELL_SLOTS = {
 const SCENE_THEMES = new Set(["newyear"]);
 let forceExamListMode = localStorage.getItem("study_exam_list_mode") === "1";
 let activeExamSub = "credits";
+let activeLectureSub = "files";
 
 const FALLBACK_SESSION_EXAMS = [
   {
@@ -620,13 +621,11 @@ function applyTheme(theme, persistCloud = true) {
   }
   const addExamBtn = document.getElementById("btn-add-exam");
   if (addExamBtn) {
-    addExamBtn.classList.toggle("hidden", !isAdmin() || activeExamSub === "plan");
+    addExamBtn.classList.toggle("hidden", !isAdmin());
   }
-  document.getElementById("exams-subtitle").textContent = activeExamSub === "plan"
-    ? "Все дисциплины, курсовые, практики и семестры на 6 лет обучения"
-    : (activeExamSub === "session"
-      ? "Расписание экзаменов · нажми на экзамен для билетов, заметок и файлов"
-      : (examSubs[theme] || examSubs.minimal));
+  document.getElementById("exams-subtitle").textContent = activeExamSub === "session"
+    ? "Расписание экзаменов · нажми на экзамен для билетов, заметок и файлов"
+    : (examSubs[theme] || examSubs.minimal);
 
   document.querySelectorAll(".theme-option").forEach(btn => {
     const active = btn.dataset.themeOpt === theme;
@@ -649,14 +648,31 @@ function switchExamSub(sub, btn) {
   activeExamSub = sub;
   document.getElementById("exsub-credits")?.classList.toggle("active", sub === "credits");
   document.getElementById("exsub-session")?.classList.toggle("active", sub === "session");
-  document.getElementById("exsub-plan")?.classList.toggle("active", sub === "plan");
   applyTheme(currentTheme, false);
 }
 
+function switchLectureSub(sub, btn) {
+  haptic("select");
+  activeLectureSub = sub === "plan" ? "plan" : "files";
+  const isPlan = activeLectureSub === "plan";
+  document.getElementById("lecsub-files")?.classList.toggle("active", !isPlan);
+  document.getElementById("lecsub-plan")?.classList.toggle("active", isPlan);
+  document.getElementById("lectures-files-pane")?.classList.toggle("hidden", isPlan);
+  document.getElementById("lectures-plan-pane")?.classList.toggle("hidden", !isPlan);
+  document.getElementById("btn-add-lecture")?.classList.toggle("hidden", isPlan);
+  const subEl = document.getElementById("lectures-subtitle");
+  if (subEl) {
+    subEl.textContent = isPlan
+      ? "Все дисциплины, курсовые, практики и семестры на 6 лет обучения"
+      : "Конспекты, фото, PDF и презентации по предметам";
+  }
+  renderLectures();
+}
+
 function openStudyPlanTab() {
-  const tabBtn = document.querySelector('.tab-btn[data-tab="exams"]');
-  switchTab("exams", tabBtn);
-  switchExamSub("plan", document.getElementById("exsub-plan"));
+  const tabBtn = document.querySelector('.tab-btn[data-tab="lectures"]');
+  switchTab("lectures", tabBtn);
+  switchLectureSub("plan", document.getElementById("lecsub-plan"));
 }
 
 function toggleExamListView() {
@@ -2101,7 +2117,7 @@ function jumpToLectureFolder(subject) {
   document.getElementById("lec-search").value = "";
   const tabBtn = document.querySelector('.tab-btn[data-tab="lectures"]');
   switchTab("lectures", tabBtn);
-  renderLectures();
+  switchLectureSub("files", document.getElementById("lecsub-files"));
 }
 
 function renderLectureCard(lec, showSubject = false) {
@@ -2139,6 +2155,15 @@ function renderLectureCard(lec, showSubject = false) {
 }
 
 function renderLectures() {
+  if (activeLectureSub === "plan") {
+    const planPane = document.getElementById("lectures-plan-pane");
+    if (planPane) {
+      planPane.innerHTML = typeof StudyPlan !== "undefined"
+        ? StudyPlan.renderHtml()
+        : `<div class="card">Учебный план загружается…</div>`;
+    }
+    return;
+  }
   const box = document.getElementById("lectures-content");
   const query = (document.getElementById("lec-search")?.value || "").trim().toLowerCase();
 
@@ -2971,7 +2996,7 @@ function renderSessionSchedule(sorted) {
 }
 
 function renderExams() {
-  document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin() || activeExamSub === "plan");
+  document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin());
   const layer = document.getElementById("baubles-layer");
   const bgWrap = document.getElementById("scene-bg-wrap");
   const emptyCard = document.getElementById("tree-empty");
@@ -2985,16 +3010,6 @@ function renderExams() {
   const sessBtn = document.getElementById("exsub-session");
   if (credBtn) credBtn.textContent = creditItems.length ? `Зачёты (${creditItems.length})` : "Зачёты";
   if (sessBtn) sessBtn.textContent = sessionItems.length ? `Сессия (${sessionItems.length})` : "Сессия";
-
-  if (activeExamSub === "plan") {
-    cardsWrap.innerHTML = typeof StudyPlan !== "undefined"
-      ? StudyPlan.renderHtml()
-      : `<div class="card">Учебный план загружается…</div>`;
-    if (bgWrap) bgWrap.innerHTML = "";
-    layer.innerHTML = "";
-    emptyCard.classList.add("hidden");
-    return;
-  }
 
   if (activeExamSub === "session") {
     cardsWrap.innerHTML = renderSessionSchedule(sessionItems);

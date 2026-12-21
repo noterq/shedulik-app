@@ -105,7 +105,7 @@
       <div id="schedule-list"></div>
     </section>
 
-    <!-- ВКЛАДКА 2: МАТЕРИАЛЫ (ПАПКИ С ФОТО И ЛЮБЫМИ ФАЙЛАМИ) -->
+    <!-- ВКЛАДКА 2: МАТЕРИАЛЫ (ПАПКИ С ФОТО, ФАЙЛЫ И УЧЕБНЫЙ ПЛАН) -->
     <section id="view-lectures" class="view">
       <div class="header-row">
         <h1>Материалы</h1>
@@ -113,14 +113,21 @@
           <button class="icon-chip" onclick="openGlobalSearch()" title="Поиск" aria-label="Поиск">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
-          <button class="tree-add-pill" onclick="openLectureEditor(null)">+ Добавить</button>
+          <button id="btn-add-lecture" class="tree-add-pill" onclick="openLectureEditor(null)">+ Добавить</button>
         </div>
       </div>
-      <div class="sub">Конспекты, фото, PDF и презентации по предметам</div>
-      <input id="lec-search" class="search-box" type="search"
-             placeholder="Поиск: например «лекция 8 матан» или имя файла..."
-             oninput="renderLectures()" />
-      <div id="lectures-content"></div>
+      <div class="pills segmented" style="margin: 2px 0 8px;">
+        <button class="pill active" id="lecsub-files" onclick="switchLectureSub('files', this)">Файлы</button>
+        <button class="pill" id="lecsub-plan" onclick="switchLectureSub('plan', this)">Учебный план</button>
+      </div>
+      <div id="lectures-subtitle" class="sub">Конспекты, фото, PDF и презентации по предметам</div>
+      <div id="lectures-files-pane">
+        <input id="lec-search" class="search-box" type="search"
+               placeholder="Поиск: например «лекция 8 матан» или имя файла..."
+               oninput="renderLectures()" />
+        <div id="lectures-content"></div>
+      </div>
+      <div id="lectures-plan-pane" class="hidden"></div>
     </section>
 
     <!-- ВКЛАДКА 3: ЗАЧЁТЫ И СЕССИЯ -->
@@ -136,7 +143,6 @@
         <div class="pills segmented" style="margin: 6px 0 8px;">
           <button class="pill active" id="exsub-credits" onclick="switchExamSub('credits', this)">Зачёты</button>
           <button class="pill" id="exsub-session" onclick="switchExamSub('session', this)">Сессия</button>
-          <button class="pill" id="exsub-plan" onclick="switchExamSub('plan', this)">План</button>
         </div>
         <div id="exams-subtitle" class="sub" style="margin-bottom: 0;">Нажми на шарик, чтобы разбить и открыть зачёт</div>
       </div>
@@ -1144,9 +1150,9 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=10"></script>
+  <script src="./study-day.js?v=11"></script>
   <script src="./studio.js?v=8"></script>
-  <script src="./study-plan.js?v=1"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./study-plan.js?v=2"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>
