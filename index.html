@@ -46,6 +46,8 @@
       <div id="unread-ann-banner" class="ann-banner hidden"></div>
       <div id="live-lesson-banner" class="live-banner hidden"></div>
 
+      <div id="data-status" class="sub" role="status"></div>
+      <div id="study-day" class="card"></div>
       <div id="week-info" class="sub">Загрузка...</div>
       <div class="pills segmented">
         <button class="pill" id="btn-even" onclick="setWeek('even')">Знаменатель (чёт.)</button>
@@ -1084,6 +1086,14 @@
     </div>
   </div>
 
-  <script src="./app.js?v=12"></script>
+  <style>
+    #study-day:empty { display:none }
+    #study-day { line-height:1.55; overflow-wrap:anywhere }
+    #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
+    #study-day label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 }
+    #study-day select { max-width:48%; padding:8px; border-radius:10px; font:inherit }
+  </style>
+  <script src="./study-day.js?v=1"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
