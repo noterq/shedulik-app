@@ -1,9 +1,9 @@
 // Refresh the entry page on navigation, including clients with older HTML.
 const scope = self.registration.scope;
 const prefix = 'shedulik-shell:' + scope + ':';
-const version = prefix + '6';
+const version = prefix + '7';
 const urlFor = path => new URL(path, scope).href;
-const assets = ['index.html','style.css?v=11','study-day.js?v=6','app.js?v=14','studio.js?v=6'].map(urlFor);
+const assets = ['index.html','style.css?v=12','study-day.js?v=6','app.js?v=14','studio.js?v=7'].map(urlFor);
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);
@@ -31,7 +31,7 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(version);
     try {
       // Use a fixed same-origin URL, without forwarding Telegram query parameters.
-      const source = entry ? target + '?v=6' : target;
+      const source = entry ? target + '?v=7' : target;
       const res = await fetch(source, {cache:entry || legacy ? 'reload' : 'default'});
       if (res.ok) {
         if (entry && !res.redirected) {

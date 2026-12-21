@@ -1,5 +1,5 @@
 // Only timetable fields are retained. Never persist the API response or Telegram credentials.
-const STUDY_BUILD = 6;
+const STUDY_BUILD = 7;
 const StudyDay = (() => {
   const key = name => 'study.v2.' + (CURRENT_USER_ID || 'guest') + '.' + name;
   function read(name, fallback) {

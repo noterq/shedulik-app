@@ -6,7 +6,16 @@ const Studio = (() => {
   try { Object.assign(prefs, JSON.parse(localStorage.getItem('study.visual.1') || '{}')); } catch {}
   const enabled = k => prefs[k] !== false;
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let ready = false, mood = '', lastMinute = '', petTimer;
+  let ready = false, mood = '', lastMinute = '', petTimer, petPhrase = -1;
+  const petLines = {
+    sleep:['Мур… Отдыхаем!','Пары закончились. Я пошёл спать.','Ещё пять минуточек…'],
+    learn:['Тихо, идёт пара!','Я ничего не понял, но записал.','А это будет на экзамене?'],
+    focus:['Лапки на стол. Работаем!','Я охраняю твой фокус.','Ещё немного — и перерыв!'],
+    happy:['Все задания готовы!','Горжусь тобой!','Теперь заслуженный отдых.'],
+    wait:['Успеем на пару!','Пора размять лапки.','Проверим аудиторию?'],
+    break:['Перемена! Можно выдохнуть.','Кофе?','Главное — успеть в столовую.'],
+    deadline:['Дедлайн уже рядом. Я чувствую.','Давай сделаем это сейчас?','Кажется, мы что-то забыли.']
+  };
   function save() {
     try { localStorage.setItem('study.visual.1',JSON.stringify(prefs)); } catch {}
   }
@@ -24,6 +33,7 @@ const Studio = (() => {
     byId('ux-color').value = prefs.color || getComputedStyle(document.body).getPropertyValue('--accent').trim();
     byId('ux-color-reset').disabled = !prefs.color;
     if (!enabled('island')) byId('ux-pill').open=false;
+    if (!enabled('pet')) byId('ux-bubble').hidden=true;
     refresh();
   }
   function mount() {
@@ -56,12 +66,18 @@ const Studio = (() => {
     byId('ux-color').oninput=e=>{prefs.color=e.target.value;apply();save();};
     byId('ux-color-reset').onclick=()=>{delete prefs.color;apply();save();};
     byId('ux-pet').onclick=()=>{
+      if (!enabled('pet')) return;
       haptic('light');
       clearTimeout(petTimer);
       const bubble = byId('ux-bubble');
-      bubble.textContent = ({sleep:'Мур… Отдыхаем!',learn:'Тихо, идёт пара!',focus:'Лапки на стол. Работаем!',happy:'Все задания готовы!',wait:'Успеем на пару!'})[mood];
+      const lines = petLines[mood] || petLines.sleep;
+      petPhrase = (petPhrase + 1) % lines.length;
+      bubble.textContent = lines[petPhrase];
       bubble.hidden=false;
-      petTimer=setTimeout(()=>bubble.hidden=true,2300);
+      byId('ux-pet').classList.remove('petted');
+      void byId('ux-pet').offsetWidth;
+      if (!reduced() && enabled('motion')) byId('ux-pet').classList.add('petted');
+      petTimer=setTimeout(()=>{bubble.hidden=true;byId('ux-pet').classList.remove('petted');},3200);
     };
     document.addEventListener('click',e=>{
       if (!byId('ux-pill').contains(e.target)) byId('ux-pill').open=false;
@@ -81,7 +97,10 @@ const Studio = (() => {
     const pending=HOMEWORK.filter(a=>!storage[a.id]).length;
     const done=HOMEWORK.length>0 && pending===0;
     const focus=pomoTimer && pomoMode==='work';
-    mood=focus?'focus':x?'learn':done?'happy':next?'wait':'sleep';
+    const today = s.todayISO;
+    const dueSoon = HOMEWORK.some(a => !storage[a.id] && typeof parseHwIso === 'function' &&
+      [today, toLocalISO(new Date(now.getTime()+86400000))].includes(parseHwIso(a)));
+    mood=focus?'focus':x?'learn':done?'happy':dueSoon?'deadline':next && next.inMin > 30?'break':next?'wait':'sleep';
     byId('ux-pet').dataset.mood=mood;
     const none = !navigator.onLine || /Офлайн|Резервная|Не удалось/.test(byId('data-status').textContent);
     const cancelled = Object.keys(CANCELS).filter(k=>k.startsWith(s.todayISO+'|')).length;
