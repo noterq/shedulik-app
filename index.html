@@ -171,6 +171,7 @@
       </div>
       <div class="pills segmented">
         <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">Преподы</button>
+        <button class="pill" id="subtab-roster" onclick="switchGroupSub('roster', this)">Список групп</button>
         <button class="pill" id="subtab-ann" onclick="switchGroupSub('ann', this)">Объявления<span id="ann-unread-badge" class="unread-count-pill hidden"></span></button>
         <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">Доклады</button>
         <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">Бригады</button>
@@ -179,6 +180,9 @@
       <div id="group-teachers">
         <button id="btn-add-teacher" class="add-btn hidden" onclick="openTeacherEditor(null)">+ Добавить преподавателя</button>
         <div id="teachers-list"></div>
+      </div>
+      <div id="group-roster" class="hidden">
+        <div id="group-roster-list" class="card">Откройте приложение в Telegram, чтобы увидеть список группы.</div>
       </div>
 
       <div id="group-ann" class="hidden">
@@ -1135,8 +1139,8 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=8"></script>
+  <script src="./study-day.js?v=9"></script>
   <script src="./studio.js?v=8"></script>
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

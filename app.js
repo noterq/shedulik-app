@@ -3677,16 +3677,50 @@ async function deleteHW(id) {
   showToast("ДЗ удалено");
 }
 
-// ───────── Вкладка ГРУППА: Преподаватели, Объявления, Доклады, Бригады ─────────
+// ───────── Вкладка ГРУППА: Преподаватели, список группы, объявления, доклады, бригады ─────────
 function switchGroupSub(sub, btn) {
   haptic("select");
-  ["teachers", "ann", "topics", "teams"].forEach(s => {
+  ["teachers", "roster", "ann", "topics", "teams"].forEach(s => {
     const el = document.getElementById(`group-${s}`);
     if (el) el.classList.toggle("hidden", s !== sub);
   });
   document.querySelectorAll("#view-group .pill").forEach(p => p.classList.remove("active"));
   if (btn) btn.classList.add("active");
+  if (sub === "roster") loadGroupRoster();
   if (typeof Studio !== "undefined") Studio.refresh();
+}
+
+async function loadGroupRoster() {
+  const box = document.getElementById("group-roster-list");
+  box.textContent = "Загружаю список группы…";
+  if (!tg?.initData) {
+    box.textContent = "Список доступен участникам группы внутри Telegram.";
+    return;
+  }
+  try {
+    const res = await fetch(`${API_URL}/api/group_roster`, {
+      headers: {"X-Telegram-Init-Data": tg.initData}, cache: "no-store"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    box.replaceChildren();
+    for (const group of data.groups || []) {
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = `Группа ${group.name}`;
+      box.append(title);
+      const list = document.createElement("ol");
+      for (const person of group.members || []) {
+        const item = document.createElement("li");
+        item.textContent = person;
+        list.append(item);
+      }
+      box.append(list);
+    }
+    if (!box.children.length) box.textContent = "Список группы пока не загружен на сервер.";
+  } catch {
+    box.textContent = "Не удалось получить приватный список группы.";
+  }
 }
 
 function isAnnReadByMe(ann) {

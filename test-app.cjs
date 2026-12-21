@@ -62,6 +62,8 @@ const run = code => vm.runInContext(code,context);
   assert.equal(node('study-day').children.length, 1);
   assert.ok(![...local.values()].join('').includes('DO_NOT_CACHE'));
   for (const tab of ['hw','group','lectures','exams','schedule']) run('switchTab("'+tab+'")');
+  run('switchGroupSub("roster", null)');
+  assert.match(node('group-roster-list').textContent,/доступен участникам группы/);
   context.fetch = async()=>{throw Error('offline')};
   await run('StudyDay.load()');
   assert.match(node('data-status').textContent,/Офлайн/);
