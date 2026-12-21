@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=14" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -136,6 +136,7 @@
         <div class="pills segmented" style="margin: 6px 0 8px;">
           <button class="pill active" id="exsub-credits" onclick="switchExamSub('credits', this)">Зачёты</button>
           <button class="pill" id="exsub-session" onclick="switchExamSub('session', this)">Сессия</button>
+          <button class="pill" id="exsub-plan" onclick="switchExamSub('plan', this)">План</button>
         </div>
         <div id="exams-subtitle" class="sub" style="margin-bottom: 0;">Нажми на шарик, чтобы разбить и открыть зачёт</div>
       </div>
@@ -169,9 +170,9 @@
       <div class="header-row">
         <h1>Группа</h1>
       </div>
-      <div class="pills segmented">
+      <div class="pills segmented group-tabs">
         <button class="pill active" id="subtab-teachers" onclick="switchGroupSub('teachers', this)">Преподы</button>
-        <button class="pill" id="subtab-roster" onclick="switchGroupSub('roster', this)">Список групп</button>
+        <button class="pill" id="subtab-roster" onclick="switchGroupSub('roster', this)">Состав</button>
         <button class="pill" id="subtab-ann" onclick="switchGroupSub('ann', this)">Объявления<span id="ann-unread-badge" class="unread-count-pill hidden"></span></button>
         <button class="pill" id="subtab-topics" onclick="switchGroupSub('topics', this)">Доклады</button>
         <button class="pill" id="subtab-teams" onclick="switchGroupSub('teams', this)">Бригады</button>
@@ -182,7 +183,10 @@
         <div id="teachers-list"></div>
       </div>
       <div id="group-roster" class="hidden">
-        <div id="group-roster-list" class="card">Откройте приложение в Telegram, чтобы увидеть список группы.</div>
+        <input id="roster-search" class="search-box" type="search"
+               placeholder="Поиск по фамилии или группе..."
+               oninput="renderGroupRoster()" />
+        <div id="group-roster-list"></div>
       </div>
 
       <div id="group-ann" class="hidden">
@@ -213,10 +217,11 @@
       <!-- Быстрые инструменты -->
       <div class="card">
         <div class="time" style="margin-bottom: 8px;">Инструменты</div>
-        <div class="btn-row" style="margin-bottom: 0;">
+        <div class="btn-row" style="margin-bottom: 8px;">
           <button class="secondary-btn" style="flex:1;" onclick="exportCalendarIcs()">Экспорт пар (.ics)</button>
           <button class="secondary-btn" style="flex:1;" onclick="openGlobalSearch()">Общий поиск</button>
         </div>
+        <button class="secondary-btn" style="width:100%;" onclick="openStudyPlanTab()">Учебный план (10.05.04 · 11 семестров)</button>
         <div id="cloud-sync-status" class="meta" style="margin-top: 8px;">Синхронизация галочек: проверка...</div>
       </div>
 
@@ -1139,8 +1144,9 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=9"></script>
+  <script src="./study-day.js?v=10"></script>
   <script src="./studio.js?v=8"></script>
-  <script src="./app.js?v=15"></script>
+  <script src="./study-plan.js?v=1"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>

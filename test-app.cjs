@@ -24,6 +24,7 @@ const run = code => vm.runInContext(code,context);
 (async()=>{
   run(fs.readFileSync('study-day.js','utf8'));
   run(fs.readFileSync('studio.js','utf8'));
+  run(fs.readFileSync('study-plan.js','utf8'));
   await run(fs.readFileSync('app.js','utf8'));
   assert.equal(run('StudyDay.compare({"a":"101"},{"a":"202"})[0]'),'a · 101 → 202');
   assert.equal(run('StudyDay.compare({a:"x"},{a:"x"}).length'),0);
@@ -64,6 +65,9 @@ const run = code => vm.runInContext(code,context);
   for (const tab of ['hw','group','lectures','exams','schedule']) run('switchTab("'+tab+'")');
   run('switchGroupSub("roster", null)');
   assert.match(node('group-roster-list').textContent,/доступен участникам группы/);
+  run('switchExamSub("plan", null)');
+  assert.match(node('exams-cards-wrap').innerHTML,/10\.05\.04/);
+  assert.match(node('exams-cards-wrap').innerHTML,/Математический анализ/);
   context.fetch = async()=>{throw Error('offline')};
   await run('StudyDay.load()');
   assert.match(node('data-status').textContent,/Офлайн/);

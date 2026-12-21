@@ -618,9 +618,15 @@ function applyTheme(theme, persistCloud = true) {
     toggleViewBtn.classList.toggle("hidden", !hasScene);
     toggleViewBtn.textContent = forceExamListMode ? "Ёлка" : "Список";
   }
-  document.getElementById("exams-subtitle").textContent = activeExamSub === "session"
-    ? "Расписание экзаменов · нажми на экзамен для билетов, заметок и файлов"
-    : ((hasScene && !forceExamListMode) ? (examSubs[theme] || examSubs.minimal) : (examSubs[theme] || examSubs.minimal));
+  const addExamBtn = document.getElementById("btn-add-exam");
+  if (addExamBtn) {
+    addExamBtn.classList.toggle("hidden", !isAdmin() || activeExamSub === "plan");
+  }
+  document.getElementById("exams-subtitle").textContent = activeExamSub === "plan"
+    ? "Все дисциплины, курсовые, практики и семестры на 6 лет обучения"
+    : (activeExamSub === "session"
+      ? "Расписание экзаменов · нажми на экзамен для билетов, заметок и файлов"
+      : (examSubs[theme] || examSubs.minimal));
 
   document.querySelectorAll(".theme-option").forEach(btn => {
     const active = btn.dataset.themeOpt === theme;
@@ -643,7 +649,14 @@ function switchExamSub(sub, btn) {
   activeExamSub = sub;
   document.getElementById("exsub-credits")?.classList.toggle("active", sub === "credits");
   document.getElementById("exsub-session")?.classList.toggle("active", sub === "session");
+  document.getElementById("exsub-plan")?.classList.toggle("active", sub === "plan");
   applyTheme(currentTheme, false);
+}
+
+function openStudyPlanTab() {
+  const tabBtn = document.querySelector('.tab-btn[data-tab="exams"]');
+  switchTab("exams", tabBtn);
+  switchExamSub("plan", document.getElementById("exsub-plan"));
 }
 
 function toggleExamListView() {
@@ -2958,7 +2971,7 @@ function renderSessionSchedule(sorted) {
 }
 
 function renderExams() {
-  document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin());
+  document.getElementById("btn-add-exam").classList.toggle("hidden", !isAdmin() || activeExamSub === "plan");
   const layer = document.getElementById("baubles-layer");
   const bgWrap = document.getElementById("scene-bg-wrap");
   const emptyCard = document.getElementById("tree-empty");
@@ -2972,6 +2985,16 @@ function renderExams() {
   const sessBtn = document.getElementById("exsub-session");
   if (credBtn) credBtn.textContent = creditItems.length ? `Зачёты (${creditItems.length})` : "Зачёты";
   if (sessBtn) sessBtn.textContent = sessionItems.length ? `Сессия (${sessionItems.length})` : "Сессия";
+
+  if (activeExamSub === "plan") {
+    cardsWrap.innerHTML = typeof StudyPlan !== "undefined"
+      ? StudyPlan.renderHtml()
+      : `<div class="card">Учебный план загружается…</div>`;
+    if (bgWrap) bgWrap.innerHTML = "";
+    layer.innerHTML = "";
+    emptyCard.classList.add("hidden");
+    return;
+  }
 
   if (activeExamSub === "session") {
     cardsWrap.innerHTML = renderSessionSchedule(sessionItems);
@@ -3690,36 +3713,74 @@ function switchGroupSub(sub, btn) {
   if (typeof Studio !== "undefined") Studio.refresh();
 }
 
+let GROUP_ROSTER_DATA = null;
+
+function renderGroupRoster() {
+  const box = document.getElementById("group-roster-list");
+  if (!box || !Array.isArray(GROUP_ROSTER_DATA)) return;
+  const q = (document.getElementById("roster-search")?.value || "").trim().toLowerCase();
+
+  const cards = [];
+  for (const group of GROUP_ROSTER_DATA) {
+    const allMembers = Array.isArray(group.members) ? group.members : [];
+    const gName = String(group.name || "");
+    const groupMatches = q && gName.toLowerCase().includes(q);
+    const indexed = allMembers
+      .map((person, idx) => ({ num: idx + 1, name: String(person || "") }))
+      .filter(it => !q || groupMatches || it.name.toLowerCase().includes(q));
+    if (!indexed.length) continue;
+
+    const countLbl = q && indexed.length !== allMembers.length
+      ? `${indexed.length} из ${allMembers.length}`
+      : `${allMembers.length} чел.`;
+
+    cards.push(`
+      <div class="card roster-card">
+        <div class="roster-head">
+          <div class="title">Группа ${escapeHtml(gName)}</div>
+          <span class="roster-count">${countLbl}</span>
+        </div>
+        <div class="roster-list">
+          ${indexed.map(it => `
+            <div class="roster-row">
+              <span class="roster-num">${String(it.num).padStart(2, "0")}</span>
+              <span class="roster-name">${escapeHtml(it.name)}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `);
+  }
+
+  if (!cards.length) {
+    box.innerHTML = `<div class="card"><div class="meta" style="margin-top:0;">${q ? "По этому запросу никого не найдено." : "Список группы пока не загружен на сервер."}</div></div>`;
+    return;
+  }
+  box.innerHTML = cards.join("");
+}
+
 async function loadGroupRoster() {
   const box = document.getElementById("group-roster-list");
-  box.textContent = "Загружаю список группы…";
+  if (!box) return;
   if (!tg?.initData) {
     box.textContent = "Список доступен участникам группы внутри Telegram.";
     return;
   }
+  if (Array.isArray(GROUP_ROSTER_DATA) && GROUP_ROSTER_DATA.length) {
+    renderGroupRoster();
+    return;
+  }
+  box.innerHTML = `<div class="card"><div class="meta" style="margin-top:0;">Загружаю список группы…</div></div>`;
   try {
     const res = await fetch(`${API_URL}/api/group_roster`, {
       headers: {"X-Telegram-Init-Data": tg.initData}, cache: "no-store"
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    box.replaceChildren();
-    for (const group of data.groups || []) {
-      const title = document.createElement("div");
-      title.className = "title";
-      title.textContent = `Группа ${group.name}`;
-      box.append(title);
-      const list = document.createElement("ol");
-      for (const person of group.members || []) {
-        const item = document.createElement("li");
-        item.textContent = person;
-        list.append(item);
-      }
-      box.append(list);
-    }
-    if (!box.children.length) box.textContent = "Список группы пока не загружен на сервер.";
+    GROUP_ROSTER_DATA = Array.isArray(data.groups) ? data.groups : [];
+    renderGroupRoster();
   } catch {
-    box.textContent = "Не удалось получить приватный список группы.";
+    box.innerHTML = `<div class="card"><div class="meta" style="margin-top:0;">Не удалось получить приватный список группы.</div></div>`;
   }
 }
 
