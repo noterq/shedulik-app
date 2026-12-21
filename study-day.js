@@ -165,6 +165,6 @@ const StudyDay = (() => {
     }
   }, {passive:true});
   if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
-    navigator.serviceWorker.register('./sw.js').catch(() => console.warn('Кэш оболочки недоступен'));
+    navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(() => console.warn('Кэш оболочки недоступен'));
   }
 })();
