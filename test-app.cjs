@@ -5,7 +5,7 @@ const noop = () => {};
 const local = new Map();
 const nodes = new Map();
 function el() {
-  return {children:[], style:{setProperty:noop},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},
+  return {children:[], style:{setProperty:noop,removeProperty:noop},dataset:{},classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},
     append(x){this.children.push(x)},add:noop,replaceChildren(){this.children=[]},
     querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,setAttribute:noop,removeAttribute:noop};
 }
@@ -14,7 +14,7 @@ function node(id) { if (id.includes('canvas')) return {getContext:()=>new Proxy(
   return nodes.get(id);
 }
 const context = vm.createContext({
-  console, requestAnimationFrame:noop,AbortController,setTimeout,clearTimeout,setInterval:noop,
+  console, navigator:{onLine:true},getComputedStyle:()=>({getPropertyValue:()=>"#123456"}), requestAnimationFrame:noop,AbortController,setTimeout,clearTimeout,setInterval:noop,
   window:{addEventListener:noop,location:{search:''}}, location:{search:''},URLSearchParams,
   document:{createElement:el,getElementById:node,body:el(),documentElement:el(),querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop},
   localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},
@@ -23,12 +23,23 @@ const context = vm.createContext({
 const run = code => vm.runInContext(code,context);
 (async()=>{
   run(fs.readFileSync('study-day.js','utf8'));
+  run(fs.readFileSync('studio.js','utf8'));
   await run(fs.readFileSync('app.js','utf8'));
   assert.equal(run('StudyDay.compare({"a":"101"},{"a":"202"})[0]'),'a · 101 → 202');
   assert.equal(run('StudyDay.compare({a:"x"},{a:"x"}).length'),0);
   assert.equal(run('StudyDay.gaps([{time:"09:00"},{time:"12:20"}])[0]'),'10:30–12:20 · 110 мин');
   assert.equal(run('StudyDay.gaps([{time:"09:00"},{time:"10:40"}]).length'),0);
   assert.ok(local.size);
+  assert.equal(node('ux-switches').children.length,8);
+  assert.equal(node('ux-pet').dataset.mood,'sleep');
+  node('ux-color').value='#009966';
+  node('ux-color').oninput({target:node('ux-color')});
+  assert.equal(JSON.parse(local.get('study.visual.1')).color,'#009966');
+  node('ux-color-reset').onclick();
+  assert.ok(!JSON.parse(local.get('study.visual.1')).color);
+  run('pomoTimer=1;Studio.refresh()');
+  assert.match(node('ux-status').textContent,/Фокус/);
+  run('pomoTimer=null;Studio.refresh()');
   run('EXTRA_LESSONS=[{date:toLocalISO(new Date()),time:"09:00",subject:"Физика"}]; StudyDay.render()');
   assert.match(node('study-day').children[0].textContent, /занятий: 1/);
   assert.equal(node('study-day').children.length, 1);

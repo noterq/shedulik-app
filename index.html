@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=10" />
+  <link rel="stylesheet" href="./style.css?v=11" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -19,8 +19,25 @@
   </div>
 
   <main>
+    <div id="ux-top">
+      <details id="ux-pill"><summary><span id="ux-status">Расписание</span></summary><div id="ux-info"></div></details>
+      <button id="ux-pet" aria-label="Погладить кота Шедулика" type="button">
+        <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <path fill="#f7b96d" stroke="#563729" stroke-width="2" stroke-linejoin="round" d="M8 32 7 9Q7 6 11 8L25 17Q32 15 39 17L53 8Q57 6 57 10L56 32C65 65 0 65 8 32Z"/>
+          <path fill="#ec876e" d="m12 16 8 5-8 5zm40 0-8 5 8 5Z"/>
+          <path fill="#ce7948" d="m24 18 4-1-1 8zm6-1h5l-3 10zm7 0 4 1-4 7Z"/>
+          <ellipse cx="32" cy="43" rx="14" ry="9" fill="#ffedcc"/>
+          <g class="eyes" fill="#33231c"><ellipse cx="21" cy="33" rx="3" ry="4"/><ellipse cx="43" cy="33" rx="3" ry="4"/></g>
+          <g stroke="#563729" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M27 42q3 4 5 0 2 4 5 0M30 39h4l-2 2Z"/><path class="nap" d="M17 33q4 5 8 0m14 0q4 5 8 0"/></g>
+          <path class="book" d="M13 46q12-1 19 5 8-6 19-5v12q-9-1-19 4-10-5-19-4Z" fill="var(--accent)" stroke="#fff"/>
+          <path class="heart" d="M47 18C25 3 44-3 47 6 53-3 66 4 47 18" fill="#f54972"/>
+        </svg>
+      </button>
+      <span id="ux-bubble" role="status" hidden></span>
+    </div>
     <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
     <section id="view-schedule" class="view active">
+      <div id="ux-hi"></div>
       <div class="header-row">
         <h1 id="sched-heading">Расписание</h1>
         <div class="top-tools">
@@ -293,9 +310,12 @@
         </label>
       </div>
 
-      <!-- 7 тем оформления -->
+      <!-- Галерея тем -->
       <div class="card">
         <div class="time" style="margin-bottom: 8px;">Оформление</div>
+        <div id="ux-gallery"></div>
+        <div class="ux-colors"><label for="ux-color">Акцент</label><input id="ux-color" type="color"><button id="ux-color-reset" type="button">Сбросить</button></div>
+        <div id="ux-switches"></div>
 
         <button class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')">
           <div style="display:flex; align-items:center; gap:10px;">
@@ -1091,7 +1111,8 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=5"></script>
-  <script src="./app.js?v=13"></script>
+  <script src="./study-day.js?v=6"></script>
+  <script src="./studio.js?v=6"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>

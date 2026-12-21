@@ -1225,3 +1225,60 @@ body:not(.scene-mode) #view-exams .tree-topbar { padding: 0; margin-bottom: 12px
 @media (prefers-reduced-motion: reduce) {
   .view.active, .modal-bg.open .modal { animation: none !important; }
 }
+
+/* Interface controls */
+#ux-top {position:sticky;top:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:7px;pointer-events:none;padding:4px 0 9px}
+#ux-top>* {pointer-events:auto}
+#ux-hi,#ux-pill,#ux-pet,#ux-bubble {display:none}
+.ux-hello #ux-hi {display:block;font-size:13px;color:var(--hint);overflow-wrap:anywhere;margin:2px 0 4px}
+.ux-island #ux-pill {display:block;position:relative;max-width:calc(100% - 54px)}
+.ux-pet #ux-pet {display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--border-strong);cursor:pointer}
+.ux-pet #ux-bubble:not([hidden]) {display:block;position:absolute;top:100%;padding:9px 14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;font-size:13px}
+body:not(.ux-island):not(.ux-pet) #ux-top,body.scene-mode #ux-top {display:none}
+#ux-pill summary {display:flex;align-items:center;gap:9px;background:#101217;color:white;border-radius:28px;cursor:pointer;padding:10px 15px;box-shadow:0 4px 16px #0002,inset 0 0 0 1px #ffffff26;font-size:12px;font-weight:600}
+#ux-pill summary::-webkit-details-marker {display:none}
+#ux-status {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#ux-pill summary:before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--accent)}
+#ux-pill[data-kind=live] summary:before {background:#45e0a8}
+#ux-pill[data-kind=offline] summary:before {background:#ffba52}
+#ux-pill summary:after {content:"";width:5px;height:5px;border:solid #fff9;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);flex:none}
+#ux-info {white-space:pre-line;position:absolute;top:110%;left:50%;transform:translateX(-50%);width:min(310px,calc(100vw - 92px));font-size:13px;line-height:1.65;border-radius:18px;background:#101217;color:white;padding:14px;box-shadow:0 12px 36px #0005}
+.ux-glass .tabbar {left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 16px));bottom:max(9px,env(safe-area-inset-bottom));border:1px solid var(--border-strong);border-radius:25px;padding:7px 0;background:var(--surface);background:color-mix(in srgb,var(--surface) 79%,transparent);backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);box-shadow:0 8px 32px #0003,inset 0 1px #ffffff1c}
+body.ux-glass {padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.ux-glass .tabbar:before {content:"";position:absolute;pointer-events:none;left:0;width:calc(100% / 6);inset-block:4px;transform:translateX(var(--offset,0%)) scaleX(.94);background:var(--accent-soft);border-radius:20px}
+.ux-glass .tab-btn {position:relative;min-height:44px;font-size:clamp(8px,2.36vw,10px)}
+.ux-live .lesson-card-live {position:relative;overflow:hidden;box-shadow:0 0 22px var(--accent-soft)}
+.ux-live .lesson-card-live:after {content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--progress);background:var(--accent);border-radius:6px}
+.ux-live .ux-past {opacity:.68}
+#ux-gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:8px}
+#ux-gallery button {position:relative;display:block;min-width:0;padding:6px;margin:0;cursor:pointer;color:var(--text)}
+#ux-gallery .theme-swatch,#ux-gallery .meta {display:none}
+#ux-gallery .title {padding:6px 3px 2px;font-size:12px;overflow-wrap:anywhere}
+#ux-gallery .theme-check {position:absolute;right:10px;top:10px;color:var(--ink);background:var(--tile);border-radius:50%}
+.ux-preview {position:relative;display:grid;align-content:end;gap:5px;padding:10px;height:82px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--ink) 35%,transparent),transparent 70%),var(--tile)}
+.ux-preview b {position:absolute;top:5px;left:12px;color:var(--ink);font-size:17px}
+.ux-preview i {height:17px;border-radius:5px;border-left:3px solid var(--ink);background:linear-gradient(var(--ink),var(--ink)) 6px 50% / 42% 3px no-repeat,#8882}
+.ux-preview i:last-child {opacity:.55;width:82%}
+#ux-switches label,.ux-colors {display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;font-size:14px;border-bottom:1px solid var(--border)}
+#ux-switches input {accent-color:var(--accent);width:20px;height:20px;margin:0}
+#ux-color {width:46px;height:34px;padding:2px;border:none;background:none;cursor:pointer}
+#ux-color-reset {color:var(--text);background:var(--surface-2);padding:8px;border-radius:12px;border:0}
+#ux-color-reset:disabled {opacity:.55}
+.ux-colors label {flex:1}
+.ux-bit {position:absolute;top:0;width:7px;height:12px;border-radius:2px}
+#ux-pet .nap,#ux-pet .book,#ux-pet .heart {display:none}
+#ux-pet[data-mood=sleep] .nap,#ux-pet[data-mood=learn] .book,#ux-pet[data-mood=focus] .book,#ux-pet[data-mood=happy] .heart {display:block}
+#ux-pet[data-mood=sleep] .eyes {display:none}
+@keyframes uxIn {from{opacity:0;translate:0 6px}}
+@keyframes uxFloat {50%{transform:translateY(-2px) rotate(-4deg)}}
+@keyframes uxBeat {50%{box-shadow:0 0 0 4px #45e0a822}}
+@media(prefers-reduced-motion:no-preference){
+.ux-motion .tabbar:before {transition:transform .35s cubic-bezier(.2,.85,.3,1.18)}
+.ux-motion .view.active .card,.ux-motion #ux-pill[open] #ux-info {animation:uxIn .24s ease-out}
+.ux-motion button:not(.tab-btn) {transition:scale .2s ease-out,background-color .22s}
+.ux-motion button:active {scale:.96}
+.ux-motion #ux-pet svg {animation:uxFloat 3s ease-in-out infinite}
+.ux-motion #ux-pill[data-kind=live] summary:before {animation:uxBeat 2s infinite}
+.ux-motion .live-progress-fill {transition:width .6s}
+}
+body:not(.ux-motion) .view.active {animation:none}

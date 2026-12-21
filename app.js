@@ -522,6 +522,7 @@ function renderPomodoroBtn() {
   const ss = String(pomoSeconds % 60).padStart(2, "0");
   tm.textContent = `${pomoMode === "break" ? "☕ " : ""}${mm}:${ss}`;
   btn.classList.toggle("running", Boolean(pomoTimer));
+  if (typeof Studio !== "undefined") Studio.refresh();
 }
 
 function togglePomodoro() {
@@ -1410,6 +1411,8 @@ function renderSchedule() {
     const subjTeachers = TEACHERS.filter(tc => tc.subject === name);
     const teacherNames = subjTeachers.map(tc => tc.name).join(", ");
     const notes = getNotesForLesson(isoDate, t);
+    const finish = BELL_SLOTS[t]?.end ? parseTimeToMinutes(BELL_SLOTS[t].end) : parseTimeToMinutes(t)+LESSON_MINUTES;
+    const past = !isCancelled && (isoDate < todayISO || (isoDate === todayISO && finish <= now.getHours()*60+now.getMinutes()));
     const isLive = !isCancelled && liveState.status === "live" && liveState.todayISO === isoDate && liveState.time === t;
 
     let notesHtml = "";
@@ -1446,7 +1449,7 @@ function renderSchedule() {
     }
 
     return `
-      <div class="card clickable row ${isLive ? "lesson-card-live" : ""}" style="align-items:flex-start;"
+      <div class="card clickable row ${isLive ? "lesson-card-live" : past ? "ux-past" : ""}" style="align-items:flex-start;--progress:${isLive ? liveState.pct : 0}%;"
            onclick="openLessonDetail('${isoDate}', '${t}', '${escapeAttr(name)}', '${escapeAttr(room)}', false)">
         <div style="flex:1; min-width:0;">
           <div class="time">
@@ -3463,7 +3466,7 @@ function renderHW() {
       <div class="card">
         <div class="row" style="align-items:flex-start;">
           <label class="check-item" style="border-bottom:none; padding:0; flex:1; min-width:0;">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
+            <input type="checkbox" data-task="${escapeAttr(String(item.id))}" ${checked ? "checked" : ""} onchange="toggleHW('${item.id}', this.checked)" />
             <div style="min-width:0; flex:1;">
               <div class="title ${checked ? "done-text" : ""}">${escapeHtml(item.subject)}</div>
               <div class="meta ${checked ? "done-text" : ""}">${escapeHtml(item.text)}</div>
@@ -3486,7 +3489,9 @@ function renderHW() {
   }).join("");
 }
 
-function toggleHW(id, val) { haptic(val ? "success" : "light"); storage[id] = val; saveState(); renderHW(); }
+function toggleHW(id, val) { haptic(val ? "success" : "light"); storage[id] = val; saveState(); renderHW();
+  if (typeof Studio !== 'undefined') { Studio.refresh(); Studio.completed(id,val); }
+}
 
 function saveMaterialPersonalNote() {
   if (!openedLectureId) return;
@@ -3681,6 +3686,7 @@ function switchGroupSub(sub, btn) {
   });
   document.querySelectorAll("#view-group .pill").forEach(p => p.classList.remove("active"));
   if (btn) btn.classList.add("active");
+  if (typeof Studio !== "undefined") Studio.refresh();
 }
 
 function isAnnReadByMe(ann) {
@@ -4291,6 +4297,7 @@ async function init() {
   syncFromCloudStorage();
 
   await StudyDay.load();
+  if (typeof Studio !== "undefined") Studio.mount();
   document.getElementById("guest-banner").classList.toggle("hidden", SERVER_IS_MEMBER || isAdmin());
   activeWeek = getCurrentWeekType();
   renderSchedule();
