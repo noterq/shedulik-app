@@ -1,4 +1,5 @@
 // Only timetable fields are retained. Never persist the API response or Telegram credentials.
+const STUDY_BUILD = 5;
 const StudyDay = (() => {
   const key = name => 'study.v2.' + (CURRENT_USER_ID || 'guest') + '.' + name;
   function read(name, fallback) {
@@ -22,7 +23,7 @@ const StudyDay = (() => {
     } finally { clearTimeout(timeout); }
   }
 
-  const status = message => { document.getElementById('data-status').textContent = message; };
+  const status = message => { document.getElementById('data-status').textContent = message + ' · v' + STUDY_BUILD; };
   let offline = false;
   async function load() {
     const cached = read('schedule', null);
@@ -167,4 +168,33 @@ const StudyDay = (() => {
   if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
     navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(() => console.warn('Кэш оболочки недоступен'));
   }
+})();
+
+(() => {
+  let lastCheck = 0;
+  let offered = false;
+  async function checkVersion() {
+    if (document.hidden || offered || Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    try {
+      const res = await fetch('./version.json', {cache: 'no-store'});
+      if (!res.ok) return;
+      const {build} = await res.json();
+      if (!Number.isSafeInteger(build) || build <= STUDY_BUILD || offered) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pill';
+      button.textContent = 'Обновить приложение до v' + build;
+      button.onclick = () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', String(build));
+        window.location.replace(url.href);
+      };
+      document.getElementById('data-status').after(button);
+      offered = true;
+    } catch { /* Keep the current UI when offline. */ }
+  }
+  document.addEventListener('visibilitychange', checkVersion);
+  window.addEventListener('pageshow', checkVersion);
+  window.addEventListener('focus', checkVersion);
 })();
