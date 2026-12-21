@@ -1198,11 +1198,11 @@ function getLiveLessonState() {
   let next = null;
   for (const item of active) {
     const start = parseTimeToMinutes(item.time);
-    const end = start + LESSON_MINUTES;
+    const end = BELL_SLOTS[item.time]?.end ? parseTimeToMinutes(BELL_SLOTS[item.time].end) : start + LESSON_MINUTES;
     if (nowMin >= start && nowMin < end && !current) {
       const elapsed = nowMin - start;
       const left = end - nowMin;
-      const pct = Math.min(100, Math.max(4, Math.round((elapsed / LESSON_MINUTES) * 100)));
+      const pct = Math.min(100, Math.max(4, Math.round((elapsed / (end - start)) * 100)));
       current = {
         time: item.time,
         endStr: BELL_SLOTS[item.time]?.end || formatMinutesToHHMM(end),
@@ -1324,6 +1324,7 @@ function toggleScheduleEditMode() {
 }
 
 function renderSchedule() {
+  StudyDay.render();
   renderLiveLessonBanner();
   const liveState = getLiveLessonState();
   const realWeek = getCurrentWeekType();
@@ -4246,8 +4247,15 @@ function switchTab(name, btn) {
   syncSceneModeClass();
   if (name === "settings") renderSettings();
   else if (name === "lectures") renderLectures();
-  else if (name === "schedule") renderLiveLessonBanner();
-  else if (name === "group") renderAnnouncements();
+  else if (name === "schedule") renderSchedule();
+  else if (name === "hw") renderHW();
+  else if (name === "exams") renderExams();
+  else if (name === "group") {
+    renderTeachers();
+    renderAnnouncements();
+    renderTopicLists();
+    renderTeams();
+  }
 }
 
 function applyData(data) {
@@ -4282,43 +4290,11 @@ async function init() {
   applyTheme(currentTheme, false);
   syncFromCloudStorage();
 
-  let loaded = false;
-  if (API_URL) {
-    try {
-      const res = await fetch(`${API_URL}/api/data`, {
-        headers: { "X-Telegram-Init-Data": tg?.initData || "" },
-        cache: "no-store"
-      });
-      if (res.ok) {
-        applyData(await res.json());
-        loaded = true;
-      }
-    } catch (e) {
-      console.warn("API недоступен, загружаю резервный data.json", e);
-    }
-  }
-
-  if (!loaded) {
-    try {
-      const res = await fetch(`./data.json?v=${Date.now()}`);
-      if (res.ok) applyData(await res.json());
-    } catch (e) {
-      console.error("Ошибка загрузки data.json:", e);
-    }
-  }
-
+  await StudyDay.load();
   document.getElementById("guest-banner").classList.toggle("hidden", SERVER_IS_MEMBER || isAdmin());
-
   activeWeek = getCurrentWeekType();
   renderSchedule();
-  renderLectures();
-  renderExams();
-  renderHW();
-  renderTeachers();
-  renderAnnouncements();
-  renderTopicLists();
-  renderTeams();
-  renderSettings();
+  if (currentTab !== "schedule") switchTab(currentTab, document.querySelector(".tab-btn.active"));
 }
 
 init();
