@@ -116,7 +116,6 @@ const StudyDay = (() => {
     const box = document.getElementById('study-day');
     if (!box || !SCHEDULE?.even) return;
     const today = new Date(), iso = toLocalISO(today), items = lessons(today);
-    const marks = read('marks', {});
     const expanded = box.querySelector('details')?.open;
     box.replaceChildren();
     function add(parent, tag, label, cls) {
@@ -135,35 +134,10 @@ const StudyDay = (() => {
       for (const x of due.slice(0,3)) add(box,'div',parseHwIso(x).slice(5).split('-').reverse().join('.') +
         ' ' + (x.deadline_time || '') + ' · ' + x.subject);
     }
-    const details = add(box,'details','');
-    details.open = !!expanded;
-    add(details,'summary','Посещаемость');
-    add(details,'div','Отметки хранятся на этом устройстве. Процент считается по отмеченным занятиям.','sub');
-    for (const x of items) {
-      const id = JSON.stringify([iso,x.time,x.name]);
-      const row = add(details,'label',x.time + ' · ' + x.name + ' ');
-      const select = add(row,'select','');
-      for (const value of ['Без отметки','Был','Пропуск','Уважительная причина','Онлайн']) select.add(new Option(value,value));
-      select.value = marks[id] || 'Без отметки';
-      select.onchange = () => {
-        if (select.selectedIndex === 0) delete marks[id];
-        else marks[id] = select.value;
-        if (!write('marks', marks)) status('Не удалось сохранить отметку');
-        render();
-      };
-    }
-    const totals = new Map();
-    for (const [id, value] of Object.entries(marks)) {
-      const subject = JSON.parse(id)[2];
-      const count = totals.get(subject) || [0,0];
-      count[1]++;
-      if (['Был','Онлайн'].includes(value)) count[0]++;
-      totals.set(subject,count);
-    }
-    for (const [name,[yes,n]] of totals) add(details,'div',name + ' · ' + yes + '/' + n + ' · ' + Math.round(100*yes/n) + '%');
     const changes = read('changes', []).filter(x=>x.slice(0,10)>=iso);
     if (changes.length) {
       const log = add(box,'details','');
+      log.open = !!expanded;
       add(log,'summary','Изменения на неделю · ' + changes.length);
       for (const line of changes) add(log,'div',line);
     }

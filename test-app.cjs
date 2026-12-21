@@ -14,7 +14,7 @@ function node(id) { if (id.includes('canvas')) return {getContext:()=>new Proxy(
   return nodes.get(id);
 }
 const context = vm.createContext({
-  console, requestAnimationFrame:noop,AbortController,setTimeout,clearTimeout,setInterval:noop,Option:class {},
+  console, requestAnimationFrame:noop,AbortController,setTimeout,clearTimeout,setInterval:noop,
   window:{addEventListener:noop,location:{search:''}}, location:{search:''},URLSearchParams,
   document:{createElement:el,getElementById:node,body:el(),documentElement:el(),querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop},
   localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},
@@ -30,12 +30,8 @@ const run = code => vm.runInContext(code,context);
   assert.equal(run('StudyDay.gaps([{time:"09:00"},{time:"10:40"}]).length'),0);
   assert.ok(local.size);
   run('EXTRA_LESSONS=[{date:toLocalISO(new Date()),time:"09:00",subject:"Физика"}]; StudyDay.render()');
-  const details = node('study-day').children.find(e=>e.children.some(x=>x.textContent==='Посещаемость'));
-  const select = details.children.at(-1).children[0];
-  select.selectedIndex=1;
-  select.value='Был';
-  select.onchange();
-  assert.ok([...local.values()].some(x=>x.includes('Был')));
+  assert.match(node('study-day').children[0].textContent, /занятий: 1/);
+  assert.equal(node('study-day').children.length, 1);
   assert.ok(![...local.values()].join('').includes('DO_NOT_CACHE'));
   for (const tab of ['hw','group','lectures','exams','schedule']) run('switchTab("'+tab+'")');
   context.fetch = async()=>{throw Error('offline')};

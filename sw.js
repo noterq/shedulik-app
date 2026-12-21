@@ -1,7 +1,7 @@
 // Cache only the static shell. Telegram parameters, API data and files stay out.
 const prefix = 'shedulik-shell:' + self.registration.scope + ':';
-const version = prefix + '1';
-const assets = ['index.html','style.css?v=10','study-day.js?v=2','app.js?v=13']
+const version = prefix + '2';
+const assets = ['index.html','style.css?v=10','study-day.js?v=3','app.js?v=13']
   .map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(assets)));
