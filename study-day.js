@@ -98,6 +98,20 @@ const StudyDay = (() => {
     write('week', {dates,slots});
   }
 
+  function gaps(items) {
+    const result = [];
+    let end = null;
+    for (const item of items) {
+      const start = parseTimeToMinutes(item.time);
+      if (end !== null && start - end >= 30) {
+        result.push(formatMinutesToHHMM(end) + '–' + item.time + ' · ' + (start-end) + ' мин');
+      }
+      const finish = BELL_SLOTS[item.time]?.end;
+      end = Math.max(end || 0, finish ? parseTimeToMinutes(finish) : start + LESSON_MINUTES);
+    }
+    return result;
+  }
+
   function render() {
     const box = document.getElementById('study-day');
     if (!box || !SCHEDULE?.even) return;
@@ -113,6 +127,7 @@ const StudyDay = (() => {
       return el;
     }
     add(box, 'strong', 'Сегодня · занятий: ' + items.length);
+    for (const gap of gaps(items)) add(box,'div','Окно ' + gap,'sub');
     const due = offline ? [] : HOMEWORK.filter(x => !storage[x.id] && parseHwIso(x) >= iso)
       .sort((a,b) => (parseHwIso(a)+(a.deadline_time || '23:59')).localeCompare(parseHwIso(b)+(b.deadline_time || '23:59')));
     if (due.length) {
@@ -146,12 +161,36 @@ const StudyDay = (() => {
       totals.set(subject,count);
     }
     for (const [name,[yes,n]] of totals) add(details,'div',name + ' · ' + yes + '/' + n + ' · ' + Math.round(100*yes/n) + '%');
-    const changes = read('changes', []);
+    const changes = read('changes', []).filter(x=>x.slice(0,10)>=iso);
     if (changes.length) {
       const log = add(box,'details','');
-      add(log,'summary','Изменения на ближайшую неделю');
-      for (const line of changes.filter(x=>x.slice(0,10)>=iso)) add(log,'div',line);
+      add(log,'summary','Изменения на неделю · ' + changes.length);
+      for (const line of changes) add(log,'div',line);
     }
   }
-  return {load,render,compare,request};
+  return {load,render,compare,request,gaps};
+})();
+
+(() => {
+  const list = document.getElementById('schedule-list');
+  let start;
+  list.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive:true});
+  list.addEventListener('touchend', event => {
+    if (!start || !event.changedTouches.length) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.clientX, dy = touch.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < 2*Math.abs(dy)) return;
+    const day = activeDay + (dx < 0 ? 1 : -1);
+    if (day >= 0 && day < DAYS_SHORT.length) {
+      activeDay = day;
+      haptic('select');
+      renderSchedule();
+    }
+  }, {passive:true});
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+    navigator.serviceWorker.register('./sw.js').catch(() => console.warn('Кэш оболочки недоступен'));
+  }
 })();
