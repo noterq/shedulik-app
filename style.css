@@ -1264,8 +1264,13 @@ body.ux-glass {padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 #ux-color {width:46px;height:34px;padding:2px;border:none;background:none;cursor:pointer}
 #ux-color-reset {color:var(--text);background:var(--surface-2);padding:8px;border-radius:12px;border:0}
 #ux-color-reset:disabled {opacity:.55}
+.ux-pet-choice {display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:48px;font-size:14px;border-bottom:1px solid var(--border)}
+.ux-pet-choice select {max-width:65%;min-height:38px;padding:6px 9px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+.ux-pet-choice select:disabled {opacity:.55}
 .ux-colors label {flex:1}
 .ux-bit {position:absolute;top:0;width:7px;height:12px;border-radius:2px}
+#ux-pet .pet-art {display:none}
+#ux-pet[data-pet=cat] .pet-cat,#ux-pet[data-pet=capybara] .pet-capybara,#ux-pet[data-pet=duck] .pet-duck,#ux-pet[data-pet=bunny] .pet-bunny {display:block}
 #ux-pet .nap,#ux-pet .book,#ux-pet .heart,#ux-pet .blink {display:none}
 #ux-pet[data-mood=sleep] .nap,#ux-pet[data-mood=learn] .book,#ux-pet[data-mood=focus] .book,#ux-pet[data-mood=happy] .heart {display:block}
 #ux-pet[data-mood=sleep] .eyes {display:none}

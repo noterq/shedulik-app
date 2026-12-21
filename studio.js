@@ -1,7 +1,8 @@
 // Visual preferences stay on this device. No changes to shared study data.
 const Studio = (() => {
   const byId = id => document.getElementById(id);
-  const options = {glass:'Стеклянная навигация', motion:'Плавные переходы', live:'Прогресс на карточках', island:'Капсула статуса', party:'Конфетти', ticks:'Анимация галочек', hello:'Приветствие', pet:'Кот Шедулик'};
+  const options = {glass:'Стеклянная навигация', motion:'Плавные переходы', live:'Прогресс на карточках', island:'Капсула статуса', party:'Конфетти', ticks:'Анимация галочек', hello:'Приветствие', pet:'Питомец'};
+  const petNames = {cat:'кота Шедулика',capybara:'капибару',duck:'утёнка',bunny:'зайчика'};
   const prefs = {};
   try { Object.assign(prefs, JSON.parse(localStorage.getItem('study.visual.1') || '{}')); } catch {}
   const enabled = k => prefs[k] !== false;
@@ -16,6 +17,12 @@ const Studio = (() => {
     break:['Перемена! Можно выдохнуть.','Кофе?','Главное — успеть в столовую.'],
     deadline:['Дедлайн уже рядом. Я чувствую.','Давай сделаем это сейчас?','Кажется, мы что-то забыли.']
   };
+  const otherPetLines = {
+    capybara:['Я рядом. Дышим спокойно.','Сделаем по одному делу за раз.','Пора немного отдохнуть.'],
+    duck:['Кря! У нас всё получится.','Лапки готовы к учёбе!','Пора сделать маленький перерыв.'],
+    bunny:['Прыг к следующей задаче!','Ушки слушают внимательно.','Ты отлично справляешься!']
+  };
+  const selectedPet = () => petNames[prefs.petKind] ? prefs.petKind : 'cat';
   function save() {
     try { localStorage.setItem('study.visual.1',JSON.stringify(prefs)); } catch {}
   }
@@ -34,6 +41,11 @@ const Studio = (() => {
     byId('ux-color-reset').disabled = !prefs.color;
     if (!enabled('island')) byId('ux-pill').open=false;
     if (!enabled('pet')) byId('ux-bubble').hidden=true;
+    const pet = byId('ux-pet'), kind = selectedPet();
+    pet.dataset.pet=kind;
+    pet.setAttribute('aria-label','Погладить '+petNames[kind]);
+    byId('ux-pet-select').value=kind;
+    byId('ux-pet-select').disabled=!enabled('pet');
     refresh();
   }
   function mount() {
@@ -65,12 +77,13 @@ const Studio = (() => {
     }
     byId('ux-color').oninput=e=>{prefs.color=e.target.value;apply();save();};
     byId('ux-color-reset').onclick=()=>{delete prefs.color;apply();save();};
+    byId('ux-pet-select').onchange=e=>{prefs.petKind=e.target.value;petPhrase=-1;byId('ux-bubble').hidden=true;save();apply();};
     byId('ux-pet').onclick=()=>{
       if (!enabled('pet')) return;
       haptic('light');
       clearTimeout(petTimer);
       const bubble = byId('ux-bubble');
-      const lines = petLines[mood] || petLines.sleep;
+      const lines = selectedPet()==='cat' ? (petLines[mood] || petLines.sleep) : otherPetLines[selectedPet()];
       petPhrase = (petPhrase + 1) % lines.length;
       bubble.textContent = lines[petPhrase];
       bubble.hidden=false;

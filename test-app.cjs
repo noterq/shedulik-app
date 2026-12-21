@@ -32,6 +32,7 @@ const run = code => vm.runInContext(code,context);
   assert.ok(local.size);
   assert.equal(node('ux-switches').children.length,8);
   assert.equal(node('ux-pet').dataset.mood,'sleep');
+  assert.equal(node('ux-pet').dataset.pet,'cat');
   node('ux-pet').onclick();
   assert.equal(node('ux-bubble').textContent,'Мур… Отдыхаем!');
   node('ux-pet').onclick();
@@ -41,6 +42,13 @@ const run = code => vm.runInContext(code,context);
   node('ux-pet').onclick();
   assert.ok(['Дедлайн уже рядом. Я чувствую.','Давай сделаем это сейчас?','Кажется, мы что-то забыли.'].includes(node('ux-bubble').textContent));
   run('HOMEWORK=[];Studio.refresh()');
+  for (const kind of ['capybara','duck','bunny','cat']) {
+    node('ux-pet-select').onchange({target:{value:kind}});
+    assert.equal(node('ux-pet').dataset.pet,kind);
+    assert.equal(JSON.parse(local.get('study.visual.1')).petKind,kind);
+    node('ux-pet').onclick();
+    assert.ok(node('ux-bubble').textContent);
+  }
   node('ux-color').value='#009966';
   node('ux-color').oninput({target:node('ux-color')});
   assert.equal(JSON.parse(local.get('study.visual.1')).color,'#009966');
