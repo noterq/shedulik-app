@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=14" />
+  <link rel="stylesheet" href="./style.css?v=15" />
 </head>
 <body data-theme="newyear">
   <canvas id="bg-canvas"></canvas>
@@ -18,10 +18,12 @@
     <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
   </div>
 
+  <div id="weather-layer" aria-hidden="true"></div>
   <main>
     <div id="ux-top">
       <details id="ux-pill"><summary><span id="ux-status">Расписание</span></summary><div id="ux-info"></div></details>
       <button id="ux-pet" aria-label="Погладить кота Шедулика" data-pet="cat" type="button">
+        <span id="pet-symbol" aria-hidden="true" hidden></span>
         <svg class="pet-art pet-cat" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
           <path class="tail" fill="none" stroke="#ce7948" stroke-width="5" stroke-linecap="round" d="M49 49q13 7 11-6"/>
           <path class="cat-body" fill="#f7b96d" stroke="#563729" stroke-width="2" stroke-linejoin="round" d="M8 32 7 9Q7 6 11 8L25 17Q32 15 39 17L53 8Q57 6 57 10L56 32C65 65 0 65 8 32Z"/>
@@ -103,6 +105,12 @@
 
       <div id="day-events-wrap"></div>
       <div id="schedule-list"></div>
+      <details id="compact-week" class="card">
+        <summary>Расписание на неделю</summary>
+        <div id="compact-week-days"></div>
+        <button id="share-week" class="secondary-btn" type="button">Поделиться картинкой</button>
+        <p id="share-week-status" role="status"></p>
+      </details>
     </section>
 
     <!-- ВКЛАДКА 2: МАТЕРИАЛЫ (ПАПКИ С ФОТО, ФАЙЛЫ И УЧЕБНЫЙ ПЛАН) -->
@@ -352,6 +360,7 @@
         <div id="ux-gallery"></div>
         <div class="ux-colors"><label for="ux-color">Акцент</label><input id="ux-color" type="color"><button id="ux-color-reset" type="button">Сбросить</button></div>
         <div id="ux-switches"></div>
+        <div id="extra-appearance"></div>
         <label class="ux-pet-choice" for="ux-pet-select">Питомец
           <select id="ux-pet-select"><option value="cat">🐱 Кот Шедулик</option><option value="capybara">🦫 Капибара</option><option value="duck">🐥 Утёнок</option><option value="bunny">🐰 Зайчик</option></select>
         </label>
@@ -1150,9 +1159,9 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=11"></script>
-  <script src="./studio.js?v=8"></script>
+  <script src="./study-day.js?v=12"></script>
+  <script src="./studio.js?v=9"></script>
   <script src="./study-plan.js?v=2"></script>
-  <script src="./app.js?v=17"></script>
+  <script src="./app.js?v=18"></script>
 </body>
 </html>

@@ -1413,3 +1413,31 @@ body[data-theme="light"] .plan-badge-diff { color: #15803d; }
 body[data-theme="light"] .plan-badge-cw { color: #b45309; }
 body[data-theme="light"] .plan-badge-practice { color: #6d28d9; background: rgba(124, 58, 237, 0.1); }
 body[data-theme="light"] .plan-badge-ftd { color: #0369a1; background: rgba(2, 132, 199, 0.1); }
+body[data-theme="amoled"] {--surface:#080808;--accent:#b4a1ff;background:#000}
+body[data-theme="sunset"] {--surface:#43253d;--accent:#ffad87;background:linear-gradient(#301b41,#5b302d) fixed}
+body[data-theme="ocean"] {--surface:#112e46;--accent:#80dffc;background:linear-gradient(#092033,#13506b) fixed}
+body[data-theme="forest"] {--surface:#1d382e;--accent:#b0e59a;background:linear-gradient(#101e1a,#264231) fixed}
+body[data-theme="cafe"] {--surface:#402d25;--accent:#f6c691;background:linear-gradient(#241a17,#493128) fixed}
+#view-schedule .card {background-color:color-mix(in srgb,var(--surface) calc(var(--card-opacity,1)*100%),transparent)}
+#extra-appearance input:not([type=checkbox]) {max-width:55%}
+#widget-order {margin-block:12px}
+#pet-symbol {font-size:25px;line-height:1}
+#pet-symbol[data-kind=axolotl] {font-size:0;width:24px;height:16px;border-radius:50%;background:#ffaecb;box-shadow:-7px -3px 0 -3px #dd739b,7px -3px 0 -3px #dd739b}
+#pet-symbol[data-kind=axolotl]::before {content:'•ᴗ•';font-size:13px;color:#572844}
+.ux-pet #ux-pet {position:relative}
+.ux-pet #ux-pet.pet-movable {position:fixed;touch-action:none;z-index:2}
+#ux-pet[data-outfit]:not([data-outfit=""])::after {content:attr(data-outfit);position:absolute;top:-8px;right:-7px;font-size:17px}
+#ux-pet[data-mood=sleep] #pet-symbol {opacity:.72}
+.ux-pet #ux-bubble.pet-floating:not([hidden]) {position:fixed;right:auto;width:min(210px,calc(100vw - 16px))}
+#compact-week-days {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;margin:12px 0}
+#compact-week-days div {white-space:pre-line;overflow-wrap:anywhere}
+#weather-layer {position:fixed;inset:0;pointer-events:none;opacity:.28;background-size:76px 93px;animation:weather-fall var(--weather-speed,10s) linear infinite}
+[data-weather=rain] #weather-layer {background-image:repeating-linear-gradient(111deg,transparent 0 18px,#86baff 19px,transparent 20px 31px);background-size:82px 140px}
+[data-weather=snow] #weather-layer {background-image:radial-gradient(circle at 20% 20%,white 1.5px,transparent 3px),radial-gradient(circle at 78% 58%,white 2px,transparent 4px)}
+[data-weather=leaves] #weather-layer {background-image:radial-gradient(ellipse 6px 3px at 23% 41%,#f9a147 85%,transparent),radial-gradient(ellipse 4px 7px at 78% 83%,#e37136 85%,transparent)}
+@keyframes weather-fall {to {background-position:-76px 279px}}
+[data-effects-off=true] #weather-layer {animation:none}
+.ux-motion #ux-pet svg {animation-duration:calc(1.5s * var(--pet-speed,2))}
+.ux-motion #ux-pet.petted svg {animation-duration:calc(.16s * var(--pet-speed,2))}
+[data-effects-off=true] #ux-pet svg,[data-effects-off=true] #ux-pet .tail {animation:none}
+@media (prefers-reduced-motion:reduce) {#weather-layer {animation:none}}

@@ -1354,6 +1354,7 @@ function toggleScheduleEditMode() {
 }
 
 function renderSchedule() {
+  if (typeof Studio !== "undefined") Studio.renderWeek();
   StudyDay.render();
   renderLiveLessonBanner();
   const liveState = getLiveLessonState();
