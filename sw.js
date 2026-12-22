@@ -1,9 +1,9 @@
 // Refresh the entry page on navigation, including clients with older HTML.
 const scope = self.registration.scope;
 const prefix = 'shedulik-shell:' + scope + ':';
-const version = prefix + '12';
+const version = prefix + '13';
 const urlFor = path => new URL(path, scope).href;
-const assets = ['index.html','style.css?v=15','study-day.js?v=12','app.js?v=18','studio.js?v=9','study-plan.js?v=2'].map(urlFor);
+const assets = ['index.html','style.css?v=16','study-day.js?v=13','app.js?v=19','studio.js?v=10','study-plan.js?v=2'].map(urlFor);
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(version);
@@ -24,14 +24,14 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   const path = url.origin + url.pathname;
   const entry = req.mode === 'navigate' && [scope,assets[0]].includes(path);
-  const legacy = path === urlFor('study-day.js') && ['1','2','3','4','5','6','7','8','9','10','11'].includes(url.searchParams.get('v'));
+  const legacy = path === urlFor('study-day.js') && ['1','2','3','4','5','6','7','8','9', '10','11','12'].includes(url.searchParams.get('v'));
   if (!entry && !legacy && !assets.includes(req.url)) return;
   event.respondWith((async () => {
     const target = entry ? assets[0] : legacy ? assets[2] : req.url;
     const cache = await caches.open(version);
     try {
       // Use a fixed same-origin URL, without forwarding Telegram query parameters.
-      const source = entry ? target + '?v=12' : target;
+      const source = entry ? target + '?v=13' : target;
       const res = await fetch(source, {cache:entry || legacy ? 'reload' : 'default'});
       if (res.ok) {
         if (entry && !res.redirected) {

@@ -1,39 +1,13 @@
 // Visual preferences stay on this device. No changes to shared study data.
 const Studio = (() => {
   const byId = id => document.getElementById(id);
-  const options = {glass:'Стеклянная навигация', motion:'Плавные переходы', live:'Прогресс на карточках', island:'Капсула статуса', party:'Конфетти', ticks:'Анимация галочек', hello:'Приветствие', pet:'Питомец'};
-  const petNames = {cat:'кота Шедулика',capybara:'капибару',duck:'утёнка',bunny:'зайчика'};
+  const options = {glass:'Стеклянная навигация', motion:'Плавные переходы', live:'Прогресс на карточках', island:'Капсула статуса', party:'Конфетти', ticks:'Анимация галочек', hello:'Приветствие'};
   const prefs = {};
   try { Object.assign(prefs, JSON.parse(localStorage.getItem('study.visual.1') || '{}')); } catch {}
   const enabled = k => prefs[k] !== false;
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let ready = false, mood = '', lastMinute = '', petTimer, petPhrase = -1;
-  const petLines = {
-    sleep:['Мур… Отдыхаем!','Пары закончились. Я пошёл спать.','Ещё пять минуточек…'],
-    learn:['Тихо, идёт пара!','Я ничего не понял, но записал.','А это будет на экзамене?'],
-    focus:['Лапки на стол. Работаем!','Я охраняю твой фокус.','Ещё немного — и перерыв!'],
-    happy:['Все задания готовы!','Горжусь тобой!','Теперь заслуженный отдых.'],
-    wait:['Успеем на пару!','Пора размять лапки.','Проверим аудиторию?'],
-    break:['Перемена! Можно выдохнуть.','Кофе?','Главное — успеть в столовую.'],
-    deadline:['Дедлайн уже рядом. Я чувствую.','Давай сделаем это сейчас?','Кажется, мы что-то забыли.']
-  };
-  const otherPetLines = {
-    capybara:['Я рядом. Дышим спокойно.','Сделаем по одному делу за раз.','Пора немного отдохнуть.'],
-    duck:['Кря! У нас всё получится.','Лапки готовы к учёбе!','Пора сделать маленький перерыв.'],
-    bunny:['Прыг к следующей задаче!','Ушки слушают внимательно.','Ты отлично справляешься!']
-  };
-  const newPets = {
-    panda:['Панда','🐼','Сначала бамбук, потом дела.'],
-    fox:['Лисёнок','🦊','Я уже придумал хитрый план.'],
-    penguin:['Пингвин','🐧','Шагаем к цели вперевалку!'],
-    otter:['Выдра','🦦','У меня есть камушек на удачу.'],
-    hamster:['Хомячок','🐹','Спрятал запас бодрости за щекой.'],
-    axolotl:['Аксолотль','🩷','Плывём спокойно, я рядом.']
-  };
-  const selectedPet = () => Object.hasOwn(petNames,prefs.petKind) || Object.hasOwn(newPets,prefs.petKind) ? prefs.petKind : 'cat';
+  let ready = false, lastMinute = '';
   const widgets = {'unread-ann-banner':'Объявления','live-lesson-banner':'Текущая пара','study-day':'Сводка дня','compact-week':'Неделя'};
-  let petEvent = '';
-  let ignorePointerClickUntil = 0;
   function save() {
     try { localStorage.setItem('study.visual.1',JSON.stringify(prefs)); } catch {}
   }
@@ -51,44 +25,15 @@ const Studio = (() => {
     byId('ux-color').value = prefs.color || getComputedStyle(document.body).getPropertyValue('--accent').trim();
     byId('ux-color-reset').disabled = !prefs.color;
     if (!enabled('island')) byId('ux-pill').open=false;
-    if (!enabled('pet')) byId('ux-bubble').hidden=true;
-    const pet = byId('ux-pet'), kind = selectedPet();
-    pet.dataset.pet=kind;
-    pet.setAttribute('aria-label',prefs.petName ? 'Погладить: '+prefs.petName : 'Погладить '+(petNames[kind] || newPets[kind][0]));
-    byId('pet-symbol').textContent=newPets[kind]?.[1] || '';
-    byId('pet-symbol').hidden=!newPets[kind];
-    byId('pet-symbol').dataset.kind=kind;
-    pet.dataset.outfit=(prefs.outfit || '').split(' ')[0];
     document.body.dataset.weather=prefs.weather || '';
     document.body.style.setProperty('--card-opacity',String((prefs.opacity ?? 100)/100));
     document.body.style.setProperty('--weather-speed',(prefs.intensity>0 ? 500/prefs.intensity : 5)+'s');
-    document.body.style.setProperty('--pet-speed',String(100/Math.max(10,prefs.intensity ?? 50)));
     document.body.dataset.effectsOff=String(!enabled('motion') || prefs.intensity===0);
-    byId('ux-pet-select').value=kind;
-    byId('ux-pet-select').disabled=!enabled('pet');
     refresh();
   }
   function mount() {
     if (ready) return refresh();
     ready = true;
-    const gallery = byId('ux-gallery');
-    document.querySelectorAll('.theme-option').forEach(button=>{
-      const key = button.dataset.themeOpt;
-      const colors = {
-        newyear:['#101c29','#e11d48','✳'],cosmos:['#101331','#82acff','✧'],sakura:['#2b1521','#f7a5c4','✿'],
-        cyberpunk:['#1c0e30','#22d3ee','ϟ'],session:['#281710','#fb923c','☕'],matrix:['#06180e','#45dc81','>_'],
-        minimal:['#171d27','#9ab2ce','◌'],light:['#e7edf8','#2563eb','☀']
-      }[key];
-      if (!colors) return;
-      button.style.setProperty('--tile',colors[0]);
-      button.style.setProperty('--ink',colors[1]);
-      const preview = document.createElement('span');
-      preview.className = 'ux-preview';
-      preview.setAttribute('aria-hidden','true');
-      preview.innerHTML = '<b>'+colors[2]+'</b><i></i><i></i>';
-      button.prepend(preview);
-      gallery.append(button);
-    });
     for (const [k,label] of Object.entries(options)) {
       const row = document.createElement('label'), input=document.createElement('input');
       input.type='checkbox'; input.checked=enabled(k);
@@ -98,23 +43,6 @@ const Studio = (() => {
     byId('ux-color').oninput=e=>{prefs.color=e.target.value;apply();save();};
     byId('ux-color-reset').onclick=()=>{delete prefs.color;apply();save();};
     mountExtras();
-    byId('ux-pet-select').onchange=e=>{prefs.petKind=e.target.value;petPhrase=-1;byId('ux-bubble').hidden=true;save();apply();};
-    byId('ux-pet').onclick=event=>{
-      if (event?.detail && Date.now()<ignorePointerClickUntil) return;
-      if (!enabled('pet')) return;
-      haptic('light');
-      clearTimeout(petTimer);
-      const bubble = byId('ux-bubble');
-      const kind=selectedPet();
-      const lines = kind==='cat' ? (petLines[mood] || petLines.sleep) : (otherPetLines[kind] || [newPets[kind][2]]);
-      petPhrase = (petPhrase + 1) % lines.length;
-      bubble.textContent = (prefs.petName ? prefs.petName+': ' : '')+(petEvent || lines[petPhrase]);
-      bubble.hidden=false;
-      byId('ux-pet').classList.remove('petted');
-      void byId('ux-pet').offsetWidth;
-      if (!reduced() && enabled('motion')) byId('ux-pet').classList.add('petted');
-      petTimer=setTimeout(()=>{bubble.hidden=true;byId('ux-pet').classList.remove('petted');},3200);
-    };
     document.addEventListener('click',e=>{
       if (!byId('ux-pill').contains(e.target)) byId('ux-pill').open=false;
     });
@@ -133,16 +61,7 @@ const Studio = (() => {
     const pending=HOMEWORK.filter(a=>!storage[a.id]).length;
     const done=HOMEWORK.length>0 && pending===0;
     const focus=pomoTimer && pomoMode==='work';
-    const today = s.todayISO;
-    const dueSoon = HOMEWORK.some(a => !storage[a.id] && typeof parseHwIso === 'function' &&
-      [today, toLocalISO(new Date(now.getTime()+86400000))].includes(parseHwIso(a)));
     const cancelled = Object.keys(CANCELS).filter(k=>k.startsWith(s.todayISO+'|')).length;
-    const examSoon=EXAMS.some(ex=>ex.date>=today && ex.date<=toLocalISO(new Date(now.getFullYear(),now.getMonth(),now.getDate()+3)));
-    const extended=Boolean(document.querySelector('#extra-appearance'));
-    const night=extended && (h>=23 || h<7);
-    petEvent=night?'Тсс… Я сплю.':cancelled?'Сегодня есть отменённая пара.':examSoon?'Скоро экзамен. Разберём по одной теме!':done?'Вся домашка готова!':'';
-    mood=night?'sleep':focus?'focus':x?'learn':done?'happy':dueSoon?'deadline':next && next.inMin > 30?'break':next?'wait':extended?'awake':'sleep';
-    byId('ux-pet').dataset.mood=mood;
     const none = !navigator.onLine || /Офлайн|Резервная|Не удалось/.test(byId('data-status').textContent);
     const text = none?'Нет связи с сервером':pomoTimer?(focus?'Фокус · ':'Перерыв · ')+byId('pomodoro-time').textContent:
       x?x.name+' · '+x.left+' мин':next?'До пары · '+next.inMin+' мин':done?'Все задания готовы':pending?'Осталось заданий: '+pending:'Сегодня пар больше нет';
@@ -165,13 +84,6 @@ const Studio = (() => {
     lastMinute=minute;
   }
   function completed(id,checked) {
-    if (checked && enabled('pet') && byId('pet-name')) {
-      refresh();
-      byId('ux-bubble').textContent='Ещё одно задание готово!';
-      byId('ux-bubble').hidden=false;
-      clearTimeout(petTimer);
-      petTimer=setTimeout(()=>{byId('ux-bubble').hidden=true;byId('ux-pet').classList.remove('petted');},3200);
-    }
     if (!checked || reduced()) return;
     if(enabled('ticks')) {
       const input=Array.from(document.querySelectorAll('#hw-list input[type=checkbox]')).find(e=>e.dataset.task===String(id));
@@ -191,25 +103,13 @@ const Studio = (() => {
   function mountExtras() {
     const panel=document.querySelector('#extra-appearance');
     if (!panel) return;
-    const pet=byId('ux-pet'), bubble=byId('ux-bubble');
-    for (const [key,[name,icon]] of Object.entries(newPets)) {
-      const option=document.createElement('option');
-      option.value=key;
-      option.textContent=icon+' '+name;
-      byId('ux-pet-select').append(option);
-    }
     panel.innerHTML=`
-      <label class="ux-pet-choice">Имя питомца <input id="pet-name" maxlength="24"></label>
-      <button type="button" id="feed-pet" class="secondary-btn">Покормить питомца</button>
-      <label class="ux-pet-choice"><input id="move-pet" type="checkbox"> Перетаскивать питомца по экрану</label>
-      <label class="ux-pet-choice">Наряд <select id="pet-outfit"><option value="">Без наряда</option><option>🎅 Зимняя шапка</option><option>🌸 Весенний венок</option><option>🍂 Осенний берет</option><option>👓 Очки</option><option>🧣 Шарф</option><option>🎧 Наушники</option></select></label>
-      <label class="ux-pet-choice">Живой фон <select id="weather-effect"><option value="">Выключен</option><option value="rain">Дождь</option><option value="snow">Снег</option><option value="leaves">Листья</option></select></label>
-      <label class="ux-pet-choice">Новые темы <select id="extra-theme"><option value="">Выбрать тему</option><option value="amoled">AMOLED</option><option value="sunset">Закат</option><option value="ocean">Океан</option><option value="forest">Лес</option><option value="cafe">Уютное кафе</option></select></label>
-      <label class="ux-pet-choice">Непрозрачность карточек <input id="card-opacity" type="range" min="55" max="100"></label>
-      <label class="ux-pet-choice">Интенсивность анимаций <input id="motion-level" type="range" min="0" max="100"></label>
+      <label class="settings-row">Живой фон <select id="weather-effect"><option value="">Выключен</option><option value="rain">Дождь</option><option value="snow">Снег</option><option value="leaves">Листья</option></select></label>
+      <label class="settings-row">Непрозрачность карточек <input id="card-opacity" type="range" min="55" max="100"></label>
+      <label class="settings-row">Интенсивность анимаций <input id="motion-level" type="range" min="0" max="100"></label>
       <fieldset id="widget-order"><legend>Порядок виджетов на главном экране</legend></fieldset>`;
     for (const [id,key,fallback] of [
-      ['pet-name','petName',''],['pet-outfit','outfit',''],['weather-effect','weather',''],
+      ['weather-effect','weather',''],
       ['card-opacity','opacity',100],['motion-level','intensity',50]
     ]) {
       const input=byId(id);
@@ -220,46 +120,6 @@ const Studio = (() => {
         apply();
       };
     }
-    byId('extra-theme').onchange=e=>{if(e.target.value) setAppTheme(e.target.value);};
-    byId('feed-pet').onclick=()=>{
-      if (!enabled('pet')) return;
-      pet.click();
-      bubble.textContent='Ням! Спасибо за угощение.';
-    };
-    const move=byId('move-pet');
-    move.checked=Boolean(prefs.movePet);
-    const place=()=>{
-      pet.classList.toggle('pet-movable',move.checked);
-      pet.style.left=Math.max(0,Math.min(innerWidth-46,prefs.petX ?? innerWidth-60))+'px';
-      pet.style.top=Math.max(0,Math.min(innerHeight-46,prefs.petY ?? 65))+'px';
-      bubble.classList.toggle('pet-floating',move.checked);
-      bubble.style.left=Math.max(8,Math.min(innerWidth-225,parseFloat(pet.style.left)))+'px';
-      bubble.style.top=Math.min(innerHeight-75,parseFloat(pet.style.top)+46)+'px';
-    };
-    move.onchange=()=>{prefs.movePet=move.checked;save();place();};
-    let drag;
-    pet.onpointerdown=e=>{
-      if (!move.checked || !e.isPrimary) return;
-      drag={id:e.pointerId,x:e.clientX-parseFloat(pet.style.left),y:e.clientY-parseFloat(pet.style.top),moved:false};
-      pet.setPointerCapture(e.pointerId);
-    };
-    pet.onpointermove=e=>{
-      if (drag?.id!==e.pointerId) return;
-      const x=e.clientX-drag.x, y=e.clientY-drag.y;
-      if (!drag.moved && Math.hypot(x-parseFloat(pet.style.left),y-parseFloat(pet.style.top))<5) return;
-      drag.moved=true;
-      prefs.petX=x;
-      prefs.petY=y;
-      place();
-    };
-    pet.onpointerup=pet.onpointercancel=e=>{
-      if (drag?.id!==e.pointerId) return;
-      if (drag.moved) save();
-      if (drag.moved && e.type==='pointerup') ignorePointerClickUntil=Date.now()+350;
-      drag=null;
-    };
-    window.addEventListener('resize',place);
-    place();
     const order=[...new Set([...(Array.isArray(prefs.widgets)?prefs.widgets:[]),...Object.keys(widgets)])].filter(id=>Object.hasOwn(widgets,id));
     const reorder=()=>{
       const rows=byId('widget-order');
@@ -268,7 +128,7 @@ const Studio = (() => {
       rows.querySelectorAll('div').forEach(row=>row.remove());
       order.forEach((id,index)=>{
         const row=document.createElement('div');
-        row.className='ux-pet-choice';
+        row.className='settings-row';
         row.textContent=widgets[id];
         for (const [step,icon] of [[-1,'↑'],[1,'↓']]) {
           const button=document.createElement('button');

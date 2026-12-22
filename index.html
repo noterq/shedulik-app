@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=15" />
+  <link rel="stylesheet" href="./style.css?v=16" />
 </head>
-<body data-theme="newyear">
+<body data-theme="amoled">
   <canvas id="bg-canvas"></canvas>
   <div id="fx-layer"></div>
   <div id="toast" class="toast"></div>
@@ -22,41 +22,6 @@
   <main>
     <div id="ux-top">
       <details id="ux-pill"><summary><span id="ux-status">Расписание</span></summary><div id="ux-info"></div></details>
-      <button id="ux-pet" aria-label="Погладить кота Шедулика" data-pet="cat" type="button">
-        <span id="pet-symbol" aria-hidden="true" hidden></span>
-        <svg class="pet-art pet-cat" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path class="tail" fill="none" stroke="#ce7948" stroke-width="5" stroke-linecap="round" d="M49 49q13 7 11-6"/>
-          <path class="cat-body" fill="#f7b96d" stroke="#563729" stroke-width="2" stroke-linejoin="round" d="M8 32 7 9Q7 6 11 8L25 17Q32 15 39 17L53 8Q57 6 57 10L56 32C65 65 0 65 8 32Z"/>
-          <path fill="#ec876e" d="m12 16 8 5-8 5zm40 0-8 5 8 5Z"/>
-          <path fill="#ce7948" d="m24 18 4-1-1 8zm6-1h5l-3 10zm7 0 4 1-4 7Z"/>
-          <ellipse cx="32" cy="43" rx="14" ry="9" fill="#ffedcc"/>
-          <g class="eyes" fill="#33231c"><ellipse cx="21" cy="33" rx="3" ry="4"/><ellipse cx="43" cy="33" rx="3" ry="4"/></g>
-          <g class="blink" stroke="#563729" stroke-width="2" fill="none" stroke-linecap="round"><path d="M18 33q3 3 6 0m16 0q3 3 6 0"/></g>
-          <g stroke="#563729" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M27 42q3 4 5 0 2 4 5 0M30 39h4l-2 2Z"/><path class="nap" d="M17 33q4 5 8 0m14 0q4 5 8 0"/></g>
-          <path class="book" d="M13 46q12-1 19 5 8-6 19-5v12q-9-1-19 4-10-5-19-4Z" fill="var(--accent)" stroke="#fff"/>
-          <path class="heart" d="M47 18C25 3 44-3 47 6 53-3 66 4 47 18" fill="#f54972"/>
-        </svg>
-        <svg class="pet-art pet-capybara" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path fill="#a87550" stroke="#68442f" stroke-width="2" d="M8 28Q8 16 20 16h25q12 0 12 13v13q0 14-24 14Q8 56 8 40Z"/>
-          <circle cx="17" cy="18" r="6" fill="#8c5e42"/><circle cx="47" cy="18" r="6" fill="#8c5e42"/>
-          <ellipse cx="33" cy="43" rx="16" ry="10" fill="#c89467"/>
-          <circle cx="23" cy="32" r="2.5" fill="#30251f"/><circle cx="44" cy="32" r="2.5" fill="#30251f"/>
-          <ellipse cx="33" cy="41" rx="4" ry="3" fill="#573a2d"/><path d="M29 47q4 4 8 0" fill="none" stroke="#573a2d" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <svg class="pet-art pet-duck" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path fill="#ffe18b" stroke="#bd9341" stroke-width="2" d="M13 30Q13 13 32 12q19 1 19 18v12q0 14-19 14T13 42Z"/>
-          <circle cx="24" cy="31" r="2.7" fill="#3a2c22"/><circle cx="40" cy="31" r="2.7" fill="#3a2c22"/>
-          <path fill="#f49b45" stroke="#c77930" stroke-width="1.5" d="M25 39q7-5 14 0l-7 9Z"/>
-          <circle cx="17" cy="39" r="3" fill="#f6b4a5" opacity=".8"/><circle cx="47" cy="39" r="3" fill="#f6b4a5" opacity=".8"/>
-        </svg>
-        <svg class="pet-art pet-bunny" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-          <path fill="#f7eee8" stroke="#aa9a99" stroke-width="2" d="M15 29 13 6q5-7 11 1l6 19h4l6-19q6-8 11-1l-2 23q8 7 8 15 0 13-25 13T7 44q0-8 8-15Z"/>
-          <path fill="#f3b6bf" d="M19 10q3-3 5 1l4 15h-6zm26 0q-3-3-5 1l-4 15h6Z"/>
-          <circle cx="23" cy="39" r="2.6" fill="#4b3a3a"/><circle cx="41" cy="39" r="2.6" fill="#4b3a3a"/>
-          <path fill="#dc8f9f" d="M28 45q4-4 8 0l-4 4Z"/><path d="M27 50q5 4 10 0" fill="none" stroke="#7a6565" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </button>
-      <span id="ux-bubble" role="status" aria-live="polite" hidden></span>
     </div>
     <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
     <section id="view-schedule" class="view active">
@@ -357,101 +322,10 @@
       <!-- Галерея тем -->
       <div class="card">
         <div class="time" style="margin-bottom: 8px;">Оформление</div>
-        <div id="ux-gallery"></div>
+        <div id="ux-gallery"><div class="settings-theme"><span>Тема</span><strong>AMOLED</strong></div></div>
         <div class="ux-colors"><label for="ux-color">Акцент</label><input id="ux-color" type="color"><button id="ux-color-reset" type="button">Сбросить</button></div>
         <div id="ux-switches"></div>
         <div id="extra-appearance"></div>
-        <label class="ux-pet-choice" for="ux-pet-select">Питомец
-          <select id="ux-pet-select"><option value="cat">🐱 Кот Шедулик</option><option value="capybara">🦫 Капибара</option><option value="duck">🐥 Утёнок</option><option value="bunny">🐰 Зайчик</option></select>
-        </label>
-
-        <button class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#e11d48,#10b981);"></span>
-            <div>
-              <div class="title">Новогодняя</div>
-              <div class="meta">Гирлянда, снег и ёлка с разбивающимися шариками</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="cosmos" onclick="setAppTheme('cosmos')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#1e1b4b,#60a5fa);"></span>
-            <div>
-              <div class="title">Космос</div>
-              <div class="meta">Звёздный фон и орбитальный таймлайн зачётов</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="sakura" onclick="setAppTheme('sakura')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#4a1533,#f472b6);"></span>
-            <div>
-              <div class="title">Сакура</div>
-              <div class="meta">Лепестки и японские карточки зачётов с датой-печатью</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="cyberpunk" onclick="setAppTheme('cyberpunk')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#22d3ee);"></span>
-            <div>
-              <div class="title">Киберпанк</div>
-              <div class="meta">Тактические HUD-карточки со скошенным углом и шкалой</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="session" onclick="setAppTheme('session')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#7c2d12,#fb923c);"></span>
-            <div>
-              <div class="title">Режим сессии</div>
-              <div class="meta">Дашборд готовности к зачётам + Помодоро 25/5</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="matrix" onclick="setAppTheme('matrix')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#052e16,#22c55e);"></span>
-            <div>
-              <div class="title">Матрица</div>
-              <div class="meta">Моноширинный терминал с ASCII-прогрессом зачётов</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="minimal" onclick="setAppTheme('minimal')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#161b22,#2f81f7);"></span>
-            <div>
-              <div class="title">Тёмный минимализм</div>
-              <div class="meta">Строгий нативный интерфейс без фоновых анимаций</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
-
-        <button class="theme-option" data-theme-opt="light" onclick="setAppTheme('light')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff,#2563eb); border-color:rgba(15,23,42,0.2);"></span>
-            <div>
-              <div class="title">Светлая</div>
-              <div class="meta">Дневная контрастная тема для яркого света</div>
-            </div>
-          </div>
-          <span class="theme-check"></span>
-        </button>
       </div>
 
       <!-- Панель активности (ТОЛЬКО ДЛЯ АДМИНОВ) -->
@@ -1159,9 +1033,9 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=12"></script>
-  <script src="./studio.js?v=9"></script>
+  <script src="./study-day.js?v=13"></script>
+  <script src="./studio.js?v=10"></script>
   <script src="./study-plan.js?v=2"></script>
-  <script src="./app.js?v=18"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>

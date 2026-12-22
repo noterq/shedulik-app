@@ -147,7 +147,7 @@ function syncFromCloudStorage() {
             renderExams();
           } catch (_) {}
         }
-        if (vals.study_app_theme && vals.study_app_theme !== currentTheme) {
+        if (vals.study_app_theme === "amoled" && vals.study_app_theme !== currentTheme) {
           applyTheme(vals.study_app_theme, false);
         }
       }
@@ -206,7 +206,7 @@ function haptic(kind = "light") {
   } catch (_) {}
 }
 
-let currentTheme = localStorage.getItem("study_app_theme") || "newyear";
+let currentTheme = "amoled";
 let currentTab = "schedule";
 let activeWeek = "even";
 let activeDay = Math.min(5, (new Date().getDay() + 6) % 7);
@@ -558,6 +558,7 @@ function togglePomodoro() {
 
 // ───────── Темы оформления и Настройки ─────────
 function applyTheme(theme, persistCloud = true) {
+  theme = "amoled";
   currentTheme = theme;
   localStorage.setItem("study_app_theme", theme);
   if (persistCloud && tg?.CloudStorage) {
@@ -567,6 +568,7 @@ function applyTheme(theme, persistCloud = true) {
   bgEngine.resetCanvas();
 
   const bgMap = {
+    amoled: "#000000",
     newyear: "#0c1118",
     cosmos: "#070911",
     sakura: "#130d12",
