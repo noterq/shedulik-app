@@ -147,7 +147,7 @@ function syncFromCloudStorage() {
             renderExams();
           } catch (_) {}
         }
-        if (vals.study_app_theme === "amoled" && vals.study_app_theme !== currentTheme) {
+        if (APP_THEMES.has(vals.study_app_theme) && vals.study_app_theme !== currentTheme) {
           applyTheme(vals.study_app_theme, false);
         }
       }
@@ -206,7 +206,9 @@ function haptic(kind = "light") {
   } catch (_) {}
 }
 
-let currentTheme = "amoled";
+const APP_THEMES = new Set(["newyear", "cosmos", "sakura", "cyberpunk", "session", "matrix", "minimal", "light", "amoled"]);
+const savedTheme = localStorage.getItem("study_app_theme");
+let currentTheme = APP_THEMES.has(savedTheme) ? savedTheme : "amoled";
 let currentTab = "schedule";
 let activeWeek = "even";
 let activeDay = Math.min(5, (new Date().getDay() + 6) % 7);
@@ -558,7 +560,7 @@ function togglePomodoro() {
 
 // ───────── Темы оформления и Настройки ─────────
 function applyTheme(theme, persistCloud = true) {
-  theme = "amoled";
+  if (!APP_THEMES.has(theme)) theme = "amoled";
   currentTheme = theme;
   localStorage.setItem("study_app_theme", theme);
   if (persistCloud && tg?.CloudStorage) {

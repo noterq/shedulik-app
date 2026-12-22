@@ -322,7 +322,17 @@
       <!-- Галерея тем -->
       <div class="card">
         <div class="time" style="margin-bottom: 8px;">Оформление</div>
-        <div id="ux-gallery"><div class="settings-theme"><span>Тема</span><strong>AMOLED</strong></div></div>
+        <div id="ux-gallery">
+          <button type="button" class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')"><span class="title">Новогодняя</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="cosmos" onclick="setAppTheme('cosmos')"><span class="title">Космос</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="sakura" onclick="setAppTheme('sakura')"><span class="title">Сакура</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="cyberpunk" onclick="setAppTheme('cyberpunk')"><span class="title">Киберпанк</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="session" onclick="setAppTheme('session')"><span class="title">Режим сессии</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="matrix" onclick="setAppTheme('matrix')"><span class="title">Матрица</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="minimal" onclick="setAppTheme('minimal')"><span class="title">Тёмный минимализм</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="light" onclick="setAppTheme('light')"><span class="title">Светлая</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" class="theme-option" data-theme-opt="amoled" onclick="setAppTheme('amoled')"><span class="title">AMOLED</span><span class="theme-check" aria-hidden="true"></span></button>
+        </div>
         <div class="ux-colors"><label for="ux-color">Акцент</label><input id="ux-color" type="color"><button id="ux-color-reset" type="button">Сбросить</button></div>
         <div id="ux-switches"></div>
         <div id="extra-appearance"></div>
@@ -1033,9 +1043,9 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=13"></script>
-  <script src="./studio.js?v=10"></script>
+  <script src="./study-day.js?v=14"></script>
+  <script src="./studio.js?v=11"></script>
   <script src="./study-plan.js?v=2"></script>
-  <script src="./app.js?v=19"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>

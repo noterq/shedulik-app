@@ -34,6 +34,25 @@ const Studio = (() => {
   function mount() {
     if (ready) return refresh();
     ready = true;
+    const gallery = byId('ux-gallery');
+    document.querySelectorAll('.theme-option').forEach(button=>{
+      const key = button.dataset.themeOpt;
+      const colors = {
+        amoled:['#000','#b4a1ff','◐'],
+        newyear:['#101c29','#e11d48','✳'],cosmos:['#101331','#82acff','✧'],sakura:['#2b1521','#f7a5c4','✿'],
+        cyberpunk:['#1c0e30','#22d3ee','ϟ'],session:['#281710','#fb923c','☕'],matrix:['#06180e','#45dc81','>_'],
+        minimal:['#171d27','#9ab2ce','◌'],light:['#e7edf8','#2563eb','☀']
+      }[key];
+      if (!colors) return;
+      button.style.setProperty('--tile',colors[0]);
+      button.style.setProperty('--ink',colors[1]);
+      const preview = document.createElement('span');
+      preview.className = 'ux-preview';
+      preview.setAttribute('aria-hidden','true');
+      preview.innerHTML = '<b>'+colors[2]+'</b><i></i><i></i>';
+      button.prepend(preview);
+      gallery.append(button);
+    });
     for (const [k,label] of Object.entries(options)) {
       const row = document.createElement('label'), input=document.createElement('input');
       input.type='checkbox'; input.checked=enabled(k);
@@ -62,8 +81,8 @@ const Studio = (() => {
     const done=HOMEWORK.length>0 && pending===0;
     const focus=pomoTimer && pomoMode==='work';
     const cancelled = Object.keys(CANCELS).filter(k=>k.startsWith(s.todayISO+'|')).length;
-    const none = !navigator.onLine || /Офлайн|Резервная|Не удалось/.test(byId('data-status').textContent);
-    const text = none?'Нет связи с сервером':pomoTimer?(focus?'Фокус · ':'Перерыв · ')+byId('pomodoro-time').textContent:
+    const none = !navigator.onLine || /Офлайн|Не удалось/.test(byId('data-status').textContent);
+    const text = none?'Нет связи с сервером':byId('data-status').textContent.startsWith('Резервная')?'Резервное расписание':pomoTimer?(focus?'Фокус · ':'Перерыв · ')+byId('pomodoro-time').textContent:
       x?x.name+' · '+x.left+' мин':next?'До пары · '+next.inMin+' мин':done?'Все задания готовы':pending?'Осталось заданий: '+pending:'Сегодня пар больше нет';
     byId('ux-status').textContent=text;
     byId('ux-pill').dataset.kind=none?'offline':x||pomoTimer?'live':'idle';
