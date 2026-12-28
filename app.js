@@ -1295,7 +1295,7 @@ function renderLiveLessonBanner() {
     const waitStr = st.inMin >= 60
       ? `${Math.floor(st.inMin / 60)} ч ${st.inMin % 60} мин`
       : `${st.inMin} мин`;
-    const notes = getNotesForLesson(st.todayISO, st.time);
+    const notes = getNotesForLesson(st.todayISO, st.time, st.name);
     const noteLine = notes.length
       ? `<div class="meta" style="color:var(--gold); margin-top:4px;">${(NOTE_TAGS[notes[0].tag]?.icon || "📝")} ${escapeHtml(notes[0].text)}</div>`
       : "";
@@ -1335,8 +1335,14 @@ function getDisplayedTargetDate() {
   return new Date(displayedMonday.getFullYear(), displayedMonday.getMonth(), displayedMonday.getDate() + activeDay);
 }
 
-function getNotesForLesson(isoDate, timeStr) {
-  return LESSON_NOTES[`${isoDate}|${timeStr}`] || [];
+function getNotesForLesson(isoDate, timeStr, subject = "") {
+  const all = LESSON_NOTES[`${isoDate}|${timeStr}`] || [];
+  const target = (subject || "").trim().toLowerCase();
+  if (!target) return all;
+  return all.filter(nt => {
+    const ns = (nt.subject || "").trim().toLowerCase();
+    return !ns || ns === target;
+  });
 }
 
 function getDayNotesStatus(isoDate) {
@@ -1444,7 +1450,7 @@ function renderSchedule() {
     const reason = isCancelled ? (CANCELS[cancelKey] || "отменена") : "";
     const subjTeachers = TEACHERS.filter(tc => tc.subject === name);
     const teacherNames = subjTeachers.map(tc => tc.name).join(", ");
-    const notes = getNotesForLesson(isoDate, t);
+    const notes = getNotesForLesson(isoDate, t, name);
     const finish = BELL_SLOTS[t]?.end ? parseTimeToMinutes(BELL_SLOTS[t].end) : parseTimeToMinutes(t)+LESSON_MINUTES;
     const past = !isCancelled && (isoDate < todayISO || (isoDate === todayISO && finish <= now.getHours()*60+now.getMinutes()));
     const isLive = !isCancelled && liveState.status === "live" && liveState.todayISO === isoDate && liveState.time === t;
@@ -1839,7 +1845,7 @@ async function deleteExtraLesson(id) {
 
 function renderLessonNotesBox() {
   if (!openedLesson) return;
-  const notes = getNotesForLesson(openedLesson.date, openedLesson.time);
+  const notes = getNotesForLesson(openedLesson.date, openedLesson.time, openedLesson.subject);
   const box = document.getElementById("ld-notes-list");
   if (!notes.length) {
     box.innerHTML = `<div class="meta" style="margin-top:0;">Заметок к этой паре пока нет (можно отметить контрольную, сдачу лабы и т.д.).</div>`;
@@ -1888,7 +1894,7 @@ function openLessonNoteForm(noteId) {
   const notifyCb = document.getElementById("ld-note-notify");
 
   if (noteId) {
-    const nt = getNotesForLesson(openedLesson.date, openedLesson.time).find(x => x.id === noteId);
+    const nt = getNotesForLesson(openedLesson.date, openedLesson.time, openedLesson.subject).find(x => x.id === noteId);
     if (!nt) return;
     document.getElementById("ld-note-form-title").textContent = "Редактировать заметку";
     selectNoteTag(nt.tag || "note");
@@ -2046,7 +2052,7 @@ function renderGlobalSearch() {
   for (const [k, arr] of Object.entries(LESSON_NOTES || {})) {
     const [dIso, tm] = k.split("|");
     for (const nt of arr || []) {
-      if (matches(`${nt.text} ${dIso} ${tm} ${(NOTE_TAGS[nt.tag] || NOTE_TAGS.note).label}`)) {
+      if (matches(`${nt.text} ${nt.subject || ""} ${dIso} ${tm} ${(NOTE_TAGS[nt.tag] || NOTE_TAGS.note).label}`)) {
         mNotes.push({ dIso, tm, nt });
       }
     }
@@ -2056,9 +2062,10 @@ function renderGlobalSearch() {
     const htmlItems = [
       ...mNotes.slice(0, 5).map(x => {
         const meta = NOTE_TAGS[x.nt.tag] || NOTE_TAGS.note;
+        const subjPart = x.nt.subject ? ` · ${escapeHtml(shortSubjectName(x.nt.subject))}` : "";
         return `
           <div class="search-result-row" onclick="closeModal('global-search-modal');switchTab('schedule', document.querySelector('.tab-btn[data-tab=schedule]'))">
-            <div class="title">${meta.icon} ${formatIsoDate(x.dIso)} ${x.tm}</div>
+            <div class="title">${meta.icon} ${formatIsoDate(x.dIso)} ${x.tm}${subjPart}</div>
             <div class="meta">${escapeHtml(x.nt.text)}</div>
           </div>
         `;
