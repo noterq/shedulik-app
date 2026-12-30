@@ -185,7 +185,6 @@ let SCHEDULED_ANN = [];
 let ACTIVITY_STATS = null;
 let ADMIN_PANEL = null;
 let PROTECT_DELETE = false;
-let selectedAlertKind = "late";
 let ADMINS = [];
 let SERVER_IS_ADMIN = false;
 let SERVER_IS_MEMBER = true;
