@@ -636,6 +636,15 @@ function applyTheme(theme, persistCloud = true) {
     btn.classList.toggle("selected", active);
     btn.querySelector(".theme-check").textContent = active ? "✓" : "";
   });
+  const themeLblEl = document.getElementById("sg-val-theme");
+  if (themeLblEl) {
+    const themeNames = {
+      newyear: "Новогодняя", cosmos: "Космос", sakura: "Сакура",
+      cyberpunk: "Киберпанк", session: "Режим сессии", matrix: "Матрица",
+      minimal: "Минимализм", light: "Светлая", amoled: "AMOLED"
+    };
+    themeLblEl.textContent = themeNames[theme] || theme;
+  }
 
   syncSceneModeClass();
   renderPomodoroBtn();
@@ -755,11 +764,53 @@ async function refreshActivityStats() {
   showToast("Статистика обновлена");
 }
 
+let activeSettingsPage = null;
+
+function openSettingsPage(pageId, title) {
+  haptic("select");
+  activeSettingsPage = pageId;
+  document.getElementById("settings-home")?.classList.add("hidden");
+  document.getElementById("settings-main-header")?.classList.add("hidden");
+  document.getElementById("settings-sub-bar")?.classList.remove("hidden");
+  const titleEl = document.getElementById("settings-sub-title");
+  if (titleEl) titleEl.textContent = title || "Настройки";
+  document.querySelectorAll("#view-settings .settings-subpage").forEach(el => {
+    el.classList.toggle("hidden", el.id !== `settings-page-${pageId}`);
+  });
+  if (pageId === "logs" && isAdmin()) {
+    renderActivityDashboard();
+    renderHwLogs();
+  }
+  try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (_) { try { window.scrollTo(0, 0); } catch (__) {} }
+}
+
+function closeSettingsPage() {
+  if (activeSettingsPage) haptic("light");
+  activeSettingsPage = null;
+  document.getElementById("settings-home")?.classList.remove("hidden");
+  document.getElementById("settings-main-header")?.classList.remove("hidden");
+  document.getElementById("settings-sub-bar")?.classList.add("hidden");
+  document.querySelectorAll("#view-settings .settings-subpage").forEach(el => el.classList.add("hidden"));
+}
+
+function switchAdminLogsTab(tab) {
+  haptic("select");
+  const isAct = tab !== "hw";
+  document.getElementById("logs-tab-act")?.classList.toggle("active", isAct);
+  document.getElementById("logs-tab-hw")?.classList.toggle("active", !isAct);
+  document.getElementById("admin-activity-section")?.classList.toggle("hidden", !isAct);
+  document.getElementById("admin-hw-logs-section")?.classList.toggle("hidden", isAct);
+}
+
 function renderAdminPanels() {
   const ap = ADMIN_PANEL;
   if (!ap) return;
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+  const paused = Boolean(ap.broadcasts_paused);
+  setChk("bc-paused", paused);
+  document.getElementById("bc-channels-card")?.classList.toggle("bc-paused-dim", paused);
 
   setChk("bc-morning-en", ap.morning?.enabled);
   setVal("bc-morning-time", ap.morning?.time || "08:00");
@@ -768,6 +819,28 @@ function renderAdminPanels() {
   setChk("bc-dig-en", ap.weekly_digest?.enabled);
   setVal("bc-dig-time", ap.weekly_digest?.time || "19:00");
   setChk("adm-protect-del", ap.protect_delete);
+
+  const bcBadge = document.getElementById("sg-val-broadcasts");
+  if (bcBadge) {
+    const activeCnt = [ap.morning?.enabled, ap.reminders?.enabled, ap.weekly_digest?.enabled].filter(Boolean).length;
+    bcBadge.classList.remove("sg-val-on", "sg-val-off");
+    if (paused) {
+      bcBadge.textContent = "Пауза";
+      bcBadge.classList.add("sg-val-off");
+    } else if (activeCnt === 0) {
+      bcBadge.textContent = "Выкл";
+      bcBadge.classList.add("sg-val-off");
+    } else {
+      bcBadge.textContent = `Вкл · ${activeCnt}/3`;
+      bcBadge.classList.add("sg-val-on");
+    }
+  }
+
+  const admBadge = document.getElementById("sg-val-admins");
+  if (admBadge) {
+    const totalAdm = (ap.owner_admins || []).length + (ap.extra_admins || []).length;
+    admBadge.textContent = totalAdm ? `${totalAdm} адм.` : "Права";
+  }
 
   const listBox = document.getElementById("admin-users-list");
   if (listBox) {
@@ -791,11 +864,29 @@ function renderAdminPanels() {
   }
 }
 
-async function saveBroadcastSettings() {
+async function toggleBroadcastsPause(paused) {
+  if (!isAdmin()) return;
+  haptic("select");
+  const data = await api("/api/admin", {
+    action: "update_broadcasts",
+    paused: Boolean(paused)
+  });
+  if (!data) {
+    renderAdminPanels();
+    return;
+  }
+  if (data.admin_panel) ADMIN_PANEL = data.admin_panel;
+  renderAdminPanels();
+  haptic("success");
+  showToast(paused ? "Все авторассылки отключены (каникулы)" : "Авторассылки снова включены ✓");
+}
+
+async function saveBroadcastSettings(isQuickToggle = false) {
   if (!isAdmin()) return;
   haptic("light");
   const data = await api("/api/admin", {
     action: "update_broadcasts",
+    paused: Boolean(document.getElementById("bc-paused")?.checked),
     morning_enabled: document.getElementById("bc-morning-en").checked,
     morning_time: document.getElementById("bc-morning-time").value,
     reminders_enabled: document.getElementById("bc-rem-en").checked,
@@ -803,11 +894,14 @@ async function saveBroadcastSettings() {
     digest_enabled: document.getElementById("bc-dig-en").checked,
     digest_time: document.getElementById("bc-dig-time").value
   });
-  if (!data) return;
+  if (!data) {
+    renderAdminPanels();
+    return;
+  }
   if (data.admin_panel) ADMIN_PANEL = data.admin_panel;
   renderAdminPanels();
   haptic("success");
-  showToast("Расписание рассылок сохранено ✓");
+  showToast(isQuickToggle ? "Статус рассылки обновлён ✓" : "Расписание рассылок сохранено ✓");
 }
 
 async function sendBroadcastNow(kind) {
@@ -822,25 +916,33 @@ async function sendBroadcastNow(kind) {
   showToast(data.message || "Отправлено ✓");
 }
 
-function selectAlertKind(kind) {
-  haptic("select");
-  selectedAlertKind = kind;
-  document.querySelectorAll("#alert-preset-grid .alert-preset-btn").forEach(btn => {
-    btn.classList.toggle("selected", btn.dataset.alertKind === kind);
-  });
+function updateBotMsgCounter() {
+  const inp = document.getElementById("bot-msg-input");
+  const cnt = document.getElementById("bot-msg-count");
+  if (inp && cnt) cnt.textContent = `${inp.value.length} / 3500`;
 }
 
-async function sendQuickAlert() {
+async function sendBotMessage() {
   if (!isAdmin()) return;
-  const inp = document.getElementById("alert-detail-inp");
+  const inp = document.getElementById("bot-msg-input");
   const text = (inp?.value || "").trim();
+  if (!text) {
+    haptic("warning");
+    showToast("Напиши текст сообщения");
+    return;
+  }
+  const silent = Boolean(document.getElementById("bot-msg-silent")?.checked);
+  const pin = Boolean(document.getElementById("bot-msg-pin")?.checked);
   haptic("medium");
-  showToast("Отправляю алерт...");
-  const data = await api("/api/admin", { action: "send_alert", kind: selectedAlertKind, text });
+  showToast("Отправляю от имени бота...");
+  const data = await api("/api/admin", { action: "send_bot_message", text, silent, pin });
   if (!data) return;
   if (inp) inp.value = "";
+  const pinEl = document.getElementById("bot-msg-pin");
+  if (pinEl) pinEl.checked = false;
+  updateBotMsgCounter();
   haptic("success");
-  showToast(data.message || "Алерт отправлен ✓");
+  showToast(data.message || "Отправлено от имени бота ✓");
 }
 
 async function toggleProtectDelete(enabled) {
@@ -937,12 +1039,11 @@ function renderSettings() {
     ? `Telegram ID: ${CURRENT_USER_ID}`
     : "Персональные параметры приложения";
 
-  document.getElementById("admin-week-section").classList.toggle("hidden", !admin);
-  document.getElementById("admin-broadcasts-section").classList.toggle("hidden", !admin);
-  document.getElementById("admin-alerts-section").classList.toggle("hidden", !admin);
-  document.getElementById("admin-access-section").classList.toggle("hidden", !admin);
-  document.getElementById("admin-semester-section").classList.toggle("hidden", !admin);
-  document.getElementById("admin-moodle-section").classList.toggle("hidden", !admin);
+  document.getElementById("admin-menu-group")?.classList.toggle("hidden", !admin);
+  if (!admin && activeSettingsPage && !["appearance", "effects"].includes(activeSettingsPage)) {
+    closeSettingsPage();
+  }
+
   if (admin) {
     renderAdminPanels();
     document.getElementById("admin-backup-status").textContent = HAS_BACKUP_CHAT
@@ -950,26 +1051,31 @@ function renderSettings() {
       : "⚠️ Бэкап файлов не настроен — отправь /setbackup в закрытом канале с ботом";
 
     const mBadge = document.getElementById("moodle-status-badge");
-    mBadge.textContent = MOODLE_CONNECTED ? "Подключён ✅" : "Не настроен";
-    document.getElementById("btn-disable-moodle").classList.toggle("hidden", !MOODLE_CONNECTED);
-    const lastText = document.getElementById("moodle-last-sync-text");
-    if (MOODLE_CONNECTED) {
-      if (MOODLE_LAST_SYNC) {
-        const dt = new Date(MOODLE_LAST_SYNC * 1000);
-        const hm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
-        lastText.textContent = `Последняя проверка: ${formatShortDate(dt)} в ${hm} (авто каждые 30 мин)`;
-      } else {
-        lastText.textContent = "Ссылка привязана. Нажми кнопку ниже для синхронизации.";
-      }
-    } else {
-      lastText.textContent = "Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)";
+    if (mBadge) mBadge.textContent = MOODLE_CONNECTED ? "Подключён ✅" : "Не настроен";
+    const mMenuVal = document.getElementById("sg-val-moodle");
+    if (mMenuVal) {
+      mMenuVal.textContent = MOODLE_CONNECTED ? "Подключён" : "Не настроен";
+      mMenuVal.classList.toggle("sg-val-on", Boolean(MOODLE_CONNECTED));
     }
+    document.getElementById("btn-disable-moodle")?.classList.toggle("hidden", !MOODLE_CONNECTED);
+    const lastText = document.getElementById("moodle-last-sync-text");
+    if (lastText) {
+      if (MOODLE_CONNECTED) {
+        if (MOODLE_LAST_SYNC) {
+          const dt = new Date(MOODLE_LAST_SYNC * 1000);
+          const hm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+          lastText.textContent = `Последняя проверка: ${formatShortDate(dt)} в ${hm} (авто каждые 30 мин)`;
+        } else {
+          lastText.textContent = "Ссылка привязана. Нажми кнопку ниже для синхронизации.";
+        }
+      } else {
+        lastText.textContent = "Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)";
+      }
+    }
+    renderActivityDashboard();
+    renderHwLogs();
   }
 
-  document.getElementById("admin-activity-section").classList.toggle("hidden", !admin);
-  if (admin) renderActivityDashboard();
-  document.getElementById("admin-hw-logs-section").classList.toggle("hidden", !admin);
-  if (admin) renderHwLogs();
   updateCloudStatusText();
 }
 
@@ -4373,7 +4479,10 @@ function switchTab(name, btn) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   syncSceneModeClass();
-  if (name === "settings") renderSettings();
+  if (name === "settings") {
+    closeSettingsPage();
+    renderSettings();
+  }
   else if (name === "lectures") renderLectures();
   else if (name === "schedule") renderSchedule();
   else if (name === "hw") renderHW();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Учёба</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="./style.css?v=16" />
+  <link rel="stylesheet" href="./style.css?v=17" />
 </head>
 <body data-theme="amoled">
   <canvas id="bg-canvas"></canvas>
@@ -185,184 +185,335 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 6: НАСТРОЙКИ -->
+    <!-- ВКЛАДКА 6: НАСТРОЙКИ (Telegram / iOS-style grouped menu) -->
     <section id="view-settings" class="view">
-      <div class="header-row">
-        <h1>Настройки</h1>
-        <span id="role-badge" class="badge">Студент</span>
-      </div>
-      <div id="user-id-label" class="sub">Персональные параметры приложения</div>
-
-      <!-- Быстрые инструменты -->
-      <div class="card">
-        <div class="time" style="margin-bottom: 8px;">Инструменты</div>
-        <div class="btn-row" style="margin-bottom: 8px;">
-          <button class="secondary-btn" style="flex:1;" onclick="exportCalendarIcs()">Экспорт пар (.ics)</button>
-          <button class="secondary-btn" style="flex:1;" onclick="openGlobalSearch()">Общий поиск</button>
+      <!-- Шапка главного экрана настроек -->
+      <div id="settings-main-header">
+        <div class="header-row">
+          <h1>Настройки</h1>
+          <span id="role-badge" class="badge">Студент</span>
         </div>
-        <button class="secondary-btn" style="width:100%;" onclick="openStudyPlanTab()">Учебный план (10.05.04 · 11 семестров)</button>
-        <div id="cloud-sync-status" class="meta" style="margin-top: 8px;">Синхронизация галочек: проверка...</div>
+        <div id="user-id-label" class="sub">Персональные параметры приложения</div>
       </div>
 
-      <!-- Админ-управление неделей -->
-      <div id="admin-week-section" class="card hidden">
-        <div class="time" style="margin-bottom: 6px;">Управление неделей и бэкапом</div>
-        <div id="admin-backup-status" class="meta" style="margin-bottom: 10px;"></div>
-        <div class="btn-row" style="margin-bottom: 0;">
-          <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(true)">Текущая: Чётная</button>
-          <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(false)">Текущая: Нечётная</button>
+      <!-- Шапка вложенного экрана настроек -->
+      <div id="settings-sub-bar" class="settings-sub-bar hidden">
+        <button type="button" class="settings-back-btn" onclick="closeSettingsPage()">‹ Настройки</button>
+        <div id="settings-sub-title" class="settings-sub-title">Раздел</div>
+      </div>
+
+      <!-- ГЛАВНЫЙ ЭКРАН НАСТРОЕК -->
+      <div id="settings-home">
+        <div class="sg-section-label">Внешний вид</div>
+        <div class="sg-group">
+          <button type="button" class="sg-row" onclick="openSettingsPage('appearance', 'Темы и акцент')">
+            <span class="sg-ico sg-ico-purple">🎨</span>
+            <span class="sg-main"><span class="sg-title">Темы и акцент</span></span>
+            <span id="sg-val-theme" class="sg-val">AMOLED</span>
+            <span class="sg-chev">›</span>
+          </button>
+          <button type="button" class="sg-row" onclick="openSettingsPage('effects', 'Эффекты и экран')">
+            <span class="sg-ico sg-ico-blue">✨</span>
+            <span class="sg-main"><span class="sg-title">Эффекты и экран</span></span>
+            <span id="sg-val-preset" class="sg-val">Максимум</span>
+            <span class="sg-chev">›</span>
+          </button>
+        </div>
+
+        <div class="sg-section-label">Учёба и данные</div>
+        <div class="sg-group">
+          <button type="button" class="sg-row" onclick="openStudyPlanTab()">
+            <span class="sg-ico sg-ico-indigo">🎓</span>
+            <span class="sg-main"><span class="sg-title">Учебный план</span></span>
+            <span class="sg-val">10.05.04</span>
+            <span class="sg-chev">›</span>
+          </button>
+          <button type="button" class="sg-row" onclick="openGlobalSearch()">
+            <span class="sg-ico sg-ico-teal">🔍</span>
+            <span class="sg-main"><span class="sg-title">Общий поиск</span></span>
+            <span class="sg-val">ДЗ, файлы</span>
+            <span class="sg-chev">›</span>
+          </button>
+          <button type="button" class="sg-row" onclick="exportCalendarIcs()">
+            <span class="sg-ico sg-ico-green">📅</span>
+            <span class="sg-main"><span class="sg-title">Экспорт календаря</span></span>
+            <span class="sg-val">.ics</span>
+            <span class="sg-chev">›</span>
+          </button>
+        </div>
+        <div id="cloud-sync-status" class="sg-footnote">Синхронизация галочек: проверка...</div>
+
+        <!-- Раздел администрирования -->
+        <div id="admin-menu-group" class="hidden">
+          <div class="sg-section-label">Управление ботом</div>
+          <div class="sg-group">
+            <button type="button" class="sg-row" onclick="openSettingsPage('broadcasts', 'Авторассылки')">
+              <span class="sg-ico sg-ico-amber">🔔</span>
+              <span class="sg-main"><span class="sg-title">Авторассылки</span></span>
+              <span id="sg-val-broadcasts" class="sg-val">Вкл</span>
+              <span class="sg-chev">›</span>
+            </button>
+            <button type="button" class="sg-row" onclick="openSettingsPage('botmsg', 'Написать от бота')">
+              <span class="sg-ico sg-ico-rose">💬</span>
+              <span class="sg-main"><span class="sg-title">Написать от имени бота</span></span>
+              <span class="sg-val">В чат</span>
+              <span class="sg-chev">›</span>
+            </button>
+            <button type="button" class="sg-row" onclick="openSettingsPage('semester', 'Неделя и семестр')">
+              <span class="sg-ico sg-ico-sky">🗓</span>
+              <span class="sg-main"><span class="sg-title">Неделя и семестр</span></span>
+              <span class="sg-val">Ауд., чётн.</span>
+              <span class="sg-chev">›</span>
+            </button>
+            <button type="button" class="sg-row" onclick="openSettingsPage('moodle', 'Moodle')">
+              <span class="sg-ico sg-ico-orange">📚</span>
+              <span class="sg-main"><span class="sg-title">Синхронизация Moodle</span></span>
+              <span id="sg-val-moodle" class="sg-val">Не настроен</span>
+              <span class="sg-chev">›</span>
+            </button>
+            <button type="button" class="sg-row" onclick="openSettingsPage('access', 'Админы и права')">
+              <span class="sg-ico sg-ico-slate">🛡</span>
+              <span class="sg-main"><span class="sg-title">Админы и права</span></span>
+              <span id="sg-val-admins" class="sg-val">Права</span>
+              <span class="sg-chev">›</span>
+            </button>
+            <button type="button" class="sg-row" onclick="openSettingsPage('logs', 'Активность и логи')">
+              <span class="sg-ico sg-ico-violet">📊</span>
+              <span class="sg-main"><span class="sg-title">Активность и логи</span></span>
+              <span class="sg-val">Статистика</span>
+              <span class="sg-chev">›</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Панель рассылок бота (только админы) -->
-      <div id="admin-broadcasts-section" class="card hidden">
-        <div class="time" style="margin-bottom: 4px;">Панель рассылок</div>
-        <div class="meta" style="margin-top:0; margin-bottom: 8px;">Автоматические сводки в привязанный топик (/bind)</div>
+      <!-- ПОДЭКРАН 1: ТЕМЫ И АКЦЕНТ -->
+      <div id="settings-page-appearance" class="settings-subpage hidden">
+        <div class="card">
+          <div class="time" style="margin-bottom: 10px;">Тема оформления</div>
+          <div id="ux-gallery">
+            <button type="button" class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')"><span class="title">Новогодняя</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="cosmos" onclick="setAppTheme('cosmos')"><span class="title">Космос</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="sakura" onclick="setAppTheme('sakura')"><span class="title">Сакура</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="cyberpunk" onclick="setAppTheme('cyberpunk')"><span class="title">Киберпанк</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="session" onclick="setAppTheme('session')"><span class="title">Режим сессии</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="matrix" onclick="setAppTheme('matrix')"><span class="title">Матрица</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="minimal" onclick="setAppTheme('minimal')"><span class="title">Тёмный минимализм</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="light" onclick="setAppTheme('light')"><span class="title">Светлая</span><span class="theme-check" aria-hidden="true"></span></button>
+            <button type="button" class="theme-option" data-theme-opt="amoled" onclick="setAppTheme('amoled')"><span class="title">AMOLED</span><span class="theme-check" aria-hidden="true"></span></button>
+          </div>
+          <div class="ux-colors" style="margin-top: 10px; border-bottom: none; padding-top: 8px; border-top: 1px solid var(--border);">
+            <label for="ux-color">Цвет акцента</label>
+            <input id="ux-color" type="color">
+            <button id="ux-color-reset" type="button">Сбросить</button>
+          </div>
+        </div>
+      </div>
 
-        <div class="broadcast-row">
-          <label class="broadcast-left">
-            <input id="bc-morning-en" type="checkbox" />
-            <span>Утро</span>
+      <!-- ПОДЭКРАН 2: ЭФФЕКТЫ И ЭКРАН -->
+      <div id="settings-page-effects" class="settings-subpage hidden">
+        <div class="card">
+          <div class="time" style="margin-bottom: 4px;">Режим интерфейса</div>
+          <div class="meta" style="margin-top: 0; margin-bottom: 10px;">Выбери готовый пресет или открой тонкую настройку ниже</div>
+          <div class="preset-seg" id="ux-preset-seg">
+            <button type="button" class="preset-btn" data-preset="minimal" onclick="Studio.applyPreset('minimal')">
+              <strong>Минимум</strong>
+              <span>Без эффектов</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="balanced" onclick="Studio.applyPreset('balanced')">
+              <strong>Баланс</strong>
+              <span>Чисто и плавно</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="full" onclick="Studio.applyPreset('full')">
+              <strong>Максимум</strong>
+              <span>Все эффекты</span>
+            </button>
+          </div>
+        </div>
+
+        <details class="card sg-details">
+          <summary>Тонкая настройка эффектов</summary>
+          <div class="sg-details-body">
+            <div id="ux-switches"></div>
+            <div id="extra-appearance"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- ПОДЭКРАН 3 (АДМИН): АВТОРАССЫЛКИ -->
+      <div id="settings-page-broadcasts" class="settings-subpage hidden">
+        <div id="admin-broadcasts-section">
+          <div class="card">
+            <label class="ios-toggle-row" style="padding: 2px 0; border-bottom: none;">
+              <div style="min-width:0;">
+                <div class="title" style="font-size:14px;">Отключить все рассылки</div>
+                <div class="meta" style="margin-top:2px; font-size:12px;">Режим каникул: бот не будет слать утренние, вечерние, воскресные сводки и уведомления Moodle</div>
+              </div>
+              <input id="bc-paused" class="ios-switch" type="checkbox" onchange="toggleBroadcastsPause(this.checked)" />
+            </label>
+          </div>
+
+          <div id="bc-channels-card" class="card">
+            <div class="time" style="margin-bottom: 4px;">Расписание сводок</div>
+            <div class="meta" style="margin-top:0; margin-bottom: 10px;">В привязанный топик группы (/bind)</div>
+
+            <div class="broadcast-row">
+              <label class="broadcast-left">
+                <input id="bc-morning-en" class="ios-switch ios-switch-sm" type="checkbox" onchange="saveBroadcastSettings(true)" />
+                <span>Утро</span>
+              </label>
+              <input id="bc-morning-time" class="broadcast-time" type="time" value="08:00" />
+              <button type="button" class="secondary-btn" style="padding:5px 9px; font-size:12px;" onclick="sendBroadcastNow('morning')">Сейчас</button>
+            </div>
+
+            <div class="broadcast-row">
+              <label class="broadcast-left">
+                <input id="bc-rem-en" class="ios-switch ios-switch-sm" type="checkbox" onchange="saveBroadcastSettings(true)" />
+                <span>Вечер</span>
+              </label>
+              <input id="bc-rem-time" class="broadcast-time" type="time" value="20:00" />
+              <button type="button" class="secondary-btn" style="padding:5px 9px; font-size:12px;" onclick="sendBroadcastNow('reminders')">Сейчас</button>
+            </div>
+
+            <div class="broadcast-row">
+              <label class="broadcast-left">
+                <input id="bc-dig-en" class="ios-switch ios-switch-sm" type="checkbox" onchange="saveBroadcastSettings(true)" />
+                <span>Дайджест (Вс)</span>
+              </label>
+              <input id="bc-dig-time" class="broadcast-time" type="time" value="19:00" />
+              <button type="button" class="secondary-btn" style="padding:5px 9px; font-size:12px;" onclick="sendBroadcastNow('digest')">Сейчас</button>
+            </div>
+
+            <button class="primary-btn" style="margin-top: 12px;" onclick="saveBroadcastSettings(false)">Сохранить время рассылок</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ПОДЭКРАН 4 (АДМИН): НАПИСАТЬ ОТ ИМЕНИ БОТА -->
+      <div id="settings-page-botmsg" class="settings-subpage hidden">
+        <div id="admin-alerts-section" class="card">
+          <div class="time" style="margin-bottom: 4px;">Сообщение от имени бота</div>
+          <div class="meta" style="margin-top:0; margin-bottom: 10px;">Отправится напрямую в привязанный чат группы от лица бота</div>
+          <div class="field" style="margin-bottom: 8px;">
+            <textarea id="bot-msg-input" rows="5" maxlength="3500"
+                      placeholder="Напиши любой текст для группы..."
+                      oninput="updateBotMsgCounter()"></textarea>
+            <div id="bot-msg-count" class="meta" style="text-align:right; font-size:11px; margin-top:4px;">0 / 3500</div>
+          </div>
+          <label class="ios-toggle-row">
+            <span>Без звука уведомления</span>
+            <input id="bot-msg-silent" class="ios-switch ios-switch-sm" type="checkbox" />
           </label>
-          <input id="bc-morning-time" class="broadcast-time" type="time" value="08:00" />
-          <button type="button" class="secondary-btn" style="padding:5px 9px; font-size:12px;" onclick="sendBroadcastNow('morning')">Сейчас</button>
-        </div>
-
-        <div class="broadcast-row">
-          <label class="broadcast-left">
-            <input id="bc-rem-en" type="checkbox" />
-            <span>Вечер</span>
+          <label class="ios-toggle-row" style="border-bottom: none; margin-bottom: 8px;">
+            <span>Закрепить в чате</span>
+            <input id="bot-msg-pin" class="ios-switch ios-switch-sm" type="checkbox" />
           </label>
-          <input id="bc-rem-time" class="broadcast-time" type="time" value="20:00" />
-          <button type="button" class="secondary-btn" style="padding:5px 9px; font-size:12px;" onclick="sendBroadcastNow('reminders')">Сейчас</button>
+          <button class="primary-btn" style="margin-top: 2px;" onclick="sendBotMessage()">Отправить от имени бота</button>
+        </div>
+      </div>
+
+      <!-- ПОДЭКРАН 5 (АДМИН): НЕДЕЛЯ И СЕМЕСТР -->
+      <div id="settings-page-semester" class="settings-subpage hidden">
+        <div id="admin-week-section" class="card">
+          <div class="time" style="margin-bottom: 6px;">Чётность недели и бэкап</div>
+          <div id="admin-backup-status" class="meta" style="margin-bottom: 10px;"></div>
+          <div class="btn-row" style="margin-bottom: 0;">
+            <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(true)">Текущая: Чётная</button>
+            <button class="secondary-btn" style="flex:1;" onclick="setServerWeekParity(false)">Текущая: Нечётная</button>
+          </div>
         </div>
 
-        <div class="broadcast-row">
-          <label class="broadcast-left">
-            <input id="bc-dig-en" type="checkbox" />
-            <span>Вс дайджест</span>
+        <div id="admin-semester-section" class="card">
+          <div class="time" style="margin-bottom: 6px;">Инструменты нового семестра</div>
+          <div class="meta" style="margin-top:0; margin-bottom: 10px;">Скопировать расписание недели или массово заменить аудиторию</div>
+          <div class="btn-row" style="margin-bottom: 10px;">
+            <button class="secondary-btn" style="flex:1; font-size:12px;" onclick="copyScheduleWeek('even','odd')">Чёт. → Нечёт.</button>
+            <button class="secondary-btn" style="flex:1; font-size:12px;" onclick="copyScheduleWeek('odd','even')">Нечёт. → Чёт.</button>
+          </div>
+          <div class="inline-grid-2" style="margin-bottom: 8px;">
+            <input id="sem-old-room" class="inline-inp" type="text" placeholder="Старая ауд. (0406)" />
+            <input id="sem-new-room" class="inline-inp" type="text" placeholder="Новая ауд. (418)" />
+          </div>
+          <button class="secondary-btn" style="width:100%;" onclick="massReplaceRoom()">Заменить аудиторию во всём расписании</button>
+        </div>
+      </div>
+
+      <!-- ПОДЭКРАН 6 (АДМИН): MOODLE -->
+      <div id="settings-page-moodle" class="settings-subpage hidden">
+        <div id="admin-moodle-section" class="card">
+          <div class="row" style="margin-bottom: 6px;">
+            <div class="time" style="margin-bottom: 0;">Синхронизация ДЗ с Moodle</div>
+            <span id="moodle-status-badge" class="badge">Не настроен</span>
+          </div>
+          <div id="moodle-last-sync-text" class="meta" style="margin-bottom: 10px;">Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)</div>
+          <div class="field" style="margin-bottom: 8px;">
+            <input id="moodle-url-input" type="url" placeholder="https://.../calendar/export_execute.php?..." />
+          </div>
+          <div class="btn-row" style="margin-bottom: 8px;">
+            <button class="secondary-btn" style="flex:1;" onclick="saveMoodleUrlFromMiniApp()">Сохранить ссылку</button>
+            <button id="btn-disable-moodle" class="del-mini hidden" style="padding:8px 12px;" onclick="disableMoodleFromMiniApp()">Откл.</button>
+          </div>
+          <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0; margin-bottom:8px;" onclick="syncMoodleFromMiniApp(true)">Синхронизировать по ссылке</button>
+          <label class="upload-drop" style="padding:10px; font-size:13px;">
+            <span>Загрузить .ics файл из Moodle</span>
+            <input type="file" accept=".ics,text/calendar" onchange="importMoodleIcsFile(this)" />
           </label>
-          <input id="bc-dig-time" class="broadcast-time" type="time" value="19:00" />
-          <button type="button" class="secondary-btn" style="padding:5px 9px; font-size:12px;" onclick="sendBroadcastNow('digest')">Сейчас</button>
-        </div>
-
-        <button class="primary-btn" style="margin-top: 10px;" onclick="saveBroadcastSettings()">Сохранить расписание рассылок</button>
-      </div>
-
-      <!-- Быстрые алерты в чат (только админы) -->
-      <div id="admin-alerts-section" class="card hidden">
-        <div class="time" style="margin-bottom: 8px;">Быстрые алерты в чат</div>
-        <div class="alert-preset-grid" id="alert-preset-grid">
-          <button type="button" class="alert-preset-btn selected" data-alert-kind="late" onclick="selectAlertKind('late')">Опаздывает</button>
-          <button type="button" class="alert-preset-btn" data-alert-kind="room" onclick="selectAlertKind('room')">Смена ауд.</button>
-          <button type="button" class="alert-preset-btn" data-alert-kind="rollcall" onclick="selectAlertKind('rollcall')">Перекличка</button>
-        </div>
-        <div class="field" style="margin-bottom: 8px;">
-          <input id="alert-detail-inp" type="text" maxlength="400" placeholder="Детали (необяз.): например «на 15 минут» или «идем в 418»" />
-        </div>
-        <button class="primary-btn" style="margin-top: 0;" onclick="sendQuickAlert()">Отправить алерт в группу</button>
-      </div>
-
-      <!-- Управление админами и правами (только админы) -->
-      <div id="admin-access-section" class="card hidden">
-        <div class="time" style="margin-bottom: 8px;">Админы и права</div>
-        <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; cursor:pointer;">
-          <div style="min-width:0;">
-            <div class="title" style="font-size:13px;">Защита от удаления чужих ДЗ</div>
-            <div class="meta" style="margin-top:2px; font-size:11px;">Править и удалять чужое ДЗ смогут только автор и админы</div>
-          </div>
-          <input id="adm-protect-del" type="checkbox" onchange="toggleProtectDelete(this.checked)" style="width:18px; height:18px; accent-color:var(--pine); flex-shrink:0;" />
-        </label>
-
-        <div id="admin-users-list" style="margin-bottom: 10px;"></div>
-
-        <div class="inline-grid-admin">
-          <input id="adm-add-id" class="inline-inp" type="number" inputmode="numeric" placeholder="Telegram ID" />
-          <input id="adm-add-name" class="inline-inp" type="text" placeholder="Имя (необяз.)" />
-          <button type="button" class="secondary-btn" onclick="addAdminFromApp()">+</button>
         </div>
       </div>
 
-      <!-- Инструменты нового семестра (только админы) -->
-      <div id="admin-semester-section" class="card hidden">
-        <div class="time" style="margin-bottom: 6px;">Инструменты нового семестра</div>
-        <div class="meta" style="margin-top:0; margin-bottom: 8px;">Скопировать расписание недели или массово заменить аудиторию</div>
-        <div class="btn-row" style="margin-bottom: 10px;">
-          <button class="secondary-btn" style="flex:1; font-size:12px;" onclick="copyScheduleWeek('even','odd')">Чёт. → Нечёт.</button>
-          <button class="secondary-btn" style="flex:1; font-size:12px;" onclick="copyScheduleWeek('odd','even')">Нечёт. → Чёт.</button>
-        </div>
-        <div class="inline-grid-2" style="margin-bottom: 8px;">
-          <input id="sem-old-room" class="inline-inp" type="text" placeholder="Старая ауд. (0406)" />
-          <input id="sem-new-room" class="inline-inp" type="text" placeholder="Новая ауд. (418)" />
-        </div>
-        <button class="secondary-btn" style="width:100%;" onclick="massReplaceRoom()">Заменить аудиторию во всём расписании</button>
-      </div>
+      <!-- ПОДЭКРАН 7 (АДМИН): АДМИНЫ И ПРАВА -->
+      <div id="settings-page-access" class="settings-subpage hidden">
+        <div id="admin-access-section" class="card">
+          <div class="time" style="margin-bottom: 8px;">Админы и права</div>
+          <label class="ios-toggle-row" style="padding-top: 2px; margin-bottom: 10px;">
+            <div style="min-width:0;">
+              <div class="title" style="font-size:13px;">Защита от удаления чужих ДЗ</div>
+              <div class="meta" style="margin-top:2px; font-size:11px;">Править и удалять чужое ДЗ смогут только автор и админы</div>
+            </div>
+            <input id="adm-protect-del" class="ios-switch ios-switch-sm" type="checkbox" onchange="toggleProtectDelete(this.checked)" />
+          </label>
 
-      <!-- Синхронизация ДЗ с Moodle (только админы) -->
-      <div id="admin-moodle-section" class="card hidden">
-        <div class="row" style="margin-bottom: 6px;">
-          <div class="time" style="margin-bottom: 0;">Синхронизация ДЗ с Moodle</div>
-          <span id="moodle-status-badge" class="badge">Не настроен</span>
-        </div>
-        <div id="moodle-last-sync-text" class="meta" style="margin-bottom: 10px;">Вставь ссылку из Moodle (Календарь → Экспорт → Получить адрес календаря)</div>
-        <div class="field" style="margin-bottom: 8px;">
-          <input id="moodle-url-input" type="url" placeholder="https://.../calendar/export_execute.php?..." />
-        </div>
-        <div class="btn-row" style="margin-bottom: 8px;">
-          <button class="secondary-btn" style="flex:1;" onclick="saveMoodleUrlFromMiniApp()">Сохранить ссылку</button>
-          <button id="btn-disable-moodle" class="del-mini hidden" style="padding:8px 12px;" onclick="disableMoodleFromMiniApp()">Откл.</button>
-        </div>
-        <button id="btn-sync-moodle-settings" class="primary-btn" style="margin-top:0; margin-bottom:8px;" onclick="syncMoodleFromMiniApp(true)">Синхронизировать по ссылке</button>
-        <label class="upload-drop" style="padding:10px; font-size:13px;">
-          <span>Загрузить .ics файл из Moodle</span>
-          <input type="file" accept=".ics,text/calendar" onchange="importMoodleIcsFile(this)" />
-        </label>
-      </div>
+          <div id="admin-users-list" style="margin-bottom: 10px;"></div>
 
-      <!-- Галерея тем -->
-      <div class="card">
-        <div class="time" style="margin-bottom: 8px;">Оформление</div>
-        <div id="ux-gallery">
-          <button type="button" class="theme-option" data-theme-opt="newyear" onclick="setAppTheme('newyear')"><span class="title">Новогодняя</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="cosmos" onclick="setAppTheme('cosmos')"><span class="title">Космос</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="sakura" onclick="setAppTheme('sakura')"><span class="title">Сакура</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="cyberpunk" onclick="setAppTheme('cyberpunk')"><span class="title">Киберпанк</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="session" onclick="setAppTheme('session')"><span class="title">Режим сессии</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="matrix" onclick="setAppTheme('matrix')"><span class="title">Матрица</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="minimal" onclick="setAppTheme('minimal')"><span class="title">Тёмный минимализм</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="light" onclick="setAppTheme('light')"><span class="title">Светлая</span><span class="theme-check" aria-hidden="true"></span></button>
-          <button type="button" class="theme-option" data-theme-opt="amoled" onclick="setAppTheme('amoled')"><span class="title">AMOLED</span><span class="theme-check" aria-hidden="true"></span></button>
-        </div>
-        <div class="ux-colors"><label for="ux-color">Акцент</label><input id="ux-color" type="color"><button id="ux-color-reset" type="button">Сбросить</button></div>
-        <div id="ux-switches"></div>
-        <div id="extra-appearance"></div>
-      </div>
-
-      <!-- Панель активности (ТОЛЬКО ДЛЯ АДМИНОВ) -->
-      <div id="admin-activity-section" class="card hidden">
-        <div class="row" style="margin-bottom: 10px;">
-          <div>
-            <div class="time" style="margin-bottom: 0;">Панель активности</div>
-            <div class="meta">Открытия приложения, популярные материалы и вклад участников</div>
-          </div>
-          <button class="edit-mini" onclick="refreshActivityStats()" title="Обновить">↻</button>
-        </div>
-        <div id="activity-dashboard-body"></div>
-      </div>
-
-      <!-- Логи изменения ДЗ (ТОЛЬКО ДЛЯ АДМИНОВ) -->
-      <div id="admin-hw-logs-section" class="card hidden">
-        <div class="row" style="margin-bottom: 8px;">
-          <div>
-            <div class="time" style="margin-bottom: 0;">Логи изменения ДЗ</div>
-            <div class="meta">История добавления, правки и удаления заданий</div>
-          </div>
-          <div class="mini-actions">
-            <button class="edit-mini" onclick="refreshHwLogs()" title="Обновить">↻</button>
-            <button class="del-mini" onclick="clearHwLogs()" title="Очистить логи">Очистить</button>
+          <div class="inline-grid-admin">
+            <input id="adm-add-id" class="inline-inp" type="number" inputmode="numeric" placeholder="Telegram ID" />
+            <input id="adm-add-name" class="inline-inp" type="text" placeholder="Имя (необяз.)" />
+            <button type="button" class="secondary-btn" onclick="addAdminFromApp()">+</button>
           </div>
         </div>
-        <div id="hw-logs-list"></div>
+      </div>
+
+      <!-- ПОДЭКРАН 8 (АДМИН): АКТИВНОСТЬ И ЛОГИ -->
+      <div id="settings-page-logs" class="settings-subpage hidden">
+        <div class="pills segmented" style="margin-bottom: 12px;">
+          <button type="button" class="pill active" id="logs-tab-act" onclick="switchAdminLogsTab('act')">Активность</button>
+          <button type="button" class="pill" id="logs-tab-hw" onclick="switchAdminLogsTab('hw')">Логи ДЗ</button>
+        </div>
+
+        <div id="admin-activity-section" class="card">
+          <div class="row" style="margin-bottom: 10px;">
+            <div>
+              <div class="time" style="margin-bottom: 0;">Панель активности</div>
+              <div class="meta">Открытия приложения, популярные материалы и вклад</div>
+            </div>
+            <button class="edit-mini" onclick="refreshActivityStats()" title="Обновить">↻</button>
+          </div>
+          <div id="activity-dashboard-body"></div>
+        </div>
+
+        <div id="admin-hw-logs-section" class="card hidden">
+          <div class="row" style="margin-bottom: 8px;">
+            <div>
+              <div class="time" style="margin-bottom: 0;">Логи изменения ДЗ</div>
+              <div class="meta">История добавления, правки и удаления заданий</div>
+            </div>
+            <div class="mini-actions">
+              <button class="edit-mini" onclick="refreshHwLogs()" title="Обновить">↻</button>
+              <button class="del-mini" onclick="clearHwLogs()" title="Очистить логи">Очистить</button>
+            </div>
+          </div>
+          <div id="hw-logs-list"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -1043,9 +1194,9 @@
     #study-day { line-height:1.55; overflow-wrap:anywhere }
     #study-day summary { cursor:pointer; padding:9px 0; font-weight:600 }
   </style>
-  <script src="./study-day.js?v=15"></script>
-  <script src="./studio.js?v=11"></script>
+  <script src="./study-day.js?v=16"></script>
+  <script src="./studio.js?v=12"></script>
   <script src="./study-plan.js?v=2"></script>
-  <script src="./app.js?v=21"></script>
+  <script src="./app.js?v=22"></script>
 </body>
 </html>

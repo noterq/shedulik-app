@@ -8,6 +8,45 @@ const Studio = (() => {
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let ready = false, lastMinute = '';
   const widgets = {'unread-ann-banner':'Объявления','live-lesson-banner':'Текущая пара','study-day':'Сводка дня','compact-week':'Неделя'};
+  const PRESETS = {
+    minimal: { glass: false, motion: false, live: true, island: false, party: false, ticks: false, hello: false, weather: '', opacity: 100, intensity: 0 },
+    balanced: { glass: true, motion: true, live: true, island: true, party: false, ticks: true, hello: false, weather: '', opacity: 96, intensity: 35 },
+    full: { glass: true, motion: true, live: true, island: true, party: true, ticks: true, hello: true, weather: '', opacity: 100, intensity: 60 }
+  };
+  const PRESET_NAMES = { minimal: 'Минимум', balanced: 'Баланс', full: 'Максимум', custom: 'Свой' };
+  const switchInputs = {};
+
+  function detectPreset() {
+    for (const [name, p] of Object.entries(PRESETS)) {
+      const optMatch = Object.keys(options).every(k => enabled(k) === p[k]);
+      const weatherMatch = (prefs.weather || '') === p.weather;
+      if (optMatch && weatherMatch) return name;
+    }
+    return 'custom';
+  }
+
+  function syncPresetUI() {
+    const active = detectPreset();
+    document.querySelectorAll('#ux-preset-seg .preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === active);
+    });
+    const badge = byId('sg-val-preset');
+    if (badge) badge.textContent = PRESET_NAMES[active] || 'Свой';
+  }
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+    if (typeof haptic === 'function') haptic('select');
+    Object.assign(prefs, p);
+    for (const [k, inp] of Object.entries(switchInputs)) inp.checked = enabled(k);
+    const wEl = byId('weather-effect'); if (wEl) wEl.value = prefs.weather || '';
+    const opEl = byId('card-opacity'); if (opEl) opEl.value = prefs.opacity ?? 100;
+    const mlEl = byId('motion-level'); if (mlEl) mlEl.value = prefs.intensity ?? 50;
+    save();
+    apply();
+  }
+
   function save() {
     try { localStorage.setItem('study.visual.1',JSON.stringify(prefs)); } catch {}
   }
@@ -29,6 +68,7 @@ const Studio = (() => {
     document.body.style.setProperty('--card-opacity',String((prefs.opacity ?? 100)/100));
     document.body.style.setProperty('--weather-speed',(prefs.intensity>0 ? 500/prefs.intensity : 5)+'s');
     document.body.dataset.effectsOff=String(!enabled('motion') || prefs.intensity===0);
+    syncPresetUI();
     refresh();
   }
   function mount() {
@@ -55,8 +95,9 @@ const Studio = (() => {
     });
     for (const [k,label] of Object.entries(options)) {
       const row = document.createElement('label'), input=document.createElement('input');
-      input.type='checkbox'; input.checked=enabled(k);
+      input.type='checkbox'; input.className='ios-switch ios-switch-sm'; input.checked=enabled(k);
       input.onchange=()=>{prefs[k]=input.checked;save();apply();};
+      switchInputs[k]=input;
       row.append(label,input); byId('ux-switches').append(row);
     }
     byId('ux-color').oninput=e=>{prefs.color=e.target.value;apply();save();};
@@ -247,5 +288,5 @@ const Studio = (() => {
       status.textContent='Не удалось создать картинку.';
     }
   }
-  return {mount,refresh,completed,renderWeek};
+  return {mount,refresh,completed,renderWeek,applyPreset,detectPreset};
 })();
